@@ -7778,6 +7778,22 @@ function ae156Loc(){const q=ae156Bo(U.ae156q).split(' ').filter(Boolean);let n=0
  const d=document.getElementById('ae156dem');if(d)d.textContent=q.length?('Tìm thấy '+n+'/'+tong+' anh em'):(tong+' anh em');
  const r=document.querySelector('.ae156rong');if(r)r.style.display=(q.length&&!n)?'':'none'}
 document.addEventListener('input',e=>{const el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute('data-ae156q'))return;U.ae156q=el.value;clearTimeout(U._ae156T);U._ae156T=setTimeout(()=>requestAnimationFrame(ae156Loc),60)});
+/* v160: khoá nút Đăng tin (chưa dùng được) — chỉ tài khoản người duyệt (Reviewer login bằng mật khẩu) dùng bình thường */
+const DK160_SEL='[data-a="sheet"][data-v="post"],[data-a="goTask"][data-v="post"],[data-a="hToPost"],[data-a="aiPost"],[data-a="openPostQl"]';
+(function(){const st=document.createElement('style');const L=DK160_SEL.split(',').map(x=>'html.dk160 '+x);
+ st.textContent=L.join(',')+'{opacity:.42;filter:grayscale(1);pointer-events:none;cursor:not-allowed}'
+ +['.qk69 ','.cc69o','.qgrid '].map(k=>'html.dk160 '+(k==='.cc69o'?'.cc69o[data-v="post"]':k+'[data-v="post"]')).join(',')+'{position:relative}'
+ +['.qk69 ','.qgrid '].map(k=>'html.dk160 '+k+'[data-v="post"]::after').concat(['html.dk160 .cc69o[data-v="post"]::after']).join(',')
+ +'{content:"Sắp mở";position:absolute;top:7px;left:7px;font-size:10.5px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:#6b6b6b;color:#fff;letter-spacing:.2px;z-index:1}'
+ +L.map(x=>x+'.btn::after').join(',')+'{content:" · Sắp mở";font-size:.85em;font-weight:600}';
+ document.head.appendChild(st);document.documentElement.classList.add('dk160')})();
+function laNguoiDuyet160(tk){try{if(!tk)return false;const b=tk.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(atob(b+'==='.slice((b.length+3)%4)));return Array.isArray(j.amr)&&j.amr.some(x=>x&&(x.method==='password'||x==='password'))}catch(e){return false}}
+function dk160Set(ss){const mo=laNguoiDuyet160(ss&&ss.access_token);const c=document.documentElement.classList;const truoc=c.contains('dk160');c.toggle('dk160',!mo);if(truoc===mo)try{render()}catch(e){}}
+const dk160=()=>document.documentElement.classList.contains('dk160');
+if(sb){try{sb.auth.getSession().then(r=>dk160Set(r&&r.data&&r.data.session)).catch(()=>{});sb.auth.onAuthStateChange((ev,ss)=>dk160Set(ss))}catch(e){}}
+const DK160_MSG='📣 Đăng tin đa nền tảng sắp mở, anh em chờ thêm chút nha!';
+['sheet','goTask','hToPost','aiPost','openPostQl'].forEach(n=>{const o=A[n];if(!o)return;A[n]=function(v){if(dk160()&&((n!=='sheet'&&n!=='goTask')||v==='post')){toast(DK160_MSG);return}return o.apply(this,arguments)}});
+{const o=SH.post;SH.post=function(){if(dk160())return {t:'Đăng tin đa nền tảng',h:'<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:40px">📣</div><h2 class="h2">Sắp mở</h2><p class="sub">Tính năng đăng tin lên Facebook, TikTok, YouTube, Zalo đang hoàn thiện. Anh em chờ thêm chút nha!</p></div>'};return o.apply(this,arguments)}}
 render();
 })();
 
