@@ -3211,14 +3211,18 @@ function postAdminCard(){const q=S.bai.filter(p=>p.st==='duyet').length,bad=S.ba
 /* Thưởng tháng */
 function monthEnd(){const n=new Date();return new Date(n.getFullYear(),n.getMonth()+1,0)}
 function daysTo(d){const t0=new Date();t0.setHours(0,0,0,0);return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/864e5)}
+const KY152_TU='2026-11-29',KY152_DEN='2026-12-31';
+function kyTrong152(){const t=today();return t>=KY152_TU&&t<=KY152_DEN}
+function kyGiai152(){if(!kyTrong152())return allPeople().filter(p=>p.role==='cg').map(p=>({name:p.name,v:p.signed||0})).sort((x,y)=>y.v-x.v);
+ return S.accts.filter(a=>a.status==='active'&&a.role==='cg').map(a=>({name:a.name,v:((a.g&&a.g.signLog)||[]).filter(x=>{const d=String(x.d||'');return d>=KY152_TU&&d<=KY152_DEN}).length})).sort((x,y)=>y.v-x.v)}
 function thuongData(){const tu=moc146(tuKy146('thang'));const lb=leaderboard(tu);const mOk=n=>S.media.filter(m=>m.who===n&&m.st==='ok'&&String(m.d||'')>=tu).length;
  const pts=lb.map(p=>({name:p.name,v:p.pts+mOk(p.name),m:mOk(p.name)})).sort((x,y)=>y.v-x.v);
  const vu=lb.map(p=>({name:p.name,v:p.vu})).sort((x,y)=>y.v-x.v);
- const ky=allPeople().filter(p=>p.role==='cg').map(p=>({name:p.name,v:p.signed||0})).sort((x,y)=>y.v-x.v);
+ const ky=kyGiai152();
  return [['vu','🥇','Chốt nhiều nhất','vụ',vu],['pts','⭐','Điểm cao nhất','điểm',pts],['ky','🏠','CG - ĐC ký nhà nhiều nhất','căn',ky]]}
 function thuongCard(){const a=me(),n=new Date(),mk=n.getFullYear()+'-'+(n.getMonth()+1),done=S.thuong[mk],me_=monthEnd(),d25=new Date(n.getFullYear(),n.getMonth(),25);
  return `<div class="card prize"><div class="between"><div><div class="kicker" style="color:var(--gold2)">Thưởng tháng ${n.getMonth()+1}</div><h2 class="h2" style="margin:2px 0 0">🏆 2 giải · tổng 2.000.000đ</h2></div></div>
-  <div class="prizes">${thuongData().filter(([k])=>k!=='vu').map(([k,ic,t,u,L])=>{const p=L[0];return `<div class="pz"><span class="pz-ic">${ic}</span><div class="grow"><div class="sub" style="font-weight:800">${t}</div>${p&&p.v>0?`<b>${esc(p.name)}</b> <span class="sub num">${nf(p.v)} ${u}</span>`:'<span class="sub">Chưa có ai</span>'}</div><b class="num" style="color:var(--gold2)">${k==='ky'?'1,5tr':'500k'}</b></div>`}).join('')}</div>
+  <div class="prizes">${thuongData().filter(([k])=>k!=='vu').map(([k,ic,t,u,L])=>{const p=L[0];return `<div class="pz"><span class="pz-ic">${ic}</span><div class="grow"><div class="sub" style="font-weight:800">${t}</div>${k==='ky'&&kyTrong152()?'<div class="sub" style="font-size:12px;opacity:.85;margin:1px 0 2px">📅 Tính từ 29/11 đến hết 31/12/2026</div>':''}${p&&p.v>0?`<b>${esc(p.name)}</b> <span class="sub num">${nf(p.v)} ${u}</span>`:'<span class="sub">Chưa có ai</span>'}</div><b class="num" style="color:var(--gold2)">${k==='ky'?'1,5tr':'500k'}</b></div>`}).join('')}</div>
   ${a&&a.role==='sep'?(done?`<div class="note ok" style="margin-top:10px">Đã duyệt thưởng tháng này ✓</div>`:`<button class="btn gold full" style="margin-top:10px" data-a="duyetThuong">Duyệt thưởng, chúc mừng cả phòng</button>`):''}</div>`}
 A.duyetThuong=()=>{const n=new Date(),mk=n.getFullYear()+'-'+(n.getMonth()+1);const w=thuongData().filter(([k])=>k!=='vu').map(([k,ic,t,u,L])=>L[0]&&L[0].v>0?t+': '+L[0].name:null).filter(Boolean);S.thuong[mk]={at:today(),w};S.ticker='🏆 Thưởng tháng '+(n.getMonth()+1)+': '+w.join(' · ')+' · '+S.ticker;save();render();confetti();toast('Đã duyệt thưởng, cả phòng nhận lời chúc mừng 🎉')};
 A.saveQc=()=>{S.quangcao={mau:val('qcm'),auto:!!(document.getElementById('qcauto')||{}).checked};save();toast('Đã lưu quảng cáo nhà ngon')};
@@ -3256,7 +3260,7 @@ A.addCamp=()=>{const a=me();const ad=val('ca');if(!ad){toast('Nhập địa ch�
 A.addSigned=()=>{const a=me();const ad=val('sg');if(!ad){toast('Nhập địa chỉ căn mới ký nhé');return}const late=new Date().getDate()===monthEnd().getDate()&&new Date().getHours()>=18;
  a.g.signed++;a.g.lastSigned=ad;a.g.signLog=(a.g.signLog||[]).concat([{d:today(),addr:ad,late}]);journey(a,'Ký thêm căn',ad);give(a,{vang:2},'Chúc mừng ký căn mới');
  const hen=Date.now()+15*6e4;S.bai.push({id:'b'+Date.now(),by:a.name,email:a.email,role:a.role,loai:'chay_ngang',nd:'🎉 Căn mới ký: '+ad+'. Anh em chia sẻ giúp nha!',media:false,d:today(),st:'hen',appr:'Mẫu Căn mới ký',ch:[{k:'cong',st:'ok',hen:Date.now(),tries:0,link:'demo',views:0,at:Date.now()},{k:'fbpage',st:'cho',hen,tries:0},{k:'zalooa',st:'cho',hen,tries:0},{k:'youtube',st:'cho',hen,tries:0}]});
- save();render();confetti();toast(late?'Đã lưu, nhưng quá 18h cuối tháng nên không tính giải tháng này':'🔔 Căn mới ký đã chạy ngang tới cả phòng!')};
+ save();render();confetti();toast(late&&!kyTrong152()?'Đã lưu, nhưng quá 18h cuối tháng nên không tính giải tháng này':'🔔 Căn mới ký đã chạy ngang tới cả phòng!')};
 A.campShare=v=>{const [i,via]=v.split('|');const all=campAll();const c=all[+i];if(c)share1(c.addr+(c.note?' · '+c.note:'')+(c.price?' · '+c.price:'')+' · Liên hệ '+c.who+' (Hoa Vinh)',via)};
 function campAll(){const all=[];S.accts.forEach(x=>(x.g.camp||[]).forEach(c=>all.push(Object.assign({who:x.name},c))));return all.sort((x,y)=>y.d.localeCompare(x.d))}
 TAB.camp=a=>{const n=campToday(a),all=campAll(),late=new Date().getHours()>=16&&n<3;
