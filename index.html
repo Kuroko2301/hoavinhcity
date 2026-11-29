@@ -2392,7 +2392,7 @@ SHB.vanhanh=()=>({t:'Phòng vận hành',h:`<div class="card"><h2 class="h2">Đ�
  <div class="card" style="margin-top:10px"><h2 class="h2">Thể lệ thi đua</h2><p style="margin:0;line-height:1.55">${esc(S.rules)}</p></div>`});
 SHB.loc=()=>{const f=U.loc||(U.loc={area:'all',seg:-1});const GM=DL_GIA.length-1;if(f.pi0==null){f.pi0=0;f.pi1=GM}const g0=DL_GIA[f.pi0],g1=DL_GIA[f.pi1];
  const items=S.hang.map(h=>({addr:h[0],area:h[1],type:h[2],p:h[3],dt:h[4],ex:true}));
- S.accts.forEach(x=>(x.g.camp||[]).forEach(c=>{const p=parseFloat(String(c.price||'').replace(',','.'));if(p)items.push({addr:c.addr,area:/tân bình/i.test(c.addr)?'Tân Bình':'Tân Phú',type:'Cổng trại · '+x.name,p,dt:c.note||''})}));
+ campAll().forEach(c=>{const p=parseFloat(String(c.price||'').replace(',','.'));if(p)items.push({addr:c.addr,area:/tân bình/i.test(c.addr+' '+c.note)?'Tân Bình':'Tân Phú',type:(c.kho153?'Nhà CG-ĐC ký · ':'Cổng trại · ')+c.who,p,dt:c.note||''})});
  const L=items.filter(h=>(f.area==='all'||h.area===f.area)&&(f.seg>=0?tierIdx(h.p)===f.seg:(h.p>=g0-1e-9&&(f.pi1>=GM||h.p<=g1+1e-9)))).sort((x,y)=>x.p-y.p);
  const me_=me();return {t:'Phòng lọc hàng',h:`<div class="stack">${hasCtv(me_)?`<button class="btn gold full" data-a="sheet" data-v="lochang">🔎 Đăng ký lọc hàng theo yêu cầu (còn ${3-lhUsed(me_)}/3 lượt)</button>`:''}<div class="picks">${[['all','Tất cả'],['Tân Phú','Tân Phú'],['Tân Bình','Tân Bình']].map(([k,l])=>`<button class="${f.area===k?'on':''}" data-a="loc" data-v="area:${k}">${l}</button>`).join('')}</div>
  <div class="picks"><button class="${f.seg===-1&&f.pi0===0&&f.pi1===GM?'on':''}" data-a="loc" data-v="seg:-1">Mọi tầm giá</button>${TIERS.map((t,i)=>`<button class="${f.seg===i?'on':''}" data-a="loc" data-v="seg:${i}">${t[1]}</button>`).join('')}</div>
@@ -3262,7 +3262,9 @@ A.addSigned=()=>{const a=me();const ad=val('sg');if(!ad){toast('Nhập địa ch
  const hen=Date.now()+15*6e4;S.bai.push({id:'b'+Date.now(),by:a.name,email:a.email,role:a.role,loai:'chay_ngang',nd:'🎉 Căn mới ký: '+ad+'. Anh em chia sẻ giúp nha!',media:false,d:today(),st:'hen',appr:'Mẫu Căn mới ký',ch:[{k:'cong',st:'ok',hen:Date.now(),tries:0,link:'demo',views:0,at:Date.now()},{k:'fbpage',st:'cho',hen,tries:0},{k:'zalooa',st:'cho',hen,tries:0},{k:'youtube',st:'cho',hen,tries:0}]});
  save();render();confetti();toast(late&&!kyTrong152()?'Đã lưu, nhưng quá 18h cuối tháng nên không tính giải tháng này':'🔔 Căn mới ký đã chạy ngang tới cả phòng!')};
 A.campShare=v=>{const [i,via]=v.split('|');const all=campAll();const c=all[+i];if(c)share1(c.addr+(c.note?' · '+c.note:'')+(c.price?' · '+c.price:'')+' · Liên hệ '+c.who+' (Hoa Vinh)',via)};
-function campAll(){const all=[];S.accts.forEach(x=>(x.g.camp||[]).forEach(c=>all.push(Object.assign({who:x.name},c))));return all.sort((x,y)=>y.d.localeCompare(x.d))}
+function campAll(){const all=[];S.accts.forEach(x=>{(x.g.camp||[]).forEach(c=>all.push(Object.assign({who:x.name},c)));
+ if(x.role==='cg'&&x.status==='active')(x.g.ql88||[]).forEach(q=>{if(!q||!q.addr||q.addr==='Căn theo hình app'&&!q.can)return;const c=q.can||{};all.push({who:x.name,d:q.d||today(),t:q.t,addr:q.addr,note:[c.dt,c.q].filter(Boolean).join(' · '),price:c.gia||'',img:(c.img||[])[0]||'',kho153:1})})});
+ return all.sort((x,y)=>(y.d||'').localeCompare(x.d||'')||(y.t||0)-(x.t||0))}
 TAB.camp=a=>{const n=campToday(a),all=campAll(),late=new Date().getHours()>=16&&n<3;
  const chay=S.bai.filter(p=>p.loai==='chay_ngang').slice(-3).reverse();
  return `<div class="card tet"><div class="kicker">Cổng trại · truyền thông mỗi ngày</div><div class="row" style="align-items:flex-end;margin-top:6px"><span class="big num">${n}/3</span><span style="font-weight:800;padding-bottom:4px">căn hôm nay</span></div><div class="campdots">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">${i<n?'✓':i+1}</i>`).join('')}</div><div class="sub" style="color:#F8E6D2">Đủ 3 căn được cộng nhiệm vụ ngày và tính vào Thi đua.</div></div>
@@ -4637,11 +4639,11 @@ const qcGia72=c=>{const t=noDau72(c.price).replace(/\s+/g,'');const m=t.match(/(
 function qc72Ds(){const tu=new Date();tu.setDate(tu.getDate()-7);const k=tu.toISOString().slice(0,10);return campAll().map((c,i)=>Object.assign({i,gia:qcGia72(c)},c)).filter(c=>c.d>=k)}
 function qc72Card(a){const L=qc72Ds();const kh=U.qc72==null?-1:U.qc72;const dem=TIERS.map((t,i)=>L.filter(c=>c.gia&&tierIdx(c.gia)===i).length);
  const ds=L.filter(c=>kh<0||(c.gia&&tierIdx(c.gia)===kh));
- const nha=c=>`<div class="qc72n"><i class="mai"></i><div class="than"><div class="between" style="gap:6px"><b class="num gia">${c.price?esc(c.price):'Giá liên hệ'}</b><span class="sub">${c.d===today()?'Hôm nay':esc(fmtD(c.d))}</span></div><b class="dc">${esc(c.addr)}</b>${c.note?`<div class="sub">${esc(c.note)}</div>`:''}<div class="sub">👤 ${esc(c.who)}</div>
+ const nha=c=>`<div class="qc72n"><i class="mai"></i><div class="than"><div class="between" style="gap:6px"><b class="num gia">${c.price?esc(c.price):'Giá liên hệ'}</b><span class="sub">${c.d===today()?'Hôm nay':esc(fmtD(c.d))}</span></div><b class="dc">${esc(c.addr)}</b>${c.note?`<div class="sub">${esc(c.note)}</div>`:''}<div class="sub">👤 ${esc(c.who)}${c.kho153?' · 🏠 Nhà mới ký':''}</div>
   <div class="row" style="gap:6px;margin-top:8px"><button class="btn ghost sm grow" data-a="campShare" data-v="${c.i}|fbme">📲 Chia sẻ</button><button class="btn sm grow mess" data-a="campShare" data-v="${c.i}|mess">💌 Messenger</button></div></div></div>`;
  return `<div class="card qc72"><div class="between" style="gap:8px"><div><div class="kicker" style="color:var(--gold)">Chuyên gia - Đầu chủ</div><h2 class="h2" style="margin:2px 0 0">📣 Quảng cáo nhà</h2></div><span class="pill gold">${L.length} căn · 7 ngày</span></div>
  <div class="qc72k"><button class="${kh<0?'on':''}" data-a="qc72" data-v="-1">Tất cả <b>${L.length}</b></button>${TIERS.map((t,i)=>`<button class="${kh===i?'on':''}" data-a="qc72" data-v="${i}">${esc(t[1])} <b>${dem[i]}</b></button>`).join('')}</div>
- ${ds.length?`<div class="qc72ds">${ds.slice(0,4).map(nha).join('')}</div>${ds.length>4?`<p class="sub" style="margin:6px 0 0">Còn ${ds.length-4} căn nữa ở Cổng trại.</p>`:''}`:`<p class="sub" style="margin:8px 0 0">${L.length?'Khung giá này chưa có căn nào. Chọn khung khác nha.':'Tuần này Chuyên gia - Đầu chủ chưa lên căn nào ở Cổng trại.'}</p>`}
+ ${ds.length?`<div class="qc72ds">${ds.slice(0,4).map(nha).join('')}</div>${ds.length>4?`<p class="sub" style="margin:6px 0 0">Còn ${ds.length-4} căn nữa.</p>`:''}`:`<p class="sub" style="margin:8px 0 0">${L.length?'Khung giá này chưa có căn nào. Chọn khung khác nha.':'Tuần này Chuyên gia - Đầu chủ chưa lên căn nào ở Cổng trại hay Kho nhà quản lý.'}</p>`}
  ${a.role==='cg'?`<button class="btn gold full" style="margin-top:10px" data-a="tab" data-v="camp">＋ Lên căn quảng cáo ở Cổng trại</button>`:''}</div>`}
 A.qc72=v=>{U.qc72=+v;render()};
 
@@ -5241,7 +5243,7 @@ A.ql88Them=()=>{const a=me();const ad=val('sg').trim();const img=U.ql88anh;if(!a
  if(ad)A.addSigned();U.ql88anh=null;ql88Tim(x,img)};
 A.ql88Lai=v=>{const x=(me().g.ql88||[]).find(q=>q.id===v);if(x)ql88Tim(x,null)};
 A.ql88Doi=v=>{const x=(me().g.ql88||[]).find(q=>q.id===v);if(!x||!x.khac||x.khac.length<2)return;const i=x.khac.findIndex(c=>c.id===(x.can&&x.can.id));x.can=x.khac[(i+1)%x.khac.length];save();render();if(!x.can.ct)ct88Lay(x.can).then(()=>{save();render()})};
-A.ql88Xoa=v=>{if(U.ql88xoa!==v){U.ql88xoa=v;render();setTimeout(()=>{if(U.ql88xoa===v){U.ql88xoa=null;render()}},4000);return}U.ql88xoa=null;const a=me();a.g.ql88=(a.g.ql88||[]).filter(q=>q.id!==v);save();render();toast('Đã xoá căn khỏi danh sách')};
+A.ql88Xoa=v=>{if(U.ql88xoa!==v){U.ql88xoa=v;render();setTimeout(()=>{if(U.ql88xoa===v){U.ql88xoa=null;render()}},4000);return}U.ql88xoa=null;const a=me();const bo=(a.g.ql88||[]).find(q=>q.id===v);if(bo){const L=a.g.signLog||[];const j=L.findIndex(s=>s&&String(s.addr||"").trim()===String(bo.addr||"").trim()&&s.d===bo.d);if(j>=0){L.splice(j,1);a.g.signed=Math.max(0,(a.g.signed||0)-1)}}a.g.ql88=(a.g.ql88||[]).filter(q=>q.id!==v);save();render();toast('Đã xoá căn khỏi danh sách')};
 
 /* Chủ nhà */
 function chu88Part(a){const L=(a.g.chu88||[]).slice().reverse();return `<div class="card stack nh88"><h2 class="h2" style="margin:0">🔑 Chủ nhà</h2><p class="sub" style="margin:0">Ghi chú về chủ nhà để chăm chủ tốt hơn. 4 số cuối SĐT không bắt buộc.</p>
