@@ -7750,6 +7750,26 @@ document.addEventListener('input',e=>{const el=e.target;if(el&&el.classList&&el.
 {const o=SH.quick;SH.quick=function(){const x=o.apply(this,arguments);if(hasCtv(me())&&x&&x.h&&!x.h.includes('data-v="tt147"'))x.h=x.h.replace('</div>','<button data-a="sheet" data-v="tt147"><span>🧾</span>Tính Thuế TNCN</button></div>');return x}}
 {const st=document.createElement('style');st.textContent='.tt147m{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.tt147m .f{font-size:12px}.tt147in{font-size:16px!important}.tt147r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}.tt147r span{opacity:.85}.tt147r b{white-space:nowrap}.tt147r.tong{font-weight:800}.tt147r.tong span{opacity:1}.tt147w{margin-top:10px;padding:12px;border-radius:14px;text-align:center}.tt147w .num{font-size:24px;font-weight:800;margin-top:2px}.tt147w.them{background:rgba(192,57,43,.2);border:1.5px solid #C0392B}.tt147w.hoan{background:rgba(31,94,74,.25);border:1.5px solid #2E8B57}';document.head.appendChild(st)}
 
+/* v159 (Di 29/11): soát bài AI viết (chi_tiet / viet_lai, mọi chỗ lọc nhà mọi vai) — sai giá hoặc nói quận không có trong tin gốc thì KHÔNG dùng */
+const KT159_Q=['tan binh','tan phu','binh tan','go vap','phu nhuan','binh thanh','thu duc','hoc mon','cu chi','nha be','binh chanh','quan 1','quan 2','quan 3','quan 4','quan 5','quan 6','quan 7','quan 8','quan 9','quan 10','quan 11','quan 12'];
+function kt159Bo(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9.,]+/g,' ')}
+function kt159Gia(bk){const pr=(bk&&bk.price)||{};let g=+pr.absolute>0?pr.absolute/1000:0;
+ if(!g){const m=String(bk&&bk.title||'').match(/(\d+(?:[.,]\d+)?)\s*t[ỷy]/i);if(m)g=+m[1].replace(',','.')}
+ if(!g&&+pr.value>0&&+pr.value<1000)g=+pr.value;return g}
+function kt159SoTy(line){const out=[];const re=/(\d+(?:[.,]\d+)?)\s*t[ỷy](?:\s*(\d{1,3})(?![\d.,]|\s*(?:m|tr|tri)))?/gi;let m;
+ while((m=re.exec(line))){let v=+m[1].replace(',','.');if(m[2]&&!/[.,]/.test(m[1]))v+=+('0.'+m[2]);out.push(v)}return out}
+function kt159(bai,bk){try{if(!bai||!bk)return '';const src=' '+kt159Bo([bk.title,bk.description].join(' '))+' ';const t=' '+kt159Bo(bai).replace(/[.,]/g,' ')+' ';const srcQ=src.replace(/[.,]/g,' ').replace(/ q ?(\d{1,2})(?= )/g,' quan $1');
+ const g=kt159Gia(bk);const ls=String(bai).split('\n');const xet=[ls[0]||''].concat(ls.filter(l=>/gi[áa]/i.test(l)&&!/d[òo]ng ti[ềe]n|thu nh[ậa]p|cho thu[êe]/i.test(l)));
+ if(g>0)for(const l of xet)for(const v of kt159SoTy(l)){if(Math.abs(v-g)/g>0.08&&!src.includes(' '+String(v).replace('.',',')+' ')&&!new RegExp('[^0-9.,]'+String(v).replace('.','[.,]')+'\\s*t[yỷ]').test(src))return 'giá '+v+' tỷ (đúng là '+(+g.toFixed(2))+' tỷ)'}
+ for(const q of KT159_Q){const re=new RegExp(' '+q+' ');if(re.test(t)&&!re.test(srcQ))return 'khu vực '+q}
+ return ''}catch(e){return ''}}
+{const _d159=dtkApi;dtkApi=async(viec,b)=>{let r=await _d159(viec,b);
+ if((viec==='chi_tiet'||viec==='viet_lai')&&r&&typeof r==='object'&&!(r instanceof Blob)&&r.bai_ai){const c=U.dlCt;
+  const bk=(r.bk&&r.bk.title?r.bk:null)||(b&&b.it&&b.it.title?b.it:null)||(viec==='viet_lai'&&c&&(c.bk||c.it))||null;
+  let sai=kt159(r.bai_ai,bk);
+  if(sai&&viec==='viet_lai'){console.warn('[v159] AI viết sai',sai,'→ viết lại');r=await _d159(viec,b);sai=r&&r.bai_ai?kt159(r.bai_ai,bk):'x'}
+  if(sai){console.warn('[v159] bỏ bài AI sai',sai);if(viec==='viet_lai')throw new Error('AI đang quá tải nên viết sai thông tin căn này ('+sai+'), mình giữ bài cũ. Bấm lại sau ít phút nha');r=Object.assign({},r,{bai_ai:'',loc_nhanh:false})}}
+ return r}}
 /* v156: ô tìm kiếm Danh sách anh em — lọc tại chỗ, không render lại trang */
 function ae156Bo(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim()}
 function ae156Khop(p){const q=ae156Bo(U.ae156q).split(' ').filter(Boolean);if(!q.length)return true;const t=ae156Bo(p.name+' '+(ROLES[p.role]||'')+' '+(p.email||''));return q.every(w=>t.includes(w))}
