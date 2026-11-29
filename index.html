@@ -3253,7 +3253,7 @@ A.mediaOk=v=>{const m=S.media.find(x=>x.id===v);m.st='ok';m.why='';save();render
 A.mediaBack=v=>{const m=S.media.find(x=>x.id===v);m.why=val('mw_'+v)||'Link không mở được';m.st='tra';save();render();toast('Đã trả lại cho '+m.who)};
 /* Cổng trại & Chạy ngang */
 A.addCamp=()=>{const a=me();const ad=val('ca');if(!ad){toast('Nhập địa chỉ, tên đường nhé');return}
- if(!/^\s*\d+[0-9A-Za-z\/]*\s+[^,]+,\s*\S/.test(ad)){toast('Sai cú pháp. Viết: Số nhà Tên đường, phường/quận');return}
+ if(!/^\s*\d[0-9A-Za-z\/.\-]*\s+\S+\s+\S/.test(ad)){toast('Viết: Số nhà + Tên đường + phường/quận, vd 235.54 Vườn Lài Phú Thọ Hoà Tân Phú');return}
  const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
  if(a.g.camp.some(c=>noDau(c.addr)===noDau(ad)&&(c.d===ys||c.d===today()))){toast('Căn này hôm qua hoặc hôm nay đã lên rồi, chọn căn khác nha');return}
  a.g.camp.push({d:today(),addr:ad,note:val('cn'),price:val('cp')});baiDang85(a);
