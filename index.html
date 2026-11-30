@@ -7794,6 +7794,66 @@ if(sb){try{sb.auth.getSession().then(r=>dk160Set(r&&r.data&&r.data.session)).cat
 const DK160_MSG='📣 Đăng tin đa nền tảng sắp mở, anh em chờ thêm chút nha!';
 ['sheet','goTask','hToPost','aiPost','openPostQl'].forEach(n=>{const o=A[n];if(!o)return;A[n]=function(v){if(dk160()&&((n!=='sheet'&&n!=='goTask')||v==='post')){toast(DK160_MSG);return}return o.apply(this,arguments)}});
 {const o=SH.post;SH.post=function(){if(dk160())return {t:'Đăng tin đa nền tảng',h:'<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:40px">📣</div><h2 class="h2">Sắp mở</h2><p class="sub">Tính năng đăng tin lên Facebook, TikTok, YouTube, Zalo đang hoàn thiện. Anh em chờ thêm chút nha!</p></div>'};return o.apply(this,arguments)}}
+/* v161 (Di 30/11): Check-in Họp sáng / Họp Khối-Phòng → gửi hình nhận thưởng game, 1 lần/ngày mỗi loại */
+const CK161={sang:{ic:'☀️',ten:'Họp sáng',r:{bac:1,go:1}},khoi:{ic:'🏢',ten:'Họp Khối/Phòng',r:{bac:2,kinh:1}}};const CK161_ANH=3;
+const ck161Live=()=>{try{return !!(sb&&LIVE&&LIVE.me)}catch(e){return false}};
+function ck161S(){return U.ck161||(U.ck161={hop:'sang',anh:[],ghi:'',dang:false})}
+function ck161Da(a,h){const t=((a.g.ck161||{})[today()])||{};return h?!!t[h]:t}
+function ck161Tien(r){return Object.entries(r).map(([k,v])=>{const m=MATS.find(x=>x[0]===k)||[0,k,''];return '+'+v+' '+m[2]+' '+m[1]}).join(' ')}
+function ck161Keep(){const e=document.getElementById('ck161ghi');if(e)ck161S().ghi=e.value}
+A.ck161Chon=v=>{ck161Keep();if(CK161[v])ck161S().hop=v;render()};
+A.ck161Bo=v=>{ck161Keep();ck161S().anh.splice(+v,1);render()};
+document.addEventListener('change',async e=>{const el=e.target;if(!el||!el.dataset||!el.dataset.ck161f||!el.files||!el.files.length)return;ck161Keep();const d=ck161S();
+ const fs=[...el.files].slice(0,CK161_ANH-d.anh.length);for(const f of fs){try{const r=await ksImgResize(f,1280,.78);d.anh.push(r.url)}catch(err){try{d.anh.push(await nv102Anh(f))}catch(e2){toast('Không đọc được hình này')}}}el.value='';render()});
+async function ck161DaMayChu(h){if(!ck161Live())return false;try{const {data,error}=await sb.from('nhat_ky').select('noi_dung').eq('nguoi_dung_id',LIVE.me.id).eq('loai','checkin_hop').eq('ngay',today());if(error)return false;return (data||[]).some(x=>x.noi_dung&&x.noi_dung.hop===h)}catch(e){return false}}
+A.ck161Gui=async()=>{ck161Keep();const d=ck161S();const a=me();if(!a||d.dang)return;const T=CK161[d.hop];if(!T)return;
+ if(ck161Da(a,d.hop)){toast('Hôm nay bạn đã check-in '+T.ten+' rồi nha 💛');return}
+ if(!d.anh.length){toast('Thêm ít nhất 1 hình buổi họp nha 📷');return}
+ d.dang=true;render();
+ try{if(ck161Live()){if(LIVE.busy)throw new Error('Đang xử lý, chờ chút nha');
+   if(await ck161DaMayChu(d.hop)){const g=a.g.ck161||(a.g.ck161={});(g[today()]||(g[today()]={}))[d.hop]=1;save();throw new Error('Hôm nay bạn đã check-in '+T.ten+' rồi nha 💛')}
+   busy(true,'Đang gửi hình lên Drive phòng…');const uid=LIVE.me.id;const ps=[];
+   try{for(let i=0;i<d.anh.length;i++){const pth=uid+'/hop/'+today()+'_'+d.hop+'_'+Date.now()+'_'+i+'.jpg';const {error}=await sb.storage.from('khao-sat').upload(pth,dataUrlBlob(d.anh[i]),{contentType:'image/jpeg',upsert:false});if(error)throw error;ps.push(pth)}
+    const {error}=await sb.from('nhat_ky').insert({nguoi_dung_id:uid,loai:'checkin_hop',ngay:today(),noi_dung:{hop:d.hop,ten:T.ten,anh:ps,ghi:String(d.ghi||'').trim().slice(0,200)}});
+    if(error){sb.storage.from('khao-sat').remove(ps).catch(()=>{});throw error}}
+   catch(e){throw new Error(/đã check-in/.test(e.message||'')?e.message:errVi(e))}finally{busy(false)}}
+  const g=a.g.ck161||(a.g.ck161={});Object.keys(g).forEach(k=>{if(k<today().slice(0,8)+'01'&&k!==today())delete g[k]});(g[today()]||(g[today()]={}))[d.hop]=1;
+  give(a,Object.assign({},T.r),'Check-in '+T.ten);save();
+  d.anh=[];d.ghi='';LIVE161.luc=0;
+  const con=Object.keys(CK161).find(k=>!ck161Da(a,k));if(con)d.hop=con}
+ catch(e){toast(e.message||'Chưa gửi được, thử lại nha')}finally{d.dang=false;render()}};
+const LIVE161={ds:[],luc:0,dang:false};
+async function ck161Nap(ep){if(!ck161Live()||LIVE161.dang)return;if(!ep&&Date.now()-LIVE161.luc<60000)return;LIVE161.dang=true;
+ try{const {data,error}=await sb.from('nhat_ky').select('id,nguoi_dung_id,noi_dung,tao_luc').eq('loai','checkin_hop').eq('ngay',today()).order('tao_luc',{ascending:false}).limit(200);if(error)throw error;
+  const ds=(data||[]).map(x=>({id:x.id,uid:x.nguoi_dung_id,hop:(x.noi_dung||{}).hop,ghi:(x.noi_dung||{}).ghi||'',anh:(x.noi_dung||{}).anh||[],luc:x.tao_luc,url:[]}));
+  const all=[...new Set(ds.flatMap(x=>x.anh))];if(all.length){const {data:u}=await sb.storage.from('khao-sat').createSignedUrls(all,3600);const m={};(u||[]).forEach(y=>{if(y&&y.path)m[y.path]=y.signedUrl});ds.forEach(x=>{x.url=x.anh.map(p=>m[p]).filter(Boolean)})}
+  LIVE161.ds=ds;LIVE161.luc=Date.now();if(U.sheet==='ck161')render()}catch(e){console.warn('[v161]',e)}finally{LIVE161.dang=false}}
+A.ck161Nap=()=>{LIVE161.luc=0;ck161Nap(true)};
+function ck161QL(){if(!ck161Live()){return ''}ck161Nap(false);const ds=LIVE161.ds;const ten=id=>{const x=S.accts.find(q=>q.id===id);return x?x.name:'Anh em'};
+ const dem=k=>ds.filter(x=>x.hop===k).length;
+ return `<div class="card" style="margin-top:14px"><div class="kicker">👀 Anh em check-in hôm nay · ☀️ ${dem('sang')} · 🏢 ${dem('khoi')}</div>
+ ${ds.length?ds.map(x=>{const T=CK161[x.hop]||{ic:'📸',ten:'Họp'};return `<div class="ck161r"><div><b>${esc(ten(x.uid))}</b> <span class="sub">${T.ic} ${T.ten} · ${new Date(x.luc).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span>${x.ghi?`<div class="sub">${esc(x.ghi)}</div>`:''}</div>
+  ${x.url.length?`<div class="ck161an">${x.url.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Hình họp" loading="lazy"></a>`).join('')}</div>`:''}</div>`}).join(''):'<p class="sub" style="margin:6px 0 0">Chưa có ai check-in hôm nay.</p>'}
+ <button class="link" style="margin-top:6px" data-a="ck161Nap">↻ Tải lại</button></div>`}
+SH.ck161=()=>{const a=me();if(!a||!hasCtv(a))return {t:'📸 Check-in Họp',h:'<p class="sub">Dành cho anh em trong phòng.</p>'};const d=ck161S();const T=CK161[d.hop];const da=ck161Da(a,d.hop);
+ return {t:'📸 Check-in Họp',h:`<p class="sub" style="margin:0 0 8px">Họp xong chụp 1 tấm hình buổi họp, bấm <b>Gửi check-in</b> là nhận thưởng ngay. Mỗi loại họp check-in 1 lần mỗi ngày. Hình được lưu lên Google Drive của phòng.</p>
+ <table class="nv102tb">${Object.entries(CK161).map(([k,t])=>`<tr><td>${t.ic} ${t.ten}</td><td>${ck161Tien(t.r)}${ck161Da(a,k)?' · ✅ đã nhận':''}</td></tr>`).join('')}</table>
+ <h3 class="h3" style="margin:14px 2px 6px">1. Chọn buổi họp</h3>
+ <div class="grid2">${Object.entries(CK161).map(([k,t])=>`<button class="btn ${d.hop===k?'':'ghost'}" data-a="ck161Chon" data-v="${k}">${t.ic} ${t.ten}${ck161Da(a,k)?' ✅':''}</button>`).join('')}</div>
+ ${da?`<div class="card" style="margin-top:12px;text-align:center"><div style="font-size:34px">🎉</div><b>Hôm nay bạn đã check-in ${T.ten} rồi!</b><p class="sub" style="margin:4px 0 0">Đã nhận ${ck161Tien(T.r)}. Mai họp tiếp nha.</p></div>`:`
+ <h3 class="h3" style="margin:14px 2px 6px">2. Thêm hình ${T.ten.toLowerCase()} (tối đa ${CK161_ANH})</h3>
+ ${d.anh.length?`<div class="nv102an">${d.anh.map((u,i)=>`<div><img src="${u}" alt="Hình ${i+1}"><button data-a="ck161Bo" data-v="${i}" aria-label="Bỏ hình">✕</button></div>`).join('')}</div>`:''}
+ ${d.anh.length<CK161_ANH?`<label class="btn ghost full" style="display:grid;place-items:center;cursor:pointer;margin-top:8px">📷 Chụp hoặc chọn hình<input type="file" accept="image/*" multiple hidden data-ck161f="1"></label>`:''}
+ <h3 class="h3" style="margin:14px 2px 6px">3. Ghi chú (không bắt buộc)</h3><input class="in" id="ck161ghi" style="width:100%;box-sizing:border-box;font-size:16px" maxlength="200" placeholder="VD: Họp khối sáng thứ Hai" value="${esc(d.ghi)}">
+ <button class="btn full" style="margin-top:12px;background:#1F7A4D;color:#fff" data-a="ck161Gui" ${d.dang?'disabled':''}>${d.dang?'⏳ Đang gửi…':'✅ Gửi check-in · '+ck161Tien(T.r)}</button>`}
+ ${laQL69(a)?ck161QL():''}`}};
+{const o=qk69;qk69=function(a){const h=o.apply(this,arguments);if(!hasCtv(a)||h.includes('data-v="ck161"'))return h;const xong=ck161Da(a);const n=Object.keys(CK161).filter(k=>xong[k]).length;
+ const b='<button data-a="sheet" data-v="ck161"><span>📸</span><b>Check-in Họp</b>'+(n?'<i class="ck161n">'+n+'/2 ✅</i>':'')+'</button>';
+ const m='<b>Tính Thuế TNCN</b></button>';const i=h.indexOf(m);if(i>=0)return h.slice(0,i+m.length)+b+h.slice(i+m.length);
+ const j0=h.indexOf('<div class="qk69">');const j=j0<0?-1:h.indexOf('</div>',j0);return j<0?h:h.slice(0,j)+b+h.slice(j)}}
+{const o=SH.quick;SH.quick=function(){const x=o.apply(this,arguments);if(hasCtv(me())&&x&&x.h&&!x.h.includes('data-v="ck161"'))x.h=x.h.replace('</div>','<button data-a="sheet" data-v="ck161"><span>📸</span>Check-in Họp</button></div>');return x}}
+{const st=document.createElement('style');st.textContent='.qk69 button{position:relative}.ck161n{position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:800;background:#1F7A4D;color:#fff;border-radius:999px;padding:2px 7px}.ck161r{padding:8px 0;border-bottom:1px dashed var(--line)}.ck161an{display:flex;gap:6px;margin-top:6px;overflow-x:auto}.ck161an img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}';document.head.appendChild(st)}
+
 render();
 })();
 
