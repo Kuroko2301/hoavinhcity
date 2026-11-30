@@ -3530,7 +3530,7 @@ function dlZalo(bk){const u=dlUser(bk);const t=String(bk.description||'');const 
 /* v130: địa chỉ căn nhà trong Chi tiết (ĐTK location.number + street + phường + quận; thiếu thì đọc đầu tiêu đề) */
 function dlDiaChi(bk){const l=bk&&bk.location||{};let so='',du=String(dtkField(l.street)||dtkField(l.address)||'').trim().replace(/^mặt phố\s+/i,'');
  const t=String(dtkField(bk&&bk.title)||'').normalize('NFC').replace(/^\s*\([^)]*\)\s*/,'');const m=t.match(/^\s*(?:số\s*)?(\d[0-9A-Za-z\/.\-]*)\s+([^\d,]{3,40}?)\s+\d/i);
- if(m){so=m[1].replace(/[.]+$/,'').replace(/\./g,'/');if(!du)du=m[2].trim()}if(!so)so=String(dtkField(l.number)||'').trim();
+ if(m){so=m[1].replace(/[.]+$/,'').replace(/\./g,'/');if(!du)du=m[2].trim()}if(!so){const n=String(dtkField(l.number)||'').trim();/* v166: ĐTK có khi ghi number "NaN" hoặc đã có số trong ô đường */if(/\d/.test(n)&&!/nan/i.test(n)&&!/^\s*\d/.test(du))so=n}
  let ph='';const wd=dtkField(l.ward);const tc=dlS().tc;if(wd){if(tc){for(const q of dlQuanAll(tc)){const x=(q.phuong||[]).find(z=>String(z.id!=null?z.id:z.value)===String(wd));if(x){ph=x.name||x.title||'';break}}}if(!ph&&!/^\d+$/.test(String(wd)))ph=String(wd)}
  const q=pk72Quan(bk||{});const dc=[[so,du].filter(Boolean).join(' '),ph?(/^(phường|xã|p\.)/i.test(ph)?ph:'Phường '+ph):'',q].filter(Boolean).join(', ');return {dc,so,du:!!(so&&du)}}
 /* v131: tên căn gợi ý có số nhà trước tên đường (nội bộ; tin gửi khách vẫn bỏ số nhà) */
@@ -7849,6 +7849,10 @@ function kt159(bai,bk){try{if(!bai||!bk)return '';const src=' '+kt159Bo([bk.titl
  const g=kt159Gia(bk);const ls=String(bai).split('\n');const xet=[ls[0]||''].concat(ls.filter(l=>/gi[áa]/i.test(l)&&!/d[òo]ng ti[ềe]n|thu nh[ậa]p|cho thu[êe]/i.test(l)));
  if(g>0)for(const l of xet)for(const v of kt159SoTy(l)){if(Math.abs(v-g)/g>0.08&&!src.includes(' '+String(v).replace('.',',')+' ')&&!new RegExp('[^0-9.,]'+String(v).replace('.','[.,]')+'\\s*t[yỷ]').test(src))return 'giá '+v+' tỷ (đúng là '+(+g.toFixed(2))+' tỷ)'}
  for(const q of KT159_Q){const re=new RegExp(' '+q+' ');if(re.test(t)&&!re.test(srcQ))return 'khu vực '+q}
+ /* v166: diện tích dòng 📐 lệch >5% so với ô diện tích ĐTK (bk.area) và số đó không ghi kèm m2 trong tin gốc → sai */
+ {const dt=+bk.area;const L=dt>5?ls.find(l=>/📐|^\W*di[ệe]n t[íi]ch/i.test(l)):null;if(L){const M=x=>kt159Bo(String(x).replace(/m²/g,'m2'));const nl=M(L),srcR=' '+M([bk.title,bk.description].join(' '))+' ';
+  const v=[...nl.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:m2|m 2|met vuong)/g)].map(x=>+x[1].replace(',','.'));
+  if(v.length&&!v.some(x=>Math.abs(x-dt)/dt<=0.05)){const b=v.find(x=>!new RegExp('(^|[^0-9.,])'+String(x).replace('.','[.,]')+'\\s*(m2|m 2|met vuong)').test(srcR));if(b!=null)return 'diện tích '+b+' m² (đúng là '+dt+' m²)'}}}
  return ''}catch(e){return ''}}
 {const _d159=dtkApi;dtkApi=async(viec,b)=>{let r=await _d159(viec,b);
  if((viec==='chi_tiet'||viec==='viet_lai')&&r&&typeof r==='object'&&!(r instanceof Blob)&&r.bai_ai){const c=U.dlCt;
