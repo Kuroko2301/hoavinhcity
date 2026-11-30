@@ -7039,6 +7039,48 @@ A.diemDoi=async v=>{const a=me();if(!a||(a.role!=='tl'&&a.role!=='sep')||LIVE.bu
   const k0=boatCap(cu),k1=boatCap(moi);if(k1>k0){confetti();toast('⛵ '+g.name+' lên '+BOAT_CAP[k1][1]+'!')}else toast(g.name+': '+moi+'/15 điểm')}
  catch(e){toast(errVi(e))}finally{busy(false);render()}};
 
+/* ---- v163 Mini Game: Tìm đội (không dấu, từng chữ, thấy cả đội mình) + người lập đội thêm thành viên ---- */
+function khop163(q,arr){const w=boDau69(q).split(/\s+/).filter(Boolean);if(!w.length)return true;const t=boDau69(arr.join(' '));return w.every(x=>t.includes(x))}
+LIVE.mg163={at:0,dang:false};
+async function mgTai163(ep){if(!sb||!LIVE.me||LIVE.mg163.dang)return;if(!ep&&Date.now()-LIVE.mg163.at<15000)return;LIVE.mg163.dang=true;let doi=false;
+ try{const {data,error}=await sb.from('nguoi_dung').select('id,trang_thai,game').eq('trang_thai','hoat_dong');if(error)throw error;const m=me();
+  (data||[]).forEach(r=>{const x=S.accts.find(a=>a.id===r.id);const gm=(r.game&&typeof r.game==='object')?r.game:{};if(!x)return;
+   if(x.id===LIVE.me.id){if(!x.g.doi&&gm.doi&&gm.doi.id&&(+gm.doi.them||0)>(+x.g.roi87||0)){x.g.doi=gm.doi;delete x.g.xin87;doi=true;setTimeout(()=>{confetti();toast('⛵ Bạn đã được thêm vào '+(gm.doi.ten||'đội'))},0)}return}
+   if(LIVE.snap[x.id]!==JSON.stringify(x.g))return;
+   const k=JSON.stringify([gm.doi||null,gm.xin87||null,gm.bau87||null]);if(k===JSON.stringify([x.g.doi||null,x.g.xin87||null,x.g.bau87||null]))return;
+   ['doi','xin87','bau87'].forEach(f=>{if(gm[f]!=null)x.g[f]=gm[f];else delete x.g[f]});LIVE.snap[x.id]=JSON.stringify(x.g);doi=true});
+  LIVE.mg163.at=Date.now()}catch(e){console.warn('[Hoa Vinh] tai doi',e)}finally{LIVE.mg163.dang=false}
+ if(doi){if(me()&&me().g.doi)queueSync();if(U.sheet==='game'||U.tim87!=null)render()}}
+{const _gc163=gameCard;gameCard=function(a){setTimeout(()=>mgTai163(),0);return _gc163(a)}}
+{const _sn163=syncNow;syncNow=async function(){try{const m=me();if(sb&&LIVE.me&&m&&!m.g.doi){const {data}=await sb.from('nguoi_dung').select('game').eq('id',LIVE.me.id).maybeSingle();const d=data&&data.game&&data.game.doi;
+  if(d&&d.id&&(+d.them||0)>(+m.g.roi87||0)){m.g.doi=d;delete m.g.xin87;render();toast('⛵ Bạn đã được thêm vào '+(d.ten||'đội'))}}}catch(e){}return _sn163.apply(this,arguments)}}
+['joinGroup','newGroup','payTank','swapReq'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);queueSync();LIVE.mg163.at=0;return r}});
+{const _lg163=A.leaveGroup;A.leaveGroup=function(v){const a=me();const co=!!(a&&a.g.doi);const r=_lg163.apply(this,arguments);if(co&&a&&!a.g.doi){a.g.roi87=Date.now();_save();queueSync()}return r}}
+function them163(a,mg){if(!mg||mg.lead!==a.name)return '';const day=mg.members.length>=DOI87_MAX;const q=(U.them163||'').trim();
+ const C=S.accts.filter(x=>x.status==='active'&&x.role&&x.role!=='hv'&&x.id!==a.id&&!S.groups.some(g=>g.members.includes(x.name))&&!mg.members.includes(x.name));
+ const L=C.filter(x=>khop163(q,[x.name||'',ROLE_SHORT[x.role]||''])).slice(0,q?40:12);
+ return `<details class="doi87 them163" data-k="them163" ${U.them163!=null?'open':''}><summary><span class="em" style="font-size:20px">➕</span><span class="grow"><b>Thêm thành viên vào đội</b><span class="sub" style="display:block">Người lập đội chọn anh em chưa có đội · ${mg.members.length}/${DOI87_MAX} người</span></span></summary><div class="bd">
+  ${day?'<div class="note">Đội đã đủ 6 người rồi nha.</div>':`<input class="in" id="them163" data-them163 placeholder="Gõ tên anh em…" value="${esc(U.them163||'')}" style="width:100%">
+  ${L.length?L.map(x=>`<div class="li"><div class="grow"><b>${esc(x.name)}</b><div class="sub">${ROLE_SHORT[x.role]||''}${xin87Of(x)?' · đang xin đội khác':''}</div></div><button class="btn sm" data-a="them163" data-v="${esc(x.id||x.email)}">＋ Thêm</button></div>`).join('')+(q||C.length<=12?'':`<div class="sub" style="margin-top:6px">Còn ${C.length-12} anh em nữa, gõ tên để tìm nhanh.</div>`):`<div class="sub" style="margin-top:8px">${C.length?'Chưa thấy anh em nào hợp tên này.':'Anh em đều đã có đội rồi.'}</div>`}`}</div></details>`}
+tim87=function(a,mg){const q=(U.tim87||'').trim();const xi=xin87Of(a);
+ const L=S.groups.filter(g=>khop163(q,[g.name,g.lead||''].concat(g.members))).sort((x,y)=>(!!mg&&y.id===mg.id)-(!!mg&&x.id===mg.id));
+ return `${them163(a,mg)}<div class="tim87"><b>🔎 Tìm đội</b><div class="sub" style="margin:2px 0 8px">Chạm vào đội để xem thành viên. Mỗi đội tối đa ${DOI87_MAX} người. Gõ có dấu hay không dấu đều được.</div>
+  <input class="in" id="tim87" data-tim87 placeholder="Gõ tên đội hoặc tên anh em…" value="${esc(U.tim87||'')}">
+  ${L.length?L.map(g=>{const day=g.members.length>=DOI87_MAX,dx=xi&&xi.id===g.id,cua=!!mg&&g.id===mg.id;const cap=BOAT_CAP[boatCap(boatDiem(g))][1];
+   return `<details class="doi87" data-k="doi87-${g.id}"><summary><span class="dot" style="background:${g.color}"></span><span class="grow"><b>${esc(g.name)}</b>${cua?' <span class="pill ok" style="font-size:11px">Đội của bạn</span>':''}<span class="sub" style="display:block">Chỉ huy ${esc(g.lead)} · ${cap}</span></span><span class="pill ${day?'':'gold'}">${g.members.length}/${DOI87_MAX}</span></summary>
+    <div class="bd">${boatSVG(g)}<div class="sub" style="font-weight:800;margin:6px 0 4px">Thành viên</div><div class="row wrap" style="gap:6px">${g.members.map(nm=>`<span class="pill">${nm===g.lead?'⭐ ':''}${esc(nm)}</span>`).join('')}</div>
+    ${cua?'<div class="note" style="margin-top:10px">⛵ Đây là đội của bạn.</div>':mg?'':day?'<div class="note" style="margin-top:10px">Đội đã đủ 6 người.</div>':dx?'<div class="note" style="margin-top:10px">⏳ Bạn đã xin vào đội này, chờ anh em đồng ý.</div>':`<button class="btn gold full" style="margin-top:10px" data-a="xin87" data-v="${g.id}">🙋 Xin vào đội</button>`}</div></details>`}).join(''):`<div class="sub" style="margin-top:8px">${S.groups.length?'Chưa thấy đội nào hợp. Thử tên khác hoặc lập đội mới nha.':'Phòng mình chưa có đội nào. Lập đội đầu tiên nha!'}</div>`}</div>`};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;if(t.matches('[data-tim87]'))mgTai163();
+ if(!t.matches('[data-them163]'))return;U.them163=t.value;const p=t.selectionStart;render();const n=document.getElementById('them163');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}});
+A.them163=async v=>{const a=me();const mg=myGroup(a);if(!mg||mg.lead!==a.name){toast('Chỉ người lập đội mới thêm được thành viên');return}if(mg.members.length>=DOI87_MAX){toast('Đội đã đủ 6 người');return}
+ const x=S.accts.find(q=>(q.id||q.email)===v);if(!x)return;if(myGroup(x)){toast(x.name+' đã có đội rồi');return}
+ if(!live87()||!sb||!x.id){vao87(x,mg);save();render();confetti();toast('Đã thêm '+x.name+' vào '+mg.name+' ⛵');return}
+ if(LIVE.busy)return;busy(true,'Đang thêm '+x.name+'…');
+ try{const {error}=await sb.rpc('them_vao_doi',{p_nguoi:x.id});if(error)throw error;
+  x.g.doi={id:a.g.doi.id,ten:a.g.doi.ten,mau:a.g.doi.mau,lead:a.g.doi.lead,them:Date.now(),them_boi:a.name};delete x.g.xin87;LIVE.snap[x.id]=JSON.stringify(x.g);
+  confetti();toast('Đã thêm '+x.name+' vào '+mg.name+' ⛵')}
+ catch(e){toast((e&&e.message&&/[à-ỹ]/i.test(e.message))?e.message:errVi(e));LIVE.mg163.at=0;mgTai163(true)}finally{busy(false);render()}};
+
 /* ---- v69 Kho hẻm chung (bảng kho_hem + kho_hem_y_kien) + Trạm tiếp lửa chung (tram_tiep_lua + tram_tiep_lua_phan_hoi)
    SQL: ctv-gon/kho-hem-tiep-lua-bang.sql. Chưa có bảng → màn hiện ghi chú "chưa bật". Hình hẻm: bucket khao-sat, <uid>/hem/<id>/ ---- */
 LIVE.hem={ds:[],off:false,at:0,dang:false};LIVE.fire={ds:[],off:false,at:0,dang:false,mine:[]};
