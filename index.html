@@ -2888,7 +2888,7 @@ function tdShortcut(){return `<div class="card"><div class="between"><div><h2 cl
 SH.tdboard=()=>({t:'Thi đua Hoa Vinh',h:`<div class="stack">${top10()}${compBoard()}${thuongCard()}${tBoard()}</div>`});
 
 /* Mini Game: đội xe tăng */
-function cycleInfo(){const n=new Date();const A=2026*12+11,i=n.getFullYear()*12+n.getMonth();const si=i<A?i:i-((i-A)%2),ni=i<A?A:si+2;const st=new Date(Math.floor(si/12),si%12,1),nx=new Date(Math.floor(ni/12),ni%12,1),en=nx;const t0=new Date();t0.setHours(0,0,0,0);return {st,en,nx,days:Math.round((nx-t0)/864e5)}}
+function cycleInfo(){const n=new Date();const A=2026*12+11,i=n.getFullYear()*12+n.getMonth();const si=i<A?i:i-((i-A)%2),ni=i<A?A:si+2;const t0=new Date();t0.setHours(0,0,0,0);if(i<A){const st=new Date(2026,11,1),nx=new Date(2027,1,1);return {st,en:new Date(2027,0,31),nx,doi:st,sap:true,days:Math.round((st-t0)/864e5)}}const st=new Date(Math.floor(si/12),si%12,1),nx=new Date(Math.floor(ni/12),ni%12,1),en=new Date(nx.getFullYear(),nx.getMonth(),0);return {st,en,nx,doi:nx,days:Math.round((nx-t0)/864e5)}}
 const dmy=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 function tankSVG(g){
   const ms=g.members.slice(0,8),n=ms.length,c=g.color,x0=58,x1=262,sp=n>1?(x1-x0)/(n-1):0;
@@ -2911,14 +2911,14 @@ function gameCard(a){
   const cy=cycleInfo(),mg=myGroup(a),sw=S.swapQ.find(s=>s.name===a.name);
   return `<div class="card game"><div class="between"><div><div class="kicker" style="color:var(--gold2)">Mini Game Hoa Vinh</div><h2 class="h2" style="margin:2px 0 0">⛵ Đội thuyền Hoa Vinh</h2></div><span class="pill gold">200k / người</span></div>
    <p class="sub" style="margin:6px 0 10px">Mỗi anh em góp 200k để lên thuyền của đội. Đội càng nhiều điểm (0 đến 15), thuyền càng xịn. Cứ 2 tháng một lần được đổi thành viên.</p>
-   <div class="cycle"><div><b>Kỳ ${dmy(cy.st)} – ${dmy(cy.en)}</b><div class="sub">Ngày đổi thành viên: ${dmy(cy.nx)}</div></div><div class="cyc-d"><b class="num">${cy.days}</b><span>ngày</span></div></div>
+   <div class="cycle"><div><b>${cy.sap?'Kỳ mới ':'Kỳ '}${dmy(cy.st)} – ${dmy(cy.en)}</b><div class="sub">${cy.sap?'Bắt đầu ngày '+dmy(cy.st)+', còn '+cy.days+' ngày nữa':'Còn '+cy.days+' ngày · đổi thành viên ngày '+dmy(cy.nx)}</div></div><div class="cyc-d"><b class="num">${cy.days}</b><span>${cy.sap?'ngày nữa':'ngày'}</span></div></div>
    ${xin87Chay(a)}${(mg?[mg]:[]).map(g=>{const inn=g.members.includes(a.name),st=g.paid.includes(a.name)?'p':g.pay.includes(a.name)?'w':'u';return `<div class="crew" style="--gc:${g.color}">
     <div class="between"><div><b style="font-size:15px">${esc(g.name)}</b><div class="sub">⭐ Thuyền trưởng ${esc(g.lead)} · ${g.members.length} thành viên</div></div><div style="text-align:right"><div class="sub">Quỹ đội</div><b class="num">${tr(g.paid.length*2e5)}</b></div></div>
     ${boatSVG(g)}${boatTien(g)}
     <div class="row wrap" style="gap:6px">${g.members.map(nm=>{const s=g.paid.includes(nm)?'p':g.pay.includes(nm)?'w':'u';return `<span class="pill ${s==='p'?'ok':s==='w'?'warn':''}">${s==='p'?'✓':s==='w'?'⏳':'○'} ${nm===g.lead?'⭐ ':''}${esc(nm)}</span>`}).join('')}</div>
     ${inn?(st==='p'?'<div class="note ok" style="margin-top:10px">⛵ Bạn đã lên thuyền của đội. Cùng anh em làm nhiệm vụ để nâng cấp thuyền nhé!</div>':st==='w'?'<div class="note" style="margin-top:10px">⏳ Bạn đã báo góp 200k, đang chờ Trợ lý xác nhận.</div>':`<button class="btn gold full" style="margin-top:10px" data-a="payTank" data-v="${g.id}">Góp 200k lên thuyền</button>`)+`<button class="btn ghost full roidoi${U.roiDoi===g.id?' xn':''}" style="margin-top:8px" data-a="leaveGroup" data-v="${g.id}">${U.roiDoi===g.id?'⚠️ Bấm lần nữa để rời đội':'🚪 Rời đội'}</button>`:''}${don87(g)}${typeof doi164==='function'?doi164(a,g):''}
    </div>`}).join('')}
-   ${mg&&S.groups.length>1?`<div class="stack" style="margin-top:12px"><b>Đổi đội kỳ sau</b>${sw?`<div class="note">Bạn đã đăng ký chuyển sang ${esc((S.groups.find(g=>g.id===sw.to)||{}).name||'')} vào ngày ${dmy(cy.nx)}. Thuyền đi theo bạn.</div>`:`<div class="row"><select class="in grow" id="swt">${S.groups.filter(g=>g!==mg).map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select><button class="btn sm" data-a="swapReq">Đăng ký</button></div>`}</div>`:''}
+   ${mg&&S.groups.length>1?`<div class="stack" style="margin-top:12px"><b>Đổi đội kỳ sau</b>${sw?`<div class="note">Bạn đã đăng ký chuyển sang ${esc((S.groups.find(g=>g.id===sw.to)||{}).name||'')} vào ngày ${dmy(cy.doi)}. Thuyền đi theo bạn.</div>`:`<div class="row"><select class="in grow" id="swt">${S.groups.filter(g=>g!==mg).map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select><button class="btn sm" data-a="swapReq">Đăng ký</button></div>`}</div>`:''}
    ${!mg?`<div class="row" style="margin-top:12px"><input class="in grow" id="gn" placeholder="Tên đội mới"><button class="btn sm" data-a="newGroup">Lập đội</button></div>`:''}${tim87(a,mg)}</div>`;
 }
 const BOAT_CAP=[[0,'Thuyền gỗ'],[3,'Thuyền buồm'],[6,'Thuyền rồng'],[9,'Du thuyền'],[12,'Siêu du thuyền'],[15,'Du thuyền Hoàng Kim']];
@@ -2966,7 +2966,7 @@ function tankAdmin(){
    <div class="sub" style="font-weight:800;margin:8px 0 4px">⭐ Điểm đội (0 đến 15)</div>${S.groups.map(g=>`<div class="li"><div class="grow"><b>${esc(g.name)}</b><div class="sub">${boatDiem(g)}/15 · ${BOAT_CAP[boatCap(boatDiem(g))][1]}</div></div><button class="btn ghost sm" data-a="diemDoi" data-v="${g.id}|-1" aria-label="Bớt 1 điểm">−</button><button class="btn sm" data-a="diemDoi" data-v="${g.id}|1" aria-label="Thêm 1 điểm">+</button></div>`).join('')||'<p class="sub">Chưa có đội nào.</p>'}
    <div class="sub" style="font-weight:800;margin:10px 0 4px">💰 Góp 200k chờ xác nhận</div>
    ${pay.map(([g,n])=>`<div class="li"><div class="grow"><b>${esc(n)}</b><div class="sub">Báo đã góp 200k · ${esc(g.name)}</div></div><button class="btn green sm" data-a="payOk" data-v="${g.id}|${esc(n)}">Đã nhận tiền</button></div>`).join('')||'<p class="sub" style="margin:6px 0">Không có ai chờ xác nhận góp tiền.</p>'}
-   <div class="sub" style="margin-top:8px"><b>Đổi thành viên ngày ${dmy(cy.nx)}:</b> ${S.swapQ.length?S.swapQ.map(s=>esc(s.name)+' → '+esc((S.groups.find(g=>g.id===s.to)||{}).name||'')).join(' · '):'chưa ai đăng ký'}</div>
+   <div class="sub" style="margin-top:8px"><b>Đổi thành viên ngày ${dmy(cy.doi)}:</b> ${S.swapQ.length?S.swapQ.map(s=>esc(s.name)+' → '+esc((S.groups.find(g=>g.id===s.to)||{}).name||'')).join(' · '):'chưa ai đăng ký'}</div>
    ${S.swapQ.length?'<button class="btn ghost full" style="margin-top:8px" data-a="doSwap">Đổi thành viên ngay (demo)</button>':''}</div>`;
 }
 A.rp=v=>{U.rp=v;render()};A.rs=v=>{U.rs=v;render()};
@@ -4426,7 +4426,7 @@ function mgLuat69(a){const gia=(d)=>({id:'xem'+d,name:'Đội Hoa Vinh',color:'#
  <li><b>Góp 200k để lên thuyền.</b> Bấm “Góp 200k lên thuyền”, Trợ lý xác nhận đã nhận thì tên bạn có dấu ✓.</li>
  <li><b>Đội được chấm từ 0 đến 15 điểm.</b> Trợ lý và Sếp chấm theo hoạt động chung của cả đội.</li>
  <li><b>Điểm càng cao, thuyền càng xịn:</b> 0 Thuyền gỗ · 3 Thuyền buồm · 6 Thuyền rồng · 9 Du thuyền · 12 Siêu du thuyền · 15 Du thuyền Hoàng Kim.</li>
- <li><b>Kỳ đầu kết thúc 01/12/2026, sau đó mỗi kỳ 2 tháng.</b> Muốn đổi đội thì đăng ký trước, tới ngày đổi thành viên sẽ chuyển sang đội mới.</li>
+ <li><b>Kỳ mới từ 01/12/2026 đến hết 31/01/2027, sau đó mỗi kỳ 2 tháng.</b> Muốn đổi đội thì đăng ký trước, tới ngày đổi thành viên sẽ chuyển sang đội mới.</li>
  <li><b>Rời đội:</b> bấm “Rời đội” 2 lần để chắc chắn.</li></ol></details>`}
 SH.game=()=>{const a=me();const g=gameCard(a);const cl=mgLuat69(a);return {t:'Mini Game Hoa Vinh',h:(myGroup(a)?g+cl:cl+g)}};
 /* ---- Thời gian biểu có thông báo ---- */
