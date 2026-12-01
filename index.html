@@ -5615,7 +5615,7 @@ async function mau99Quan(quan,loai){const key=noDau72(quan)+'|'+loai;const c=DG9
  const r={med:phanVi99(dgs,.5),p25:phanVi99(dgs,.25),p75:phanVi99(dgs,.75),n:cung.length,ds:cung,luc:Date.now(),loai:cung===ds&&ds.length&&cung.length!==ds.filter(x=>x.loai===loai).length?'tat':loai};DG99[key]=r;return r}
 /* v167: đơn giá khu chuẩn hơn: cùng phường, cùng loại (MT / hẻm xe hơi / hẻm xe máy), cùng nhóm tầng, tin 12 tháng trong kho ĐTK */
 const DG167={ds:null,luc:0,dang:null};
-async function nap167(){if(DG167.ds&&Date.now()-DG167.luc<36e5*6)return DG167.ds;if(DG167.dang)return DG167.dang;
+async function nap167(){if(DG167.ds&&Date.now()-DG167.luc<36e5)return DG167.ds;if(DG167.dang)return DG167.dang;
  DG167.dang=(async()=>{try{const {data,error}=await sb.rpc('don_gia_khu');if(error||!data||!Array.isArray(data.ds))return DG167.ds;const m={};for(const r of data.ds){m[[r[0],r[1]||'',r[2],r[3]||''].join('|')]={n:r[4],med:+r[5],p25:+r[6],p75:+r[7]}}DG167.ds=m;DG167.luc=Date.now();return m}catch(e){return DG167.ds}finally{DG167.dang=null}})();return DG167.dang}
 function loai167(it){const t=String(dtkField(it.title)||'');const m=t.match(/^\s*([0-9][0-9A-Za-z./-]*)/);if((m&&!/[./]/.test(m[1]))||(!m&&/m[ặa]t\s*ti[ềe]n|\bMT\b/i.test(t)))return 'mt';
  const a=it.attribute;if(Array.isArray(a))return a.includes('Ô tô')?'oto':'xm';return /xe\s*h[ơo]i|[ôo]\s*t[ôo]|\boto\b/i.test(t+' '+String(it.description||'').slice(0,300))?'oto':'xm'}
