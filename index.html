@@ -104,6 +104,7 @@
 .hg99 span{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
 .hg99 .ok{background:#E3F4E8;color:#1E6B3A}.hg99 .no{background:#FBE5E5;color:#9B1C1C}
 .re99{display:inline-block;background:#2E8B57;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.re167{display:block;font-size:11px;color:#2E8B57;font-weight:600;margin-top:2px}
 .cao99{display:inline-block;background:#9B6A1C;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 .kh99ai{border:1.5px dashed var(--red);border-radius:14px;padding:10px 12px;background:rgba(142,27,27,.04)}
 .kh99ai label.btn{display:flex;align-items:center;justify-content:center}
@@ -5508,7 +5509,7 @@ async function lay99(quan,tu,den,giam,size,offset){
  await tc99();const body={size:size||30,offset:offset||0,location:{district:quan.map(qid99).filter(x=>x!=null)},price:{from:Math.round(tu*1000),to:Math.round(den*1000)},sorts:{created:'desc'}};if(giam)body.giam=true;
  const j=await dtkApi('tim',body);if(j&&j.success===false)throw new Error(j.message||'Đại Thế Kỷ chưa trả được tin');const dd=(j&&j.detail)||{};const L=dd.data||[];return Array.isArray(L)?L:[]}
 /* gọn tin để lưu trong game (khỏi nặng) */
-function gon99(it){const im=Array.isArray(it.images)?it.images.slice(0,4):[];return {id:it.id||it._id,_kho:it._kho||'',title:dtkField(it.title).slice(0,200),description:String(it.description||'').slice(0,400),price:it.price,area:it.area,location:it.location,district:it.district,images:im,created:dlCreated(it),_giam:it._giam||null,direction:huongIt99(it)}}
+function gon99(it){const im=Array.isArray(it.images)?it.images.slice(0,4):[];return {id:it.id||it._id,_kho:it._kho||'',title:dtkField(it.title).slice(0,200),description:String(it.description||'').slice(0,400),price:it.price,area:it.area,location:it.location,district:it.district,images:im,created:dlCreated(it),_giam:it._giam||null,direction:huongIt99(it),attribute:Array.isArray(it.attribute)?it.attribute:undefined}}
 
 /* ---------- 6. Tứ trạch (cung mệnh theo năm sinh âm lịch) ---------- */
 const HUONG8=['Đông','Tây','Nam','Bắc','Đông Bắc','Đông Nam','Tây Bắc','Tây Nam'];
@@ -5612,15 +5613,30 @@ async function mau99Quan(quan,loai){const key=noDau72(quan)+'|'+loai;const c=DG9
  const ds=L.map(it=>({it,g:giaIt99(it),dt:dt99(it),loai:dgLoai99(it)})).filter(x=>x.g>0.3&&x.dt>=12&&x.dt<=600).map(x=>Object.assign(x,{dg:x.g*1000/x.dt}));
  let cung=ds.filter(x=>x.loai===loai);if(cung.length<5)cung=ds;const dgs=cung.map(x=>x.dg);
  const r={med:phanVi99(dgs,.5),p25:phanVi99(dgs,.25),p75:phanVi99(dgs,.75),n:cung.length,ds:cung,luc:Date.now(),loai:cung===ds&&ds.length&&cung.length!==ds.filter(x=>x.loai===loai).length?'tat':loai};DG99[key]=r;return r}
-function reHon99(it){const q=pk72Quan(it)||dtkField(it.location&&it.location.district);if(!q)return null;const c=DG99[noDau72(q)+'|'+dgLoai99(it)];const dt=dt99(it),g=giaIt99(it);if(!c||c.n<5||!dt||!g)return null;const uoc=c.med*dt/1000;return (uoc-g)/uoc}
-function reTag99(it){const x=reHon99(it);if(x==null||Math.abs(x)<0.03)return '';return x>0?`<span class="re99">Rẻ hơn khu ${Math.round(x*100)}%</span>`:`<span class="cao99">Cao hơn khu ${Math.round(-x*100)}%</span>`}
-async function napDg99(L){const Q=[...new Set(L.map(it=>pk72Quan(it)||dtkField(it.location&&it.location.district)).filter(Boolean))].slice(0,3);let doi=false;
+/* v167: đơn giá khu chuẩn hơn: cùng phường, cùng loại (MT / hẻm xe hơi / hẻm xe máy), cùng nhóm tầng, tin 12 tháng trong kho ĐTK */
+const DG167={ds:null,luc:0,dang:null};
+async function nap167(){if(DG167.ds&&Date.now()-DG167.luc<36e5*6)return DG167.ds;if(DG167.dang)return DG167.dang;
+ DG167.dang=(async()=>{try{const {data,error}=await sb.rpc('don_gia_khu');if(error||!data||!Array.isArray(data.ds))return DG167.ds;const m={};for(const r of data.ds){m[[r[0],r[1]||'',r[2],r[3]||''].join('|')]={n:r[4],med:+r[5],p25:+r[6],p75:+r[7]}}DG167.ds=m;DG167.luc=Date.now();return m}catch(e){return DG167.ds}finally{DG167.dang=null}})();return DG167.dang}
+function loai167(it){const t=String(dtkField(it.title)||'');const m=t.match(/^\s*([0-9][0-9A-Za-z./-]*)/);if((m&&!/[./]/.test(m[1]))||(!m&&/m[ặa]t\s*ti[ềe]n|\bMT\b/i.test(t)))return 'mt';
+ const a=it.attribute;if(Array.isArray(a))return a.includes('Ô tô')?'oto':'xm';return /xe\s*h[ơo]i|[ôo]\s*t[ôo]|\boto\b/i.test(t+' '+String(it.description||'').slice(0,300))?'oto':'xm'}
+function tang167(it){const m=String(dtkField(it.title)||'').match(/\d+(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)?\s+(C4|\d+(?:[.,]\d+)?)\s+[\d.,\/]+\s+[\d.,]+\s+[\d.,]+\s*t[ỷy]/i);if(!m)return '';if(/c4/i.test(m[1]))return 'c4';const v=parseFloat(m[1].replace(',','.'));return v<=1?'c4':v<=2.5?'2':v<=4.5?'34':'5'}
+const TG167={c4:'cấp 4 / 1 tầng','2':'2 tầng','34':'3–4 tầng','5':'5 tầng trở lên'},LO167={mt:'mặt tiền',oto:'hẻm xe hơi',xm:'hẻm xe máy'};
+function dg167(it){const M=DG167.ds;if(!M||!it)return null;const l=it.location||{};let q=String(dtkField(l.district)||'');if(!/^\d+$/.test(q)){const x=qid99(pk72Quan(it));q=x!=null?String(x):''}if(!q)return null;
+ const w=String(dtkField(l.ward)||''),lo=loai167(it),tg=tang167(it);let ph='';try{const p=(dlDiaChi(it).dc||'').split(', ').find(z=>/^(phường|xã)/i.test(z));ph=p?p.replace(/^phường\s+/i,'P'):''}catch(e){}
+ const B=[[w&&tg,w,tg,15,true,true],[tg,'',tg,20,false,true],[w,w,'',20,true,false],[1,'','',15,false,false]];
+ for(const [ok,ww,tt,mn,cp,ct] of B){if(!ok)continue;const c=M[[q,ww,lo,tt].join('|')];if(c&&c.n>=mn)return Object.assign({},c,{lo,tg:ct?tg:'',ph:cp?(ph||'cùng phường'):'',moTa:[cp?(ph||'cùng phường'):'cả quận',LO167[lo],ct?TG167[tg]:''].filter(Boolean).join(' · ')})}return null}
+function reHon99(it){const c7=dg167(it);if(c7){const dt=dt99(it),g=giaIt99(it);if(!dt||!g)return null;const uoc=c7.med*dt/1000;return (uoc-g)/uoc}
+ return reHon99_166(it)}
+function reHon99_166(it){const q=pk72Quan(it)||dtkField(it.location&&it.location.district);if(!q)return null;const c=DG99[noDau72(q)+'|'+dgLoai99(it)];const dt=dt99(it),g=giaIt99(it);if(!c||c.n<5||!dt||!g)return null;const uoc=c.med*dt/1000;return (uoc-g)/uoc}
+function reTag99(it){const c7=dg167(it);if(!c7)return '';const x=reHon99(it);if(x==null||x<0.03)return '';return `<span class="re99" title="So ${c7.n} căn ${esc(c7.moTa)}, trung vị ${nf(c7.med)} tr/m²">Rẻ hơn khu ${Math.round(x*100)}%</span><span class="re167">so ${c7.n} căn ${esc(c7.moTa)}</span>`}
+async function napDg99(L){if(!DG167.ds){const m=await nap167();if(m){render();return}}const Q=[...new Set(L.map(it=>pk72Quan(it)||dtkField(it.location&&it.location.district)).filter(Boolean))].slice(0,3);let doi=false;
  for(const q of Q){for(const lo of ['hem','mt']){if(DG99[noDau72(q)+'|'+lo])continue;try{await mau99Quan(q,lo);doi=true}catch(e){}}}if(doi)render()}
 async function dgTinh99(o){/* o:{q,dt,g,loai,id} */const c=await mau99Quan(o.q,o.loai);const ds=c.ds.filter(x=>String(x.it.id||x.it._id||'')!==String(o.id||'-'));
  if(ds.length<4)return {it:o,it0:c,thieu:true,n:ds.length};const uoc=c.med*o.dt/1000;const lo=c.p25*o.dt/1000,hi=c.p75*o.dt/1000;
  const gan=ds.slice().sort((a,b)=>Math.abs(a.dt-o.dt)-Math.abs(b.dt-o.dt)).slice(0,6);const tin=Math.min(85,Math.round(35+ds.length*1.2-(c.p75-c.p25)/Math.max(1,c.med)*20));
+ const c7=o.c7;if(c7&&o.dt){const u7=c7.med*o.dt/1000;const t7=Math.min(85,Math.round(35+c7.n*0.4-(c7.p75-c7.p25)/Math.max(1,c7.med)*20));return {o,uoc:u7,lo:c7.p25*o.dt/1000,hi:c7.p75*o.dt/1000,med:c7.med,n:c7.n,gan,tin:Math.max(25,t7),lech:o.g?(u7-o.g)/u7:null,tat:false,moTa:c7.moTa}}
  return {o,uoc,lo,hi,med:c.med,n:ds.length,gan,tin:Math.max(25,tin),lech:o.g?(uoc-o.g)/uoc:null,tat:c.loai==='tat'}}
-SH.dg99=v=>{const d=U.dg99||(U.dg99={});if(v&&v!=='tay'&&d.v!==v){const it=it74(v);d.v=v;d.kq=null;d.loi='';if(it){const q=pk72Quan(it)||dtkField(it.location&&it.location.district);d.o={q,dt:dt99(it),g:giaIt99(it),loai:dgLoai99(it),id:it.id||it._id,t:sach74(dtkField(it.title)).slice(0,120)};d.dang=true;setTimeout(()=>dgChay99(),0)}}
+SH.dg99=v=>{const d=U.dg99||(U.dg99={});if(v&&v!=='tay'&&d.v!==v){const it=it74(v);d.v=v;d.kq=null;d.loi='';if(it){const q=pk72Quan(it)||dtkField(it.location&&it.location.district);d.o={q,dt:dt99(it),g:giaIt99(it),loai:dgLoai99(it),id:it.id||it._id,t:sach74(dtkField(it.title)).slice(0,120),c7:dg167(it)};d.dang=true;setTimeout(()=>dgChay99(),0)}}
  if(v==='tay'&&d.v!=='tay'){d.v='tay';d.o=null;d.kq=null;d.loi=''}
  const o=d.o,k=d.kq;const tay=d.v==='tay';
  return {t:'📊 Định giá tham khảo',h:`${tay?`<div class="stack" style="gap:10px"><label class="f" for="dgq">📍 Quận<select class="in" id="dgq">${QUAN_ALL.map(q=>`<option ${o&&o.q===q?'selected':''}>${esc(q)}</option>`).join('')}</select></label>
@@ -5630,7 +5646,7 @@ SH.dg99=v=>{const d=U.dg99||(U.dg99={});if(v&&v!=='tay'&&d.v!==v){const it=it74(
   ${d.dang?'<p class="sub">⏳ Đang so với các căn cùng quận trong Kho Đại Thế Kỷ…</p>':d.loi?`<div class="note warn">${esc(d.loi)}</div>`:k&&k.thieu?`<div class="note warn">Chưa đủ căn cùng khu để so (mới có ${k.n} căn), thử lại sau khi Kho có thêm tin nha.</div>`:k?`
   <div class="dg99big"><div class="sub">GIÁ TRỊ THAM KHẢO</div><b class="v num">${tyTxt(k.uoc)}</b><div class="sub">Khoảng hợp lý ${tyTxt(k.lo)} đến ${tyTxt(k.hi)} · Độ tin cậy ${k.tin}%</div>
    ${k.lech!=null?`<div style="margin-top:8px">${k.lech>=0.03?`<span class="re99" style="font-size:14px">Giá chào rẻ hơn ${Math.round(k.lech*100)}%</span>`:k.lech<=-0.03?`<span class="cao99" style="font-size:14px">Giá chào cao hơn ${Math.round(-k.lech*100)}%</span>`:'<span class="re99" style="background:#666">Giá chào sát giá khu</span>'}</div>`:''}</div>
-  <p class="sub">Đơn giá trung bình ${esc(o.q)}: <b>${nf(Math.round(k.med*10)/10)} triệu/m²</b>${k.tat?' (gộp cả hẻm và mặt tiền vì chưa đủ căn cùng loại)':o.loai==='mt'?' (nhà mặt tiền)':' (nhà hẻm)'}, tính từ <b>${k.n} căn</b> đang chào.</p>
+  ${k.moTa?`<p class="sub">Đơn giá trung bình ${esc(k.moTa)} (${esc(o.q)}): <b>${nf(Math.round(k.med*10)/10)} triệu/m²</b>, tính từ <b>${k.n} căn</b> đăng trên Kho Đại Thế Kỷ trong 12 tháng qua.</p>`:`<p class="sub">Đơn giá trung bình ${esc(o.q)}: <b>${nf(Math.round(k.med*10)/10)} triệu/m²</b>${k.tat?' (gộp cả hẻm và mặt tiền vì chưa đủ căn cùng loại)':o.loai==='mt'?' (nhà mặt tiền)':' (nhà hẻm)'}, tính từ <b>${k.n} căn</b> đang chào.</p>`}
   <h3 class="h3" style="margin:12px 0 4px">Căn tham khảo gần giống nhất</h3>
   <table class="dg99tb"><tr><th>Căn</th><th>DT</th><th>Giá</th><th>Đơn giá</th></tr>${k.gan.map(x=>`<tr><td>${esc(tenCan131(x.it).slice(0,70)||'Tin nhà')}</td><td class="num">${nf(x.dt)}m²</td><td class="num">${tyTxt(x.g)}</td><td class="num">${nf(Math.round(x.dg))}tr</td></tr>`).join('')}</table>
   <p class="sub" style="margin-top:10px">ℹ️ So với các căn <b>đang chào</b> cùng quận trên Kho Đại Thế Kỷ (chưa phải giá đã bán), chỉ để tham khảo nhanh. Hẻm, hướng, nở hậu, pháp lý… sẽ làm giá lệch, nhớ xem thực tế nha.</p>`:''}`}};
