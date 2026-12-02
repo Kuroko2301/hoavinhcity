@@ -3542,7 +3542,7 @@ SH.dlCt=()=>{const c=U.dlCt;if(!c)return {t:'Chi tiết nhà',h:''};const bk=c.b
  const imgs=(Array.isArray(bk.images)?bk.images:[]).map((im,i)=>({im,i,ok:!c.hn||c.hn[i]!==false}));const nha=imgs.filter(x=>x.ok);const an=imgs.length-nha.length;
  const loc=[dtkField(bk.location&&bk.location.district)||dtkField(bk.district),dlTc('zone_group',bk.zone_group)||dtkField(bk.agency)].filter(Boolean).join(' - ');
  const fb=dlFb(bk),zl=dlZalo(bk);const goc=[bk.title,bk.description].filter(Boolean).join('\n\n');
- const nd=c.loading?`<p class="sub">✨ AI đang đọc tin, lọc nội dung và hình…</p>`:c.bai?`${c.nhanh?'<div class="note">⚡ AI đang quá tải nên app lọc nhanh tin gốc (đã bỏ SĐT, số nhà, hoa hồng, tên team). Bấm <b>✨ Tạo mới mô tả</b> sau ít phút để AI viết bài hay hơn nha.</div>':''}<div class="dlnd">${esc(c.bai)}</div>${dlNut(c,nha.length)}`:`<div class="note">${c.err?esc(c.err)+'. ':''}Chưa có nội dung AI${sb_co()?'':' (bản demo)'}, đang hiện tin gốc.</div><div class="dlnd">${esc(goc)}</div>${dlNut(c,nha.length)}`;
+ const nd=c.loading?`<p class="sub">✨ AI đang đọc tin, lọc nội dung và hình…</p>`:c.bai?`${c.nhanh?'<div class="note">⚡ AI đang quá tải nên app lọc nhanh tin gốc (đã bỏ SĐT, số nhà, hoa hồng, tên team). Bấm <b>✨ Tạo mới mô tả</b> sau ít phút để AI viết bài hay hơn nha.</div>':''}<div class="dlnd">${esc(sach169(c.bai,c.bk||c.it))}</div>${dlNut(c,nha.length)}`:`<div class="note">${c.err?esc(c.err)+'. ':''}Chưa có nội dung AI${sb_co()?'':' (bản demo)'}, đang hiện tin gốc.</div><div class="dlnd">${esc(goc)}</div>${dlNut(c,nha.length)}`;
  const DC=dlDiaChi(bk);
  return {t:'🏠 Chi tiết nhà',h:`<b class="dlt" style="display:block">${esc(dtkField(bk.title)||'Tin nhà')}</b>
   <div class="note" style="margin-top:8px">📍 <b>Địa chỉ:</b> ${DC.dc?esc(DC.dc):'Tin này chưa ghi địa chỉ'}${DC.dc&&!DC.du?' <span class="sub">(chưa có số nhà, hỏi người ký căn nha)</span>':''}${DC.dc?` · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(DC.dc+', TP.HCM')}" target="_blank" rel="noopener">Mở bản đồ</a>`:''}</div>
@@ -4882,7 +4882,7 @@ A.tep74Chon=v=>{const k=v.lastIndexOf('|');const src=v.slice(0,k),ci=+v.slice(k+
 let gui74Dang=0;
 function gui74Nap(c){if(pk72Demo&&!dtkTok())return;(c.gui||[]).filter(x=>!x.bai&&!x.kho&&!x.dang&&!x.loi).slice(0,3-gui74Dang).forEach(x=>{x.dang=1;gui74Dang++;
  dtkApi('chi_tiet',{id:x.k}).then(r=>{const hn137=r&&r.hinh_nha,bi137=r&&r.bk&&r.bk.images;if(Array.isArray(hn137)&&Array.isArray(bi137)){const g137=bi137.filter((im,i)=>hn137[i]!==false);x.img=g137.length?dlImgUrl(g137[0]):'';x.anh=g137.slice(0,8).map(im=>dlImgUrl(im,1)).filter(Boolean)}const b=String((r&&r.bai_ai)||'').trim();if(b){x.bai=dlDep(b).slice(0,1500);save()}else x.loi=1}).catch(()=>{x.loi=1}).finally(()=>{x.dang=0;gui74Dang--;if(/^gui74:/.test(U.sheet||''))render()})})}
-function gui74Chu(x){const nd=x.bai||[x.t,x.mo].filter(Boolean).join('\n');return (nd+(x.bai?'':`\n💰 Giá: ${x.g?tyTxt(x.g):'liên hệ'}${x.dt?' · '+nf(x.dt)+' m²':''}${x.q?'\n📍 '+x.q:''}`)).trim()}
+function gui74Chu(x){const nd=sach169(x.bai||'')||[x.t,x.mo].filter(Boolean).join('\n');return (nd+(x.bai?'':`\n💰 Giá: ${x.g?tyTxt(x.g):'liên hệ'}${x.dt?' · '+nf(x.dt)+' m²':''}${x.q?'\n📍 '+x.q:''}`)).trim()}
 SH.gui74=v=>{const c=kh73(v);if(!c)return {t:'Nhà gửi khách',h:''};const L=c.gui||[];setTimeout(()=>gui74Nap(c),0);
  return {t:'📨 Nhà gửi khách',h:`<p class="sub" style="margin-top:0">Những căn gửi cho <b>${esc(c.name)}</b>. Tin đã được lọc sạch (bỏ số điện thoại, số nhà, hoa hồng, tên chuyên gia), chép hoặc gửi thẳng cho khách.</p>
  ${L.map((x,i)=>{const dang=x.dang||(!x.bai&&!x.kho&&!x.loi&&!(pk72Demo&&!dtkTok()));return `<div class="card gui74">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<div class="between" style="gap:6px;margin-top:${x.img?'8px':'0'}"><b class="num" style="color:var(--red);font-size:18px">${x.g?tyTxt(x.g):'Giá liên hệ'}</b><span class="sub">${esc([x.q,x.dt?nf(x.dt)+' m²':''].filter(Boolean).join(' · '))}</span></div>
@@ -7876,6 +7876,28 @@ function kt159(bai,bk){try{if(!bai||!bk)return '';const src=' '+kt159Bo([bk.titl
   let sai=kt159(r.bai_ai,bk);
   if(sai&&viec==='viet_lai'){console.warn('[v159] AI viết sai',sai,'→ viết lại');r=await _d159(viec,b);sai=r&&r.bai_ai?kt159(r.bai_ai,bk):'x'}
   if(sai){console.warn('[v159] bỏ bài AI sai',sai);if(viec==='viet_lai')throw new Error('AI đang quá tải nên viết sai thông tin căn này ('+sai+'), mình giữ bài cũ. Bấm lại sau ít phút nha');r=Object.assign({},r,{bai_ai:'',loc_nhanh:false})}}
+ return r}}
+/* v169 (Di 02/12): dọn bài AI — bỏ dòng Hướng không có hướng / dòng "không rõ", bỏ số nhà + tên đường ở dòng 📍 Khu vực (cả bài cũ đã lưu) */
+const HUONG169=/(đông|tây|nam|bắc)/i,THIEU169=/^\s*(?:hiện\s*)?(?:không|chưa|đang)\s*(?:được\s*)?(?:ghi|rõ|có thông tin|có dữ liệu|đề cập|nêu|cập nhật|xác định|biết)/i;
+function so169(bk){const t=String(bk&&bk.title||'').replace(/^\s*\([^)]*\)\s*/,'');const m=t.match(/^\s*(?:số\s*)?(\d[0-9A-Za-z\/.\-]*)(?=[\s,(]|$)/iu);if(!m)return [];const g=m[1].replace(/[.\-\/]+$/,'');return [...new Set([g,g.replace(/\./g,'/'),g.replace(/\//g,'.')])]}
+function sach169(t,bk){try{t=String(t||'');if(!t.trim())return t;const esc169=x=>x.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+ const nums=bk?so169(bk):[];const duong=String(bk&&bk.location&&bk.location.street||'').replace(/^(mặt phố|mặt tiền|đường|hẻm)\s+/i,'').trim();
+ const ls=t.split('\n').filter(l=>{const i=l.indexOf(':');if(i<=0)return true;const ten=l.slice(0,i),gt=l.slice(i+1);
+  if(/🧭|hướng\s*$/i.test(ten)&&(!HUONG169.test(gt)||THIEU169.test(gt)))return false;if(ten.length<40&&THIEU169.test(gt))return false;return true});
+ const k=ls.findIndex(l=>/📍|^\W*khu vực/i.test(l));
+ if(k>=0){const l=ls[k],i=l.indexOf(':');if(i>0){let gt=l.slice(i+1);
+  for(const n of nums)gt=gt.replace(new RegExp('(?:số\\s*(?:nhà\\s*)?)?(?<![\\d.,/])'+esc169(n)+'(?![\\d.,/]*\\d)','gi'),' ');
+  gt=gt.replace(/(?:số\s*nhà|hẻm|hxh|ngõ|kiệt)\s*\d[\d\/.\-a-z]*/gi,' ').replace(/(?<![\p{L}\d])\d+[a-z]?(?:[.\/\-]\d+[a-z]?)+(?!\d)/giu,' ').replace(/^\s*\d+[a-z]?\s+(?=\p{Lu})/u,' ');
+  if(duong)gt=gt.replace(new RegExp('(?:đường\\s+)?'+esc169(duong)+'\\s*,?','gi'),' ');
+  gt=gt.replace(/\s*,\s*(,\s*)+/g,', ').replace(/^[\s,]+|[\s,]+$/g,'').replace(/\s{2,}/g,' ');
+  ls[k]=l.slice(0,i+1)+' '+gt}}
+ let out=ls.join('\n');
+ if(duong)for(const n of nums)out=out.replace(new RegExp('(?:số\\s*(?:nhà\\s*)?)?(?<![\\d.,/])'+esc169(n)+'\\s+(?=(?:đường\\s+)?'+esc169(duong)+')','gi'),'');
+ return out.replace(/\n{3,}/g,'\n\n')}catch(e){return t}}
+{const _dd169=dlDep;dlDep=x=>sach169(_dd169(x))}
+{const _d169=dtkApi;dtkApi=async(viec,b)=>{const r=await _d169(viec,b);
+ try{if((viec==='chi_tiet'||viec==='viet_lai')&&r&&typeof r==='object'&&!(r instanceof Blob)&&r.bai_ai){const c=U.dlCt;
+  const bk=(r.bk&&r.bk.title?r.bk:null)||(b&&b.it&&b.it.title?b.it:null)||(viec==='viet_lai'&&c&&(c.bk||c.it))||null;r.bai_ai=sach169(r.bai_ai,bk)}}catch(e){}
  return r}}
 /* v156: ô tìm kiếm Danh sách anh em — lọc tại chỗ, không render lại trang */
 function ae156Bo(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim()}
