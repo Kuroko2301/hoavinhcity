@@ -7717,10 +7717,17 @@ A.ksn124Luu=async()=>{const a=me();const d=ksn124Keep();if(d.dang)return;const d
  else{try{await nv102Gui({nv:'ks',ghi:('Khảo sát nhanh · '+dc+(d.dir?' · Hướng '+d.dir:'')+(ghi?' · '+ghi:'')).slice(0,300),anh:H.map(x=>x.url)});bc=true}
   catch(err){loi='Căn đã lưu, nhưng báo cáo nhiệm vụ chưa gửi được ('+String(err&&err.message||err)+'). Vào Báo cáo nhiệm vụ gửi lại hình giúp nha.'}}
  U.ksn124={dc:'',ghi:'',dir:'',h:{},xong:{dc,bc,loi}};render();toast(bc?'⚡ Đã lưu khảo sát nhanh, chờ Trợ lý duyệt thưởng':'⚡ Đã lưu khảo sát nhanh')};
-{const o=SH.survey;SH.survey=function(){const x=o.apply(this,arguments);if(U.ksD||!x||!x.h)return x;const a=me();if(!a||!hasCtv(a))return x;
- const m='>📋 Tạo danh sách</button>';if(x.h.includes(m))x.h=x.h.replace(m,m+'<button class="btn full ksn124b" data-a="ksn124Mo">⚡ Khảo sát nhanh<small>Địa chỉ hẻm + hình Mặt tiền, Đường trước nhà, Hướng · tự báo cáo nhiệm vụ</small></button>');return x}}
-{const o=SH.nv102;SH.nv102=function(){const x=o.apply(this,arguments);const a=me();if(!x||!x.h||!a||!hasCtv(a))return x;const d=nv102S();
- if(d.nv==='ks')x.h=`<button class="btn full ksn124b" style="margin:0 0 10px" data-a="ksn124Mo">⚡ Khảo sát nhanh<small>Chụp 3 hình + hướng, lưu căn và tự gửi báo cáo này</small></button>`+x.h;return x}}
+/* v171: Khảo sát nhanh nằm luôn trong ô "Khảo sát nhà" của Báo cáo nhiệm vụ (bỏ nút xanh riêng ở Báo cáo nhiệm vụ + hub Khảo sát nhà) */
+{const o=SH.nv102;SH.nv102=function(){const x=o.apply(this,arguments);const a=me();if(!x||!x.h||!a||!hasCtv(a))return x;const d=nv102S();if(d.nv!=='ks')return x;
+ const i=x.h.indexOf('<h3 class="h3" style="margin:14px 2px 6px">2. ');const g=x.h.indexOf('data-a="nv102Gui"');const j=g<0?-1:x.h.indexOf('</button>',g);if(i<0||j<0)return x;
+ let f=(SH.ksn124()||{}).h||'';f=f.replace(/<button class="link ks75back"[^>]*>[^<]*<\/button>/,'')
+  .replace(/<div class="grid2" style="margin-top:8px"><button class="btn ghost" data-a="sheet" data-v="ks75da">🏠 Nhà Đã Khảo sát<\/button>.*?<\/div>/,'<button class="btn ghost full" style="margin-top:8px" data-a="sheet" data-v="ks75da">🏠 Xem Nhà Đã Khảo sát</button>');
+ x.h=x.h.slice(0,i)+'<h3 class="h3" style="margin:14px 2px 6px">2. ⚡ Khảo sát nhanh</h3>'+f+x.h.slice(j+9);return x}}
+A.ksn124Mo=()=>{const d=ksn124S();if(d.xong)U.ksn124=null;U.ksD=null;nv102S().nv='ks';U.sheet='nv102';render();if(typeof nv102Nap==='function')nv102Nap()};
+A.ksn124Moi=()=>{U.ksn124=null;nv102S().nv='ks';U.sheet='nv102';render()};
+{const o=A.nv102Mo;A.nv102Mo=v=>{const s=String(v||'');if(s.startsWith('ks|')){if(U.ksn124&&U.ksn124.xong)U.ksn124=null;const d=ksn124S();const dc=s.slice(3).trim();if(dc&&!String(d.dc||'').trim())d.dc=dc}return o(v)}}
+{const o=A.nv102Loai;A.nv102Loai=v=>{ksn124Keep();return o(v)}}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!U.ksn124)return;if(t.id==='ksnDc')U.ksn124.dc=t.value;else if(t.id==='ksnGhi')U.ksn124.ghi=t.value});
 
 /* v137 Học viện Hoa Vinh ra Trang chủ + nút ＋ (mọi vai có Học viện) */
 {const o=qk69;qk69=function(a){const h=o.apply(this,arguments);if(!a||a.role==='hv'||h.includes('data-v="hocvien"'))return h;const i=h.indexOf('<div class="qk69">');const j=i<0?-1:h.indexOf('</div>',i);if(j<0)return h;return h.slice(0,j)+'<button data-a="sheet" data-v="hocvien"><span>🎓</span><b>Học viện Hoa Vinh</b></button>'+h.slice(j)}}
