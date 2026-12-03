@@ -212,6 +212,17 @@
 </style><style>/*v86 thi dua*/.dh86{font-size:11.5px;line-height:1.4;margin-top:4px;opacity:.92}</style>
 <style>/*v85 game*/.ct85 .li{align-items:center}.ct85 .num{font-size:13px}.vu85{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.vu85 div{aspect-ratio:1;border-radius:12px;background:linear-gradient(180deg,rgba(80,150,90,.12),rgba(120,80,40,.18));display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;line-height:1}.vu85 div small{font-size:9.5px;color:var(--muted);margin-top:3px;text-align:center;line-height:1.25}.vu85 .trong{font-size:14px;color:var(--muted);border:1.5px dashed var(--line);background:none}.lt85{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.lt85 td,.lt85 th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}.lt85 .r{text-align:right}</style>
 <style>/*v84 chot hinh*/.ch84{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.ch84 .t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line)}.ch84 .t img{width:100%;height:100%;object-fit:cover;display:block}.ch84 .t button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:24px;padding:0}.ch84 label.add{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer}.ch84 label.add span{font-size:24px}.ch84v{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}.ch84v a{aspect-ratio:1;border-radius:9px;overflow:hidden;display:block;background:var(--line)}.ch84v img{width:100%;height:100%;object-fit:cover;display:block}</style>
+<style>/*v170 mini game*/
+.mg170 .vh81h1{font-size:19px!important}.mg170so{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.mg170so div{border:1px solid rgba(226,185,90,.35);border-radius:9px;padding:8px 4px;background:rgba(255,255,255,.04)}
+.mg170so b{display:block;font-family:var(--f-disp);font-size:30px;line-height:1.1;background:linear-gradient(180deg,#FBE7A6,#D9A93F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mg170so small{color:#E9CF94;font-size:11px}
+.mg170d{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(226,185,90,.15)}.mg170d:last-child{border-bottom:0}
+.mg170d i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.mg170d b{display:block;color:#fff;font-size:14px}.mg170d small{display:block;color:#E9CF94;font-size:11.5px;opacity:.9}
+.mg170d .vh81n{font-size:16px;min-width:20px}.mg170p{color:#F3D27A;font-size:12.5px;text-align:center;line-height:1.45;margin:0}
+.mg170 .btn+.btn{margin-top:8px}
+</style>
 <style>/*v83 ptt*/.ptt83 .vh81{margin-top:16px}.ptt83 .vh81s{background:#5A0D12}.ptt83hd{display:flex;gap:10px;align-items:center}.ptt83hd span{font-size:30px}
 nav.tabs button{min-width:0}nav.tabs button{padding:0 1px}nav.tabs button span{white-space:nowrap;font-size:9.6px;letter-spacing:-.2px}nav.tabs svg{width:21px;height:21px}</style>
 <style>/*v115 khach nhieu quan*/
@@ -7733,7 +7744,7 @@ async function napCoc138(){try{if(typeof dtkTok!=='function'||dtkTok()!==DTK_TRA
 S.tbqt=Array.isArray(S.tbqt)?S.tbqt:[];
 const TBQT_MAX=5;
 function tbqtQL(a){return !!a&&(a.role==='sep'||a.role==='tl')}
-function tbqtDs(){return (S.tbqt||[]).filter(x=>x&&x.t)}
+function tbqtDs(){return (S.tbqt||[]).filter(x=>x&&x.t&&!String(x.id||'').startsWith('mg170-'))}
 function tbqtGio(ms){try{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}catch(e){return ''}}
 async function loadTbqt(){try{const {data,error}=await sb.from('cai_dat_phong').select('gia_tri').eq('khoa','thong_bao_quan_trong').maybeSingle();if(!error)S.tbqt=data&&data.gia_tri&&Array.isArray(data.gia_tri.ds)?data.gia_tri.ds:[]}catch(e){console.warn('tbqt',e)}}
 {const o=sbLoad;sbLoad=async function(){const r=await o.apply(this,arguments);if(LIVE.me&&LIVE.me.trang_thai==='hoat_dong')await loadTbqt();return r}}
@@ -7763,6 +7774,56 @@ A.notice=async()=>{const t=val('nt');if(!t){toast('Nhập thông báo nhé');ret
 A.meeting=async()=>{const t=val('mt');if(!t){toast('Nhập nội dung họp nhé');return}const w=val('mw'),p=val('mp');if(await tbqtThem('Triệu tập họp: '+t+(w?' · 🕗 '+w:'')+(p?' · 📍 '+p:'')))toast('Đã gửi thông báo họp cho cả phòng 📢')};
 /* Trang chủ: Thông báo quan trọng đứng thứ hai (ngay sau Văn hoá), Họp định kỳ xuống dưới */
 noticeCard=function(){bdayFw();return bangRonStrip()+phaoCard()+tbqtCard()+hopCard()+vdHomeCard()};
+/*v170 mini game: Báo cáo Mini Game cho Trưởng phòng (kiểu Văn hoá) + thông báo điện thoại 7:00 sáng*/
+const VAPID170='BIsEc6rV0oMWiG7IJnwuQmU6QOEhLn61pm9AAeIXPPLJKpwgxgN_y75yEZF1EBo_LSAXjAn6ShQZV6upLVFoIK8';
+function mg170Ngay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function mg170Can(a){if(!a||a.role!=='sep'||a.status!=='active')return false;if(U.mg170Ep)return true;if(U.mg170Xong)return false;
+ if(/[?&]mg=1/.test(location.search))return true;try{return localStorage.getItem('hv_mg170')!==mg170Ngay()}catch(e){return true}}
+function mg170Ios(){return /iPhone|iPad|iPod/.test(navigator.userAgent)}
+function mg170PushCo(){return 'serviceWorker' in navigator&&'PushManager' in window&&typeof Notification!=='undefined'}
+function mg170Kiem(){if(U.push170Kiem||!mg170PushCo())return;U.push170Kiem=1;
+ (async()=>{try{const r=await navigator.serviceWorker.getRegistration();const s=r&&await r.pushManager.getSubscription();const v=s&&Notification.permission==='granted'?'on':'off';if(U.push170!==v){U.push170=v;render()}}catch(e){}})()}
+function mg170Html(a){try{mgDung()}catch(e){}
+ const gs=(S.groups||[]).slice().sort((x,y)=>y.members.length-x.members.length||(+y.diem||0)-(+x.diem||0));
+ const nguoi=gs.reduce((t,g)=>t+g.members.length,0);
+ const conLai=(S.accts||[]).filter(x=>x.status==='active'&&x.role&&x.role!=='hv'&&!(x.g&&x.g.doi&&x.g.doi.id)).length;
+ let ky='';try{const c=cycleInfo();ky=c.sap?'Kỳ mới bắt đầu '+String(c.st.getDate()).padStart(2,'0')+'/'+String(c.st.getMonth()+1).padStart(2,'0'):'Kỳ này còn '+c.days+' ngày · đến hết '+String(c.en.getDate()).padStart(2,'0')+'/'+String(c.en.getMonth()+1).padStart(2,'0')}catch(e){}
+ const d=new Date(),ngay=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+ mg170Kiem();const pu=U.push170;
+ const push=!mg170PushCo()?`<p class="mg170p">${mg170Ios()?'📱 iPhone: mở app bằng Safari → bấm Chia sẻ → “Thêm vào MH chính”, rồi mở app từ biểu tượng đó để bật thông báo điện thoại nha.':'Trình duyệt này chưa nhận được thông báo điện thoại. Mở app bằng Chrome nha.'}</p>`
+  :pu==='on'?`<p class="mg170p">🔔 Điện thoại này đã bật · 7:00 sáng mỗi ngày sẽ báo số đội Mini Game</p><button class="btn ghost full" data-a="push170Thu">📨 Gửi thử thông báo ngay</button>`
+  :`<button class="btn gold full" data-a="push170Bat">🔔 Bật thông báo điện thoại mỗi sáng 7:00</button>`;
+ return `<div class="splash vh81bg vh82 mg170"><div class="sp-in vh81in">
+ <div class="vh82hd"><div class="vh81logo vh127" aria-hidden="true"><img src="logo-hv.png" alt="" width="256" height="256" decoding="async"></div><div><h1 class="vh81h1">Mini Game Hoa Vinh</h1><div class="vh81sub">Báo cáo Trưởng phòng · ${ngay}</div></div></div>
+ <div class="vh81">
+ <section class="vh81s"><h2 class="vh81tag">Hôm nay</h2><div class="mg170so"><div><b>${gs.length}</b><small>đội tham gia</small></div><div><b>${nguoi}</b><small>anh em trong đội</small></div><div><b>${conLai}</b><small>chưa có đội</small></div></div>${ky?`<p class="mg170p" style="margin-top:8px">⏳ ${esc(ky)}</p>`:''}</section>
+ <section class="vh81s"><h2 class="vh81tag">Các đội đang chơi</h2>${gs.length?gs.map((g,i)=>`<div class="mg170d"><span class="vh81n">0${i+1}</span><i style="background:${esc(g.color||'#8E1B1B')}"></i><div><b>${esc(g.name)}</b><small>⚓ Thuyền trưởng ${esc(g.lead||'')} · ${g.members.length}/6 người${g.diem?' · '+g.diem+' điểm':''}</small></div></div>`).join('')
+   :'<p class="mg170p">Chưa có đội nào. Sếp nhắc anh em vào Thi đua → Mini Game lập đội nha 🚤</p>'}</section>
+ <section class="vh81s vh81sl"><h2 class="vh81tag">Thông báo điện thoại</h2>${push}</section>
+ </div>
+ <button class="btn ghost full" style="margin-top:14px" data-a="mg170Game">🎮 Xem Mini Game</button>
+ <button class="btn gold full sp-go" data-a="mg170Xong">Bước vào Hoa Vinh City</button></div></div>`}
+{const _r170=render;render=function(){const a=U.splashDone?me():null;if(a&&mg170Can(a)){$('#app').innerHTML=mg170Html(a);$('#sheetwrap').innerHTML='';return}return _r170.apply(this,arguments)}}
+function mg170Dong(){U.mg170Xong=true;U.mg170Ep=false;try{localStorage.setItem('hv_mg170',mg170Ngay())}catch(e){}
+ if(/[?&]mg=1/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}}
+A.mg170Xong=()=>{mg170Dong();render()};
+A.mg170Game=()=>{mg170Dong();U.sheet='game';render()};
+A.mg170Mo=()=>{U.sheet=null;U.mg170Ep=true;render()};
+function mg170B64(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))}
+A.push170Bat=async()=>{if(!mg170PushCo()){toast(mg170Ios()?'iPhone cần Thêm vào MH chính rồi mở app từ biểu tượng nha':'Trình duyệt này chưa hỗ trợ thông báo điện thoại');return}
+ if(Notification.permission==='denied'){toast('Thông báo đang bị chặn: vào Cài đặt trình duyệt → Quyền trang web → Thông báo → Cho phép nha');return}
+ if(LIVE.busy)return;busy(true,'Đang bật thông báo…');
+ try{const k=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(k!=='granted'){toast('Chưa cho phép thông báo nên chưa bật được nha');return}
+  await (nhacDangKy()||Promise.resolve());const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:mg170B64(VAPID170)});
+  const j=sub.toJSON();const {error}=await sb.from('push_dang_ky').upsert({endpoint:j.endpoint,nguoi_id:LIVE.me.id,p256dh:j.keys.p256dh,auth:j.keys.auth,thiet_bi:navigator.userAgent.slice(0,150)});if(error)throw error;
+  U.push170='on';toast('Đã bật 🔔 7:00 sáng mỗi ngày điện thoại sẽ báo số đội Mini Game')}
+ catch(e){console.warn('push170',e);toast('Chưa bật được: '+(e&&e.message?e.message:'lỗi lạ'))}finally{busy(false);render()}};
+A.push170Thu=async()=>{try{const {data}=await sb.auth.getSession();const t=data&&data.session&&data.session.access_token;if(!t){toast('Đăng nhập lại giúp mình nha');return}
+ const r=await fetch(SB_URL+'/functions/v1/bao-mini-game',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:SB_KEY},body:'{"thu":1}'});const j=await r.json();
+ toast(j.gui?'Đã gửi thử, điện thoại sẽ hiện thông báo trong giây lát 📨':j.error||'Chưa gửi được, Sếp bấm Bật thông báo lại nha')}catch(e){toast('Chưa gửi được thông báo thử')}};
+{const _g170=SH.game;SH.game=function(){const o=_g170.apply(this,arguments);const a=me();if(a&&a.role==='sep'&&o&&o.h)o.h='<button class="btn gold full" style="margin-bottom:10px" data-a="mg170Mo">📊 Báo cáo Mini Game hôm nay</button>'+o.h;return o}}
+
 /* Chữ chạy: thông báo quan trọng chạy trước, rồi tin chúc mừng, căn mới ký, lịch họp */
 tickerHtml=function(){
  const tb=tbqtDs().map(x=>'📢 '+x.t);
