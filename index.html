@@ -3413,14 +3413,14 @@ function dlBody(d,offset){const f=d.f,tc=d.tc||{};const Q=dlQuanAll(tc);let dist
  const segV=f.seg!==''&&f.seg!=null?((tc.segment||[]).find(x=>String(x.value)===String(f.seg))||{}).value:undefined;
  return {size:d.size,offset:offset||0,keyword:f.kw||'',sorts,location:{province,district,ward:f.d1?(f.wd||[]):[]},area,price,segment:segV,attribute:f.attr?(isNaN(+f.attr)?f.attr:+f.attr):undefined,approval_house_label:f.label||undefined,thong_minh:f.kw||'',huong:(f.hg||[]).slice()}}
 A.dlSearch=async(more)=>{const d=dlS();if(d.loading)return;if(!dtkTok()){A.dtkLoginOpen();return}const add=more==='more';const off=add?(d.nextOff!=null?d.nextOff:d.list.length):0;if(!add){d.list=[];d.total=null;d.hieu='';d.da={};d.het=false;d.tim=dlTimGi(d.f)}d.loading=true;d.err=null;d.searched=true;d.t0=Date.now();dlDongHo(true);render();
- if(!add)setTimeout(()=>{const e=document.getElementById('dlKq');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);
+ if(!add)setTimeout(()=>{const e=document.getElementById('dlKq');if(e)cuon173(e)},60);
  try{const body=dlBody(d,off);let j;try{j=await dtkApi('tim',body)}catch(e1){if(e1.status===401||!(body.location&&body.location.district&&body.location.district.length))throw e1;
    /* ĐTK chưa nhận lọc theo mã quận → tìm theo tên quận/phường */const Q=dlQuanAll(d.tc);const ten=body.location.district.map(id=>{const q=Q.find(x=>String(x.id)===String(id));return q?q.name.split(' · ')[0]:''}).filter(Boolean);
    const P=(Q.find(x=>String(x.id)===String(d.f.d1))||{}).phuong||[];const tp=(body.location.ward||[]).map(id=>(P.find(w=>String(w.id)===String(id))||{}).name).filter(Boolean);
    const b2=Object.assign({},body,{keyword:[body.keyword,tp.join(' ')||ten.join(' ')].filter(Boolean).join(' ')});delete b2.location;j=await dtkApi('tim',b2);d.theoTen=true}if(j&&j.success===false)throw new Error(j.message||'Đại Thế Kỷ chưa trả được tin');const dd=(j&&j.detail)||{};let list=dd.data||(j&&j.data)||[];if(!Array.isArray(list))list=[];
   if(!add)d.hieu=dd.hieu||'';d.list=add?d.list.concat(list):list;d.total=dd.total!=null?dd.total:(j&&j.total);d.nextOff=dd.next_offset!=null?dd.next_offset:d.list.length;d.du=dd.du;d.het=dd.het!=null?!!dd.het:(d.total!=null&&d.list.length>=d.total);d.da=add?d.da:{}}
  catch(e){if(e.status===401){dtkSetTok('');toast('Phiên Đại Thế Kỷ hết hạn, đăng nhập lại nha');A.dtkLoginOpen()}else d.err=e.message}
- d.loading=false;dlDongHo(false);render()};
+ d.loading=false;dlDongHo(false);{const y=window.scrollY;render();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}};
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.dl;if(!k)return;const d=dlS(),f=d.f;
  if(k==='pi0'||k==='pi1'){let v=+e.target.value;if(k==='pi0'&&v>f.pi1)v=f.pi1;if(k==='pi1'&&v<f.pi0)v=f.pi0;f[k]=v}else f[k]=e.target.value;
  if(k==='kw')return;if(k==='d1'){f.wd=[];if(f.d1)f.dm=[]}if(k==='seg')dlSegGia(f,d.tc);if(k==='sort'&&d.searched){A.dlSearch();return}render()});
@@ -3794,7 +3794,7 @@ A.dtkLogout=()=>{dtkSetTok('');dtkSetUsr(null);U.sheet=null;render();toast('Đã
 function dtkTxt(it){return ((dtkField(it.title)||'')+' '+(dtkField(it.address)||'')+' '+(dtkField(it.district)||'')+' '+(dtkField(it.ward)||'')).toLowerCase()}
 A.dtkTongOpen=async(kw,opt,inline)=>{if(!dtkTok()){A.dtkLoginOpen();return}const prev=U.dtkTong||{};const q=kw!=null?kw:(prev.q||'');
  const o=opt||prev.filt||{};const seg=o.seg==null?-1:o.seg;const areas=o.areas||[];const loai=o.loai||'';const filt={seg,areas,loai};
- U.dtkTong={loading:true,list:[],q,filt,inline:!!inline};if(inline){render();setTimeout(()=>{const e=document.getElementById('dtkKq');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}else A.sheet('dtkTong');
+ U.dtkTong={loading:true,list:[],q,filt,inline:!!inline};if(inline){render();setTimeout(()=>{const e=document.getElementById('dtkKq');if(e)cuon173(e)},60)}else A.sheet('dtkTong');
  try{const big=(seg>=0||areas.length||loai)?60:20;const j=await dtkFetch('/bi-kip-tong/search',{size:big,offset:0,keyword:q});
   if(j&&j.success===false)throw new Error(j.message||'Đại Thế Kỷ chưa trả được tin');
   const d=(j&&j.detail)||{};let list=d.data||(j&&(j.data||j.items||j.content))||(Array.isArray(j)?j:[]);if(!Array.isArray(list))list=[];
@@ -4557,7 +4557,7 @@ A.hemSaoChon=v=>{hemKeep();U.hemD.sao=+v;render()};
 A.hemBoAnh=v=>{hemKeep();U.hemD.anh.splice(+v,1);render()};
 A.hemQuan=v=>{hemKeep();U.hemQuan=v;render()};
 A.hemSx=v=>{hemKeep();U.hemSx=v;render()};
-A.hemTim=()=>{hemKeep();U.hemQ=val('khq');render();setTimeout(()=>{const e=document.querySelector('.hem69ds');if(e&&U.hemQ)e.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+A.hemTim=()=>{hemKeep();U.hemQ=val('khq');render();setTimeout(()=>{const e=document.querySelector('.hem69ds');if(e&&U.hemQ)cuon173(e)},60)};
 A.hemLuu=async()=>{hemKeep();const d=U.hemD;d.duong=String(d.duong||'').trim();if(!d.duong){toast('Ghi tên đường nha');const e=document.getElementById('hdDuong');if(e)e.focus();return}if(!d.sao){toast('Chấm sao cho hẻm nha ⭐');return}
  ['hem','phuong','nx'].forEach(k=>d[k]=String(d[k]||'').trim().slice(0,k==='nx'?1500:60));d.duong=d.duong.slice(0,80);
  try{await hemApi.luu(d);U.hemD=null;U.hemMo=false;U.hemQ='';render();confetti&&confetti();toast('Cảm ơn bạn đã góp hẻm cho kho chung 🙌')}catch(e){toast(e.message||'Chưa lưu được, thử lại nha')}};
@@ -4632,7 +4632,7 @@ A.bdToi=()=>{if(!bdMap||!navigator.geolocation){toast('Máy này chưa lấy đ�
  navigator.geolocation.getCurrentPosition(ps=>{const LF=window.L;const c=[ps.coords.latitude,ps.coords.longitude];if(bdToiMk)bdToiMk.setLatLng(c);else bdToiMk=LF.circleMarker(c,{radius:9,color:'#fff',weight:3,fillColor:'#1A73E8',fillOpacity:1}).addTo(bdMap).bindPopup('Bạn đang ở đây');bdMap.setView(c,16)},
   ()=>toast('Chưa lấy được vị trí. Cho phép trình duyệt dùng vị trí nha'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
 A.bdDen=v=>{const p=bdDs().find(x=>x.key===v);if(!p||!p.lat||!bdMap)return;U.bdMo=v;bdMap.setView([p.lat,p.lng],17);bdMap.eachLayer(l=>{if(l.getLatLng&&l.getPopup&&l.getPopup()){const q=l.getLatLng();if(Math.abs(q.lat-p.lat)<1e-7&&Math.abs(q.lng-p.lng)<1e-7)l.openPopup()}});
- const el=document.getElementById('bdMap');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})};
+ const el=document.getElementById('bdMap');if(el)cuon173(el,'center')};
 SHB.bando=()=>{const L=bdDs();const co=L.filter(p=>p.lat&&p.lng);setTimeout(bdGan,0);
  return {t:'Phòng bản đồ Hoa Vinh',h:`<div class="bd71wrap"><div id="bdMap" class="bd71" aria-label="Bản đồ nhà đã khảo sát"><div class="bd71cho">🗺️ Đang mở bản đồ…</div></div><button class="bd71me" data-a="bdToi">📍 Tôi ở đâu</button></div>
  <p class="sub" style="margin:8px 2px">🏠 <b>${co.length}</b> căn đã ghim đúng vị trí${L.length>co.length?` · ${L.length-co.length} căn chưa có vị trí (mở khảo sát, bấm “Lấy vị trí” để ghim)`:''}. Chạm icon căn nhà để xem.</p>
@@ -5383,7 +5383,7 @@ SH.ti91v=id=>{const x=ti91Ds().find(y=>y.id===id);const back=`<button class="btn
 A.ti91Mo=()=>{U.ti91D=null;TI91F=null;U.sheet='ti91';render()};
 A.ti91Them=()=>{U.ti91D={ten:'',khu:'',ghi:'',link:'',mode:'file'};TI91F=null;render();setTimeout(()=>{const e=document.getElementById('tiTen');if(e)e.focus()},80)};
 A.ti91Sua=v=>{const x=ti91Ds().find(y=>y.id===v);if(!x)return;U.ti91D={id:x.id,ten:x.ten,khu:x.khu||'',ghi:x.ghi||'',link:x.vid||'',mode:ti91Co(x)?'giu':'file'};TI91F=null;render();
- setTimeout(()=>{const e=document.getElementById('ti91Form');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},80)};
+ setTimeout(()=>{const e=document.getElementById('ti91Form');if(e)cuon173(e)},80)};
 A.ti91Dong=()=>{U.ti91D=null;TI91F=null;render()};
 A.ti91Mode=v=>{ti91Keep();const d=U.ti91D;if(!d)return;d.mode=(v==='bo'&&d.mode==='bo')?'giu':v;render()};
 A.ti91Luu=async()=>{ti91Keep();const d=U.ti91D;if(!d)return;const ten=String(d.ten||'').trim().slice(0,120);
@@ -7881,7 +7881,7 @@ A.tt147Tinh=()=>{const u=tt147Doc();
  if(!(M>0)){toast('Nhập thu nhập ít nhất 1 tháng nha');return}
  const S2=N+P+Q+R,T=M-S2,Uu=Math.round(tt147Thue(T)),W=Uu-V;
  u.kq={M,N,O,Y,P,Q,R,S:S2,T,U:Uu,V,W,bac:tt147Bac(T)};render();
- setTimeout(()=>{const e=document.getElementById('tt147kq');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+ setTimeout(()=>{const e=document.getElementById('tt147kq');if(e)cuon173(e)},60)};
 A.tt147Deu=()=>{const u=tt147Doc();const v=u.th.find(x=>String(x).trim());if(!v){toast('Nhập Tháng 1 trước rồi bấm lại nha');return}u.th=u.th.map(()=>v);render()};
 A.tt147Xoa=()=>{U.tt147=null;render()};
 function tt147Txt(){const k=tt147S().kq;if(!k)return '';const f=tt147Fmt;
@@ -8057,6 +8057,13 @@ SH.ck161=()=>{const a=me();if(!a||!hasCtv(a))return {t:'📸 Check-in Họp',h:'
  const j0=h.indexOf('<div class="qk69">');const j=j0<0?-1:h.indexOf('</div>',j0);return j<0?h:h.slice(0,j)+b+h.slice(j)}}
 {const o=SH.quick;SH.quick=function(){const x=o.apply(this,arguments);if(hasCtv(me())&&x&&x.h&&!x.h.includes('data-v="ck161"'))x.h=x.h.replace('</div>','<button data-a="sheet" data-v="ck161"><span>📸</span>Check-in Họp</button></div>');return x}}
 {const st=document.createElement('style');st.textContent='.qk69 button{position:relative}.ck161n{position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:800;background:#1F7A4D;color:#fff;border-radius:999px;padding:2px 7px}.ck161r{padding:8px 0;border-bottom:1px dashed var(--line)}.ck161an{display:flex;gap:6px;margin-top:6px;overflow-x:auto}.ck161an img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}';document.head.appendChild(st)}
+
+/* ---- v173 (04/12/2026): cuộn mượt không văng lên đầu trang (iPhone) + render giữ vị trí cuộn ---- */
+function cuon173(el,blk){try{if(!el||!el.isConnected)return;if(el.closest('.sheet')){el.scrollIntoView({behavior:'smooth',block:blk||'start'});return}
+ const hd=document.querySelector('header.top');const hh=hd?hd.getBoundingClientRect().height:0;const r=el.getBoundingClientRect();
+ let y=blk==='center'?r.top+window.scrollY-Math.max(hh,(window.innerHeight-r.height)/2):r.top+window.scrollY-hh-8;
+ y=Math.max(0,Math.round(y));if(Math.abs(y-window.scrollY)<4)return;window.scrollTo({top:y,left:0,behavior:'smooth'})}catch(e){}}
+{const o=render;render=function(){const t=U.tab,y=window.scrollY;const r=o.apply(this,arguments);try{if(U.tab===t&&y>0&&Math.abs(window.scrollY-y)>2&&!U.sheet)window.scrollTo(0,y)}catch(e){}return r}}
 
 render();
 })();
