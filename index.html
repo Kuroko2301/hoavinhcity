@@ -4687,7 +4687,7 @@ function pk72It(it,i){const gm=(it._giam&&it._giam.moi)||pk72Gia(it);const cu=it
  return `<div class="card pk72it">${img?`<button class="pkimg" data-a="pk72Ct" data-v="${i}"><img src="${esc(img)}" alt="" loading="lazy"><b class="gcb">⬇ ${cu?'Giảm '+tyTxt(cu-gm):'Giảm giá'}</b></button>`:''}
   <div class="pkgia">${cu?`<span class="cu num">${tyTxt(cu)}</span><span class="mt">→</span>`:''}<b class="moi num">${tyTxt(gm)}</b>${cu?`<span class="pill bad">-${Math.round((cu-gm)/cu*100)}%</span>`:''}</div>
   <button class="dlt" data-a="pk72Ct" data-v="${i}">${esc(tt)}</button>
-  <div class="pkmeta">${q?`<span>📍 ${esc(q)}</span>`:''}${dt?`<span>📐 ${nf(dt)} m²</span>`:''}${c?`<span>📅 ${esc(dlAgo(c))}</span>`:''}${ttg?`<b class="dltag ${dlTTLoai(ttg)}">${esc(ttg)}</b>`:''}</div>
+  <div class="pkmeta">${q?`<span>📍 ${esc(q)}</span>`:''}${dt?`<span>📐 ${nf(dt)} m²</span>`:''}${it._giam&&it._giam.luc?`<span>📉 ${it._giam.kieu==='giam'?'Giảm':'Cập nhật'} ${esc(dlAgo(it._giam.luc))}</span>`:''}${c?`<span>📅 Đăng ${esc(dlAgo(c))}</span>`:''}${ttg?`<b class="dltag ${dlTTLoai(ttg)}">${esc(ttg)}</b>`:''}</div>
   ${it._giam&&it._giam.txt?`<div class="pkghi">🔻 Tin ghi: “${esc(it._giam.txt)}”</div>`:''}${mo&&mo!==tt?`<p class="dlmo">${esc(mo.slice(0,220))}</p>`:''}
   <div class="grid2" style="margin-top:8px"><button class="btn ghost sm" data-a="pk72Ct" data-v="${i}">📄 Xem đầy đủ</button>${it._kho?'<div class="note ok" style="margin:0;text-align:center">📦 Đã có trong Kho</div>':da?'<div class="note ok" style="margin:0;text-align:center">✅ Đã thêm</div>':`<button class="btn gold sm" data-a="pk72Add" data-v="${i}">➕ Thêm vào Kho</button>`}</div>${tep74Nut('pk|'+i)}</div>`}
 function pk72Card(a){const p=pk72S(a);const Q=pk72Q();const loi=pk72Loi(p);const r=U.pk72;const xong=!loi;
@@ -4705,13 +4705,21 @@ function pk72Card(a){const p=pk72S(a);const Q=pk72Q();const loi=pk72Loi(p);const
  ${loi&&(p.q.length||p.tu!=null||p.den!=null)?`<div class="pkloi">⚠️ ${esc(loi)}</div>`:xong?`<div class="pkok">✓ ${esc(p.q.map(x=>x.name).join(', '))} · ${tyTxt(p.tu)} đến ${tyTxt(p.den)}</div>`:''}${gc98Row(a)}</div>${ket}`}
 A.pk72Q=v=>{const a=me();const p=pk72S(a);const i=p.q.findIndex(x=>x.id===v);if(i>=0)p.q.splice(i,1);else{if(p.q.length>=PK72_MAX_Q){toast('Chọn tối đa '+PK72_MAX_Q+' khu vực thôi nha');render();return}const q=pk72Q().find(x=>x.id===v);if(q)p.q.push(q)}save();render()};
 document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.pk72;if(!k)return;const a=me();if(!a)return;const p=pk72S(a);const t=String(e.target.value).trim().replace(',','.');const v=t===''?null:parseFloat(t);p[k]=v!=null&&isFinite(v)&&v>=0?Math.round(v*100)/100:null;save();render()});
-async function pk72Lay(p,offset){const body={size:30,offset:offset||0,location:{district:p.q.map(x=>isNaN(+x.id)?x.id:+x.id)},price:{from:Math.round(p.tu*1000),to:Math.round(p.den*1000)},giam:true,sorts:{created:'desc'}};
- const j=await dtkApi('tim',body);if(j&&j.success===false)throw new Error(j.message||'Đại Thế Kỷ chưa trả được tin');const dd=(j&&j.detail)||{};let L=dd.data||[];if(!Array.isArray(L))L=[];return {L,het:dd.het!=null?!!dd.het:L.length<30,next:dd.next_offset!=null?dd.next_offset:(offset||0)+L.length}}
+async function pk72Lay(p,offset,size){size=size||30;const body={size,offset:offset||0,location:{district:p.q.map(x=>isNaN(+x.id)?x.id:+x.id)},price:{from:Math.round(p.tu*1000),to:Math.round(p.den*1000)},giam:true,sorts:{created:'desc'}};
+ const j=await dtkApi('tim',body);if(j&&j.success===false)throw new Error(j.message||'Đại Thế Kỷ chưa trả được tin');const dd=(j&&j.detail)||{};let L=dd.data||[];if(!Array.isArray(L))L=[];return {L,het:dd.het!=null?!!dd.het:L.length<size,next:dd.next_offset!=null?dd.next_offset:(offset||0)+L.length}}
+/* v174: căn GIẢM GẦN NHẤT lên đầu (Di 06/12) */
+async function pk72LayHet(p){let L=[],o=0,het=false;for(let i=0;i<10&&!het;i++){const k=await pk72Lay(p,o,60);L=L.concat(k.L);het=k.het||!k.L.length;o=k.next}
+ const ids=[...new Set(L.map(it=>String(it.id||it._id||'')).filter(Boolean))];const m={};
+ try{if(typeof sb!=='undefined'&&sb&&ids.length){const {data,error}=await sb.rpc('dtk_giam_luc',{p_ids:ids.slice(0,800)});if(!error&&Array.isArray(data))for(const x of data)m[x.id]=x}}catch(e){}
+ for(const it of L){const x=m[String(it.id||it._id||'')];const gl=x&&x.giam_luc?Math.floor(Date.parse(x.giam_luc)/1000):0;const s2=v=>Math.floor(dlMs(v)/1000)||0;
+  const g=it._giam||(it._giam={moi:pk72Gia(it)});if(x&&x.gia_cu&&!g.cu){const cu=+x.gia_cu/1000;if(cu>g.moi&&cu<g.moi*2)g.cu=cu}
+  g.luc=gl||Math.max(s2(it.published),s2(it.created));g.kieu=gl?'giam':'cap_nhat'}
+ L.sort((a,b)=>(b._giam.luc-a._giam.luc)||(dlMs(b.created)-dlMs(a.created)));return {L,het:true,next:o}}
 function pk72Mau(p){const ten=p.q.map(x=>noDau72(x.name));return (S.kho||[]).filter(h=>gcOn(h)&&h.p>=p.tu&&h.p<=p.den&&(!ten.length||ten.some(t=>noDau72(h.q).includes(t)))).map(h=>({id:h.id,_kho:h.id,title:(h.type||'Nhà')+' '+(h.dt||'')+' · '+(h.hem?'hẻm '+h.hem+' · ':'')+h.q,description:h.note||'',price:{value:h.p},area:(m=>m?Math.round(parseFloat(m[1].replace(',','.'))*parseFloat(m[2].replace(',','.'))*10)/10:0)(String(h.dt||'').match(/(\d+(?:[.,]\d+)?)\s*x\s*(\d+(?:[.,]\d+)?)/)),location:{district:h.q},_giam:{cu:h.gc.from,moi:h.p,txt:'Giảm chào '+gcAmt(h)},created:Date.parse(h.gc.d+'T09:30:00')}))}
 async function pk72Tim(){const a=me();if(!a)return;const p=pk72S(a);if(pk72Loi(p))return;const key=pk72Key(p);const r=U.pk72={key,loading:true,list:[],da:{}};render();
  try{if(pk72Demo&&!dtkTok()){await new Promise(x=>setTimeout(x,600));r.list=pk72Mau(p);r.them=false}
   else if(!dtkTok()){r.can=true}
-  else{const k=await pk72Lay(p,0);r.list=k.L;r.them=!k.het;r.next=k.next}}
+  else{const k=await pk72LayHet(p);r.list=k.L;r.them=false;r.next=k.next}}
  catch(e){if(e.status===401)r.can=true;else r.err=e.message||'Chưa lọc được, thử lại sau ít phút nha'}
  if(U.pk72!==r)return;r.loading=false;render()}
 A.pk72Lai=()=>{U.pk72=null;pk72Tim()};
@@ -5492,7 +5500,7 @@ let GC98D=false;
 async function gc98Quet(ep){const a=me();if(!a||a.status!=='active'||!hasCtv(a)||GC98D)return;const g=gc98S(a);if(!g.on)return;const p=pk72S(a);if(pk72Loi(p))return;
  const key=pk72Key(p);if(g.key!==key){g.key=key;g.seen=[];g.init=false;g.moi=[];g.last=0}
  if(!ep&&Date.now()-(g.last||0)<GC98_PHUT*60000)return;
- let L;GC98D=true;try{if(pk72Demo&&!dtkTok())L=pk72Mau(p);else if(!dtkTok())return;else L=(await pk72Lay(p,0)).L}catch(e){return}finally{GC98D=false}
+ let L;GC98D=true;try{if(pk72Demo&&!dtkTok())L=pk72Mau(p);else if(!dtkTok())return;else L=(await pk72LayHet(p)).L}catch(e){return}finally{GC98D=false}
  g.last=Date.now();const id=it=>String(it.id||it._id||'');const ids=L.map(id).filter(Boolean);const seen=new Set(g.seen);
  const moi=L.filter(it=>id(it)&&!seen.has(id(it)));
  if(!g.init){g.init=true;g.seen=ids.slice(0,500);save();return}
