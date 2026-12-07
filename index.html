@@ -6226,7 +6226,8 @@ function deviceId(){let d='';try{d=localStorage.getItem('hoavinh-thiet-bi')||''}
  if(!d){d='may-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2,12));try{localStorage.setItem('hoavinh-thiet-bi',d)}catch(e){}}return d}
 function busy(on,msg){LIVE.busy=on;document.body.style.cursor=on?'progress':'';if(on&&msg)toast(msg)}
 function errVi(err){const m=String(err&&(err.message||err.error_description||err)||'');const st=err&&err.status;console.warn('[Hoa Vinh]',err);
- if(st===429||/rate limit|security purposes|too many/i.test(m))return 'Gửi mã quá nhiều lần trong thời gian ngắn. Đợi vài phút rồi thử lại nhé. (Trợ lý: nối Gmail SMTP ở bước 4c để gửi được nhiều mã hơn.)';
+ if(/security purposes|after \d+ seconds?/i.test(m)){const g=(m.match(/(\d+)\s*seconds?/i)||[])[1];return 'Mã vừa được gửi rồi nè. Mở Gmail xem thư mới (nhớ xem cả mục Quảng cáo/Spam). Nếu chưa thấy, đợi '+(g?g+' giây':'1 phút')+' rồi bấm Gửi mã OTP lại nhé.'}
+ if(st===429||/rate limit|too many/i.test(m))return 'Bạn bấm gửi mã nhiều lần quá nên hệ thống tạm dừng một chút. Đợi khoảng 15 phút rồi thử lại nhé. Trong lúc chờ, mở Gmail xem mã đã gửi trước đó (cả mục Quảng cáo/Spam), mã mới nhất vẫn dùng được.';
  if(/signups? not allowed|user not found/i.test(m))return 'Gmail này chưa có tài khoản. Bấm “Đăng ký mới” nhé.';
  if(/failed to fetch|network|load failed/i.test(m))return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.';
  if(/JWT|session|not authenticated/i.test(m))return 'Phiên đăng nhập đã hết, đăng nhập lại giúp mình nhé.';
