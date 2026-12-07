@@ -8081,6 +8081,77 @@ function cuon173(el,blk){try{if(!el||!el.isConnected)return;if(el.closest('.shee
  y=Math.max(0,Math.round(y));if(Math.abs(y-window.scrollY)<4)return;window.scrollTo({top:y,left:0,behavior:'smooth'})}catch(e){}}
 {const o=render;render=function(){const t=U.tab,y=window.scrollY;const r=o.apply(this,arguments);try{if(U.tab===t&&y>0&&Math.abs(window.scrollY-y)>2&&!U.sheet)window.scrollTo(0,y)}catch(e){}return r}}
 
+;/* ===== v176 ghi chu khach + AI loc nha khop khach + Luu thong tin khach (07/12/2026, mọi vai hasCtv) ===== */
+function ghi176(c){if(!c)return '';const g=String(c.ghi||'').trim();if(g)return g;
+ let n=String(c.need||'');kq115Ds(c).forEach(q=>{n=n.split(q).join('')});const pk=pk78(c);if(pk)n=n.split(pk).join('');
+ return n.replace(/\s*,\s*(,\s*)+/g,', ').replace(/^[\s,]+|[\s,]+$/g,'').trim()}
+const GHI176_PH='Ví dụ: gia đình 4 người, cần 4 phòng ngủ, hẻm xe hơi, gần trường cấp 1, thích nhà mới xây, mua để ở';
+/* 1. Thêm khách: ô Ghi chú */
+{const o=SH.clients;SH.clients=function(){const x=o.apply(this,arguments);if(!x||!x.h)return x;
+ if(U.kghi176==null&&U.kh99&&U.kh99.kq){const k=U.kh99.kq;const t=[k.so_pn?k.so_pn+' phòng ngủ':'',k.hem?'hẻm '+k.hem:'',k.loai||'',k.ghi_chu&&!/demo/i.test(k.ghi_chu)?k.ghi_chu:''].filter(Boolean).join(', ');if(t)U.kghi176=t}
+ const box=`<label class="f" for="kghi176">📝 Ghi chú về khách <span class="sub" style="font-weight:600">(AI đọc để lọc nhà hợp khách)</span><textarea class="in" id="kghi176" data-kghi176="1" rows="3" maxlength="500" placeholder="${GHI176_PH}">${esc(U.kghi176||'')}</textarea></label>`;
+ const k='<div><div class="sub" style="font-weight:800;margin-bottom:6px">🚶 Vòng dẫn khách</div>';
+ if(x.h.includes(k))x.h=x.h.replace(k,box+k);return x}}
+document.addEventListener('input',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.kghi176)U.kghi176=el.value});
+{const o=A.addClient;A.addClient=function(){const a=me();const n=(a.g.clients||[]).length;const g=String(U.kghi176||'').trim().slice(0,500);const r=o.apply(this,arguments);
+ if((a.g.clients||[]).length>n){const c=a.g.clients[a.g.clients.length-1];if(g){c.ghi=g;save()}U.kghi176=null}return r}}
+/* 2. Sửa thông tin khách (màn Sửa nhu cầu cũ) + nút Lưu */
+{const o=SH.ns126;SH.ns126=function(v){const x=o.apply(this,arguments);const c=kh73(v);const d=U.ns126;if(!c||!d||!x||!x.h)return x;
+ if(d.ten==null){d.ten=c.name;d.so=String(c.phone||'').replace(/\D/g,'').slice(-4);d.ghi=ghi176(c);d.tt=tt73(c)}
+ const top=`<label class="f" for="ns176t">👤 Tên khách<input class="in" id="ns176t" data-ns126="ten" value="${esc(d.ten)}" autocomplete="off"></label>
+ <label class="f" for="ns176s">📱 4 số cuối SĐT<input class="in num" id="ns176s" data-ns126="so" inputmode="numeric" maxlength="4" pattern="[0-9]*" value="${esc(d.so)}" placeholder="Không bắt buộc" autocomplete="off"></label>
+ <div><div class="f" style="margin-bottom:6px">🌡️ Trạng thái khách</div><div class="ql78r">${['nong','nguoi','lanh'].map(t=>`<button type="button" class="ql78c${d.tt===t?' on':''}" data-a="ns176Tt" data-v="${t}" aria-pressed="${d.tt===t}">${TT73[t][0]} ${TT73[t][1]}</button>`).join('')}</div></div>`;
+ let h=x.h.replace('<div class="stack" style="gap:10px">','<div class="stack" style="gap:10px">'+top);
+ h=h.replace(/<label class="f" for="ns126n">[\s\S]*?<\/label>/,`<label class="f" for="ns176g">📝 Ghi chú về khách <span class="sub" style="font-weight:600">(AI đọc để lọc nhà hợp khách)</span><textarea class="in" id="ns176g" data-ns126="ghi" rows="3" maxlength="500" placeholder="${GHI176_PH}">${esc(d.ghi||'')}</textarea></label>`);
+ h=h.replace('💾 Lưu nhu cầu mới','💾 Lưu');
+ h=h.replace(/<p class="sub" style="margin-top:0">Khách đổi[\s\S]*?<\/p>/,'<p class="sub" style="margin-top:0">Chỉnh thông tin khách xong bấm <b>💾 Lưu</b> ở cuối nha. AI dùng khu vực, tài chính và ghi chú để lọc nhà khớp khách.</p>');
+ return {t:'✏️ Thông tin '+c.name,h}}}
+A.ns176Tt=v=>{if(U.ns126&&TT73[v]){U.ns126.tt=v;render()}};
+{const o=A.ns126Luu;A.ns126Luu=function(v){const c=kh73(v);const d=U.ns126;if(!c||!d)return o.apply(this,arguments);const a=me();
+ const ten=String(d.ten==null?c.name:d.ten).replace(/\s+/g,' ').trim();if(!ten){toast('Nhập tên khách nha');return}
+ if(ten!==c.name&&(a.g.clients||[]).some(x=>x!==c&&x.name===ten)){toast('Đã có khách tên này rồi, thêm chữ cho khác nha');return}
+ const so=String(d.so==null?'':d.so).replace(/\D/g,'');if(so&&so.length!==4){toast('Số điện thoại chỉ cần đúng 4 số cuối nha');return}
+ const ghi=String(d.ghi==null?(c.ghi||''):d.ghi).trim().slice(0,500);const tt=d.tt;const ve=U.ns176Ve;
+ o.apply(this,arguments);if(U.ns126)return;/* chưa lưu được (thiếu quận, giá sai…) */
+ c.ghi=ghi;if(d.so!=null&&so!==String(c.phone||'').replace(/\D/g,'').slice(-4))c.phone=so;
+ if(tt&&TT73[tt]&&tt!==tt73(c)){c.tt=tt;c.hot=tt==='nong';c.ttTay=tt!=='lanh'?1:0;c.ttTu=0}
+ c.need=[c.q,pk78(c),ghi].filter(Boolean).join(', ');
+ if(ten!==c.name){const cu=c.name;c.name=ten;if(U.gy126&&U.gy126[cu]){U.gy126[ten]=U.gy126[cu];delete U.gy126[cu]}}
+ U.ns176Ve=null;save();if(ve){U.ql176Giu=1;A.sheet(/^kk99:/.test(ve)?'kk99:'+c.name:ve)}else render();toast('💾 Đã lưu thông tin '+c.name)}}
+/* 3. Nhà khớp khách: AI lọc theo khu vực + phân khúc + ghi chú (bỏ Năm sinh gia chủ, Hướng) */
+function kk176F(c){const qs=kq115Ds(c).slice(0,6);let tu=Math.max(3,+c.min||0),den=(+c.max&&+c.max<99)?Math.min(20,+c.max):20;if(tu>20)tu=20;if(den<tu)den=tu;
+ return {q:qs,tu,den,tm:ghi176(c).slice(0,190)}}
+const kk176Src=c=>'kk176_'+noDau72(c.name).replace(/\W+/g,'_');
+function kk176Chay(c,ep){const src=kk176Src(c);const f=kk176F(c);const key=JSON.stringify(f);const K=U.kk176k||(U.kk176k={});if(!ep&&U.l73[src]&&K[src]===key)return;
+ K[src]=key;U.l73[src]={loading:true,list:[],f};setTimeout(()=>tim73(src,f),0)}
+SH.kk99=v=>{const c=kh73(v);if(!c)return {t:'Nhà khớp khách',h:''};const k=kkS99(c);const L=k.moi||[];const src='kk99_'+noDau72(c.name).replace(/\W+/g,'_');U.l73[src]=U.l73[src]&&U.l73[src].list===L?U.l73[src]:{list:L,da:{}};
+ if(L.length)setTimeout(()=>napDg99(L),300);kk176Chay(c);const f=kk176F(c);const g=ghi176(c);const ve=esc(c.name);
+ return {t:'🎯 Nhà khớp '+c.name,h:`<div class="note" style="margin-top:0">👤 <b>${esc(c.name)}</b> · 📍 ${esc(f.q.join(', ')||'Chưa ghi khu vực')} · 💰 ${nf(f.tu)} đến ${nf(f.den)} tỷ
+  <br>${g?'📝 '+esc(g):'📝 <span class="sub">Chưa có ghi chú về khách. Thêm ghi chú để AI lọc sát hơn.</span>'} <button class="link" style="font-weight:800" data-a="kk176Sua" data-v="${ve}">✏️ Sửa thông tin</button></div>
+ <div class="kicker" style="margin:12px 0 2px">🤖 AI gợi ý căn hợp khách</div><div class="sub">AI đọc khu vực, tài chính và ghi chú của khách để lọc nhà Đại Thế Kỷ (chỉ căn 3 đến 20 tỷ, đã cọc hay đã bán thì ẩn).</div>
+ ${ds73(kk176Src(c),c.name)}
+ <button class="btn ghost full sm" style="margin-top:8px" data-a="kk176Lai" data-v="${ve}">🔄 AI lọc lại</button>
+ ${L.length?`<div class="kicker" style="margin:16px 0 2px">🆕 Căn mới lên gần đây (${L.length})</div>${L.map((it,i)=>x99It(src,it,i,c)).join('')}<button class="btn ghost full" style="margin-top:10px" data-a="kk99Da" data-v="${ve}">✓ Đã xem hết, dọn danh sách</button>`:''}`}};
+A.kk176Lai=v=>{const c=kh73(v);if(!c)return;kk176Chay(c,true);render()};
+A.kk176Sua=v=>{U.ns126=null;U.ns176Ve='kk99:'+v;A.sheet('ns126:'+v)};
+/* thẻ khách: bỏ nút Hướng hợp, đổi tên nút, hiện ghi chú */
+{const o=khachPart;khachPart=function(a){let h=o.apply(this,arguments);
+ h=h.replace(/<button class="btn ghost sm" data-a="sheet" data-v="ns99:[^"]*">[\s\S]*?<\/button>/g,'').replace(/🎯 Nhà mới khớp/g,'🎯 Nhà khớp khách');
+ return h.replace(/data-v="ns126:([^"]*)">✏️ Sửa nhu cầu<\/button><\/div>/g,(m,v)=>{const c=kh73(v.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"));const g=c?ghi176(c):'';
+  return `data-v="ns126:${v}">✏️ Sửa thông tin</button></div>${g?`<div class="sub gh176">📝 ${esc(g.length>90?g.slice(0,90)+'…':g)}</div>`:''}`})}}
+/* 4. Quản lý khách: Sửa thông tin + Lưu, mở lại về Tất cả, nút Bỏ lọc */
+{const o=A.sheet;A.sheet=function(v){const s=String(v||'');if(s==='qlk78'&&U.sheet!=='qlk78'&&!U.ql176Giu)U.ql78=null;U.ql176Giu=0;if(!/^ns126:/.test(s))U.ns176Ve=null;return o.apply(this,arguments)}}
+A.ql176Sua=i=>{const c=(me().g.clients||[])[+i];if(!c)return;U.ns126=null;U.ns176Ve='qlk78';A.sheet('ns126:'+c.name);U.ns176Ve='qlk78'};
+A.ql176Bo=()=>{U.ql78=null;render()};
+{const o=SH.qlk78;SH.qlk78=function(){const x=o.apply(this,arguments);if(!x||!x.h)return x;const a=me();const C=a.g.clients||[];
+ let h=x.h.replace(/<div class="card ql78it">[\s\S]*?data-a="ql95Xoa" data-v="(\d+)"/g,(m,i)=>{const c=C[+i];if(!c)return m;const g=ghi176(c);
+  let r=m;if(g)r=r.replace('<div class="sub">🗓️ Chăm từ',`<div class="sub">📝 ${esc(g.length>90?g.slice(0,90)+'…':g)}</div><div class="sub">🗓️ Chăm từ`);
+  return r.replace(/<button class="btn ghost sm ql95x/,`<button class="btn ghost sm" data-a="ql176Sua" data-v="${i}">✏️ Sửa thông tin</button><button class="btn ghost sm ql95x`)});
+ const f=ql78S();const loc=f.tt||f.q||f.th||f.tu>0||f.den<QL79_MAX;
+ if(loc&&h.includes('Không có khách nào khớp bộ lọc.'))h=h.replace('Không có khách nào khớp bộ lọc.','Không có khách nào khớp bộ lọc.</div><button class="btn full" style="margin-top:8px" data-a="ql176Bo">↺ Bỏ lọc, xem tất cả khách</button><div>');
+ return Object.assign({},x,{h})}}
+/* ===== /v176 ===== */
+
 render();
 })();
 
