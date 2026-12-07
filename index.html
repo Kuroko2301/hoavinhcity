@@ -4978,9 +4978,10 @@ function ks75Vi(q){const k=noDau72(q).replace(/^q\.?\s*(\d)/,'quan $1').replace(
 function ks75Sap(L){const nhom={};L.forEach(x=>{const k=noDau72(x.q||'khac');(nhom[k]=nhom[k]||[]).push(x)});let G=Object.values(nhom).sort((a,b)=>b.length-a.length);const out=[];let cur=G.length?ks75Vi(G[0][0].q):-1;
  while(G.length){let bi=0,bd=1e9;G.forEach((g,i)=>{const v=ks75Vi(g[0].q);const dd=v<0||cur<0?50:Math.min(Math.abs(v-cur),KS75_VONG.length-Math.abs(v-cur));if(dd<bd){bd=dd;bi=i}});
   const g=G.splice(bi,1)[0];g.sort((a,b)=>noDau72(a.ph).localeCompare(noDau72(b.ph))||noDau72(a.dc).replace(/^[\d\/a-z]*\s*/,'').localeCompare(noDau72(b.dc).replace(/^[\d\/a-z]*\s*/,'')));out.push(...g);const v=ks75Vi(g[0].q);if(v>=0)cur=v}return out}
-function ks75Map(L){const u=(o,d,w)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(o?'&origin='+encodeURIComponent(o):'')+'&destination='+encodeURIComponent(d)+(w.length?'&waypoints='+encodeURIComponent(w.join('|')):'');const A2=L.map(ks75Dc);const out=[];
- for(let i=0;i<A2.length;i+=4){const ch=A2.slice(i,i+4);out.push({tu:i+1,den:i+ch.length,url:u(i?A2[i-1]:'',ch[ch.length-1],ch.slice(0,-1))})}return out}
-function ks75MapNut(L){const M=ks75Map(L);if(!M.length)return '';return `<div class="ks75map">${M.map(m=>`<a class="btn full ks75gm" href="${esc(m.url)}" target="_blank" rel="noopener">🗺️ Google Maps chỉ đường${M.length>1?` · chặng căn ${m.tu}–${m.den}`:''}</a>`).join('')}${M.length>1?'<p class="sub" style="margin:4px 0 0">Google Maps trên điện thoại chỉ đi được vài điểm một lần nên app chia thành từng chặng 4 căn.</p>':''}</div>`}
+function ks75Map(L){/* v175: 1 link duy nhất, đi từ vị trí hiện tại qua tất cả căn theo thứ tự (Google Maps nhận tối đa 9 điểm dừng + 1 điểm đến) */
+ const A2=L.map(ks75Dc).filter(Boolean);if(!A2.length)return [];const D=A2.slice(0,10);const w=D.slice(0,-1);
+ return [{tu:1,den:D.length,tong:A2.length,url:'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(D[D.length-1])+(w.length?'&waypoints='+encodeURIComponent(w.join('|')):'')}]}
+function ks75MapNut(L){const M=ks75Map(L);if(!M.length)return '';const m=M[0];return `<div class="ks75map"><a class="btn full ks75gm" href="${esc(m.url)}" target="_blank" rel="noopener">🗺️ Google Maps chỉ đường ${m.den>1?'qua '+m.den+' căn':''}</a>${m.tong>m.den?`<p class="sub" style="margin:4px 0 0">Google Maps chỉ nhận 10 căn một lượt, các căn từ ${m.den+1} trở đi bấm 🧭 Chỉ đường ở từng căn nha.</p>`:''}</div>`}
 SH.ks75tuyen=()=>{const g=ks75S();const L=g.ds.filter(x=>x.st==='');const n=L.filter(x=>x.chon).length;const T=ks75Tuyen();
  return {t:'🚶 Xếp tuyến, đi lần lượt',h:`${ks75Back()}${T.length?`<div class="card ks75kq"><div class="between"><b>🤖 Tuyến đã xếp · ${T.length} căn</b><button class="link" data-a="sheet" data-v="ks75di">Đi khảo sát →</button></div>
   <ol class="ks75ol">${T.map(x=>`<li><b>${esc(ks75Dc(x).replace(', TP. Hồ Chí Minh',''))}</b><div class="sub">${x.g?tyTxt(x.g)+' · ':''}${esc(String(x.t).slice(0,60))}</div></li>`).join('')}</ol>${g.tuyenAi?`<p class="sub" style="margin:0 0 8px">${esc(g.tuyenAi)}</p>`:''}${ks75MapNut(T)}
@@ -5436,6 +5437,13 @@ ks75Dc=function(x){const raw=x.raw||{};const l=raw.location||{};const st=String(
  const m=tt.match(/^\s*(\d+[A-Za-z]?(?:[.\/]\d+[A-Za-z]?){0,4})\s+((?:[^\d\s,()]+\s*){1,5})/u);
  if(m)return [m[1].replace(/\./g,'/')+' '+m[2].trim(),q,'Hồ Chí Minh'].filter(Boolean).join(', ');
  return ks75Dc_92(x)};
+
+/* ---- v175 làm sạch địa chỉ chỉ đường: bỏ NaN, "Mặt phố/Mặt tiền/Hẻm", số nhà 260.2.21 - 23 → 260/2/21 ---- */
+const ks75Dc_175=ks75Dc;
+ks75Dc=function(x){let d=String(ks75Dc_175(x)||'');
+ d=d.replace(/\b(?:NaN|undefined|null)\b\s*/gi,'').replace(/^\s*(?:(?:mặt\s*(?:phố|tiền|đường)|mpn|mt|hxh|hẻm\s*xe\s*hơi|hẻm)\s+)+/i,'');
+ d=d.replace(/^\s*(\d+[A-Za-z]?(?:[.\/]\d+[A-Za-z]?)*)(?:\s*-\s*\d+[A-Za-z]?(?:[.\/]\d+[A-Za-z]?)*)?\s+/,(t,so)=>so.replace(/\./g,'/')+' ');
+ return d.replace(/\s{2,}/g,' ').replace(/^[\s,]+/,'').trim()};
 
 /* ---- v92 Nhà Mục tiêu tính luôn Nhà Đã Khảo sát ---- */
 const ks75St_92=A.ks75St;
