@@ -6620,6 +6620,18 @@ dtkApi=async(viec,b)=>{b=b||{};
  return data};
 const _dtkLogout=A.dtkLogout;
 A.dtkLogout=()=>{if(dtkTok()===DTK_TRAM){try{sessionStorage.setItem('hoavinh-dtk-khong-tram','1')}catch(e){}}_dtkLogout()};
+/* v177: ĐTK báo "missing or malformed jwt" (máy rơi khỏi trạm chung) → tự quay về trạm chung + làm mới phiên + thử lại */
+{const _d177=dtkFetch;const loiTk177=e=>{const m=String((e&&e.message)||'');return /jwt|token/i.test(m)||(e&&(e.status===401||e.status===403))};
+ const veTram177=()=>{try{sessionStorage.removeItem('hoavinh-dtk-khong-tram')}catch(e){}dtkSetTok(DTK_TRAM);dtkSetUsr({username:'Tài khoản chung của Phòng'})};
+ dtkFetch=async(path,body)=>{const dn=path==='/auth/login';
+  if(sb&&!dn&&!dtkTok())veTram177();
+  try{return await _d177(path,body)}
+  catch(e){if(dn)throw e;const m=String((e&&e.message)||'');
+   if(sb&&dtkTok()!==DTK_TRAM&&loiTk177(e)){veTram177();return await _d177(path,body)}
+   if(sb&&/Cần đăng nhập/i.test(m)){try{await sb.auth.refreshSession()}catch(x){}return await _d177(path,body)}
+   if(/jwt/i.test(m))throw new Error('Mất kết nối ĐTK một chút, bấm 🔄 Tìm lại nha');throw e}};
+ let n177=0;const tu177=setInterval(()=>{if(++n177>40){clearInterval(tu177);return}try{const a=me();if(!a||!a.g||!sb)return;clearInterval(tu177);
+  (a.g.ql88||[]).filter(x=>x&&x.st==='loi'&&/jwt/i.test(String(x.loi||''))).slice(-5).forEach((x,i)=>setTimeout(()=>ql88Tim(x,null),1500+i*2500))}catch(e){}},3000)}
 /* ---- Trợ lý VinViLLa: chat AI qua Edge Function tro-ly-vinvilla (Gemini). Chưa cài → trả lời từ kho Hỏi đáp như demo ---- */
 const _vvLocal=A.vvAnswer;
 A.vvAnswer=async(q,hist)=>{if(!sb)return _vvLocal(q);
