@@ -8216,7 +8216,9 @@ A.nt182Toi=()=>{const u=nt179U();u.toi=!u.toi;render()};
 /* ---- form nhập (Trợ lý / Sếp / người được duyệt): Quận · Mô tả · SĐT · Hình ---- */
 function nt179Keep(){const f=nt179U().form;if(!f)return f;[['quan','nt179f_q'],['mo_ta','nt179f_mt'],['sdt','nt179f_sdt']].forEach(([k,id])=>{const e=document.getElementById(id);if(e)f[k]=e.value});return f}
 const nt179Cuon=()=>setTimeout(()=>{const e=document.getElementById('nt179form');e&&e.scrollIntoView({block:'start',behavior:'smooth'})},80);
-A.nt179Moi=()=>{const u=nt179U();u.form={quan:u.q||'',mo_ta:'',sdt:'',anh:[]};u.ct=null;render();nt179Cuon()};
+const NT186_DI={id:'8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406',email:'troly.di@gmail.com',sdt:'0869008352'};
+function nt186Sdt(){try{const a=me();if(nt179Live()?LIVE.me.id===NT186_DI.id:(a&&a.email===NT186_DI.email))return NT186_DI.sdt}catch(e){}return ''}
+A.nt179Moi=()=>{const u=nt179U();u.form={quan:u.q||'',mo_ta:'',sdt:nt186Sdt(),anh:[]};u.ct=null;render();nt179Cuon()};
 A.nt179Sua=k=>{const u=nt179U();const x=nt179DS().find(y=>nt179K(y)===k);if(!x)return;u.form=Object.assign({},x,{anh:(x.anh||[]).slice()});u.ct=null;render();nt179Cuon()};
 A.nt179Huy=()=>{nt179U().form=null;render()};
 A.nt179BoAnh=v=>{const f=nt179Keep();if(f){f.anh.splice(+v,1);render()}};
