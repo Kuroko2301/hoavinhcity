@@ -8255,7 +8255,7 @@ function nt179The(x,ql,gon){const u=nt179U();const k=nt179K(x);const anh=(x.anh|
  ${anh.length?`<div class="nt179an">${anh.slice(0,6).map(s2=>`<a href="${esc(s2)}" target="_blank" rel="noopener"><img src="${esc(s2)}" alt="Hình nhà thuê" loading="lazy"></a>`).join('')}${anh.length>6?`<span class="nt179them">+${anh.length-6}</span>`:''}</div>`:''}
  <div class="nt179tt"><b>🏠 Nhà thuê · ${esc(x.quan||'')}</b>${x.het?'<span class="pill warn">Đã cho thuê</span>':''}</div>
  <div class="nt179mt">${esc(x.mo_ta||'')}</div>
- ${x.sdt?`<a class="nt179tel" href="tel:${esc(tel)}">☎️ ${esc(x.sdt)} <span>· gọi chủ nhà lấy địa chỉ</span></a>`:''}
+ ${x.sdt?`<a class="nt179tel" href="tel:${esc(tel)}">☎️ ${esc(x.sdt)} <span>· Liên hệ để nhận địa chỉ nhà</span></a>`:''}
  <div class="sub" style="margin-top:6px;font-size:12px">🕒 ${esc(x.nguoi_ten||'')} nhập ${x.tao_luc?new Date(x.tao_luc).toLocaleDateString('vi-VN'):''}</div>
  ${gon?'':`<button class="btn full nt179ai" data-a="nt179Mo" data-v="${esc(k)}">✨ AI tạo bài đăng · 📲 Gửi Zalo</button>`}
  ${ql&&!gon?`<div class="nt179ql"><button class="btn ghost sm" data-a="nt179Sua" data-v="${esc(k)}">✏️ Sửa</button><button class="btn ghost sm" data-a="nt179Het" data-v="${esc(k)}">${x.het?'↩️ Còn trống':'✅ Đã cho thuê'}</button><button class="btn ghost sm${u.xoa===k?' nt179xoa':''}" data-a="nt179Xoa" data-v="${esc(k)}">${u.xoa===k?'🗑️ Bấm lần nữa':'🗑️ Xoá'}</button></div>`:''}
@@ -8264,7 +8264,7 @@ function nt179Form(){const u=nt179U();const f=u.form;
  return `<div class="card nt179form" id="nt179form"><div class="kicker">${f.id?'✏️ Sửa nhà thuê':'➕ Nhập nhà thuê mới'}</div><div class="lv99f">
  <label class="f" for="nt179f_q">1. Quận *<select class="in" id="nt179f_q"><option value="">Chọn quận</option>${NT179_Q.map(q=>`<option ${f.quan===q?'selected':''}>${q}</option>`).join('')}</select></label>
  <label class="f" for="nt179f_mt">2. Mô tả * (dán thông tin căn nhà vào đây)<textarea class="in" id="nt179f_mt" rows="7" placeholder="VD: Cho thuê nguyên căn 4x16, 1 trệt 2 lầu, 4PN 3WC, hẻm xe hơi, nội thất cơ bản, giá 25 triệu/tháng, cọc 2 tháng…">${esc(f.mo_ta||'')}</textarea></label>
- <label class="f" for="nt179f_sdt">3. Số điện thoại chủ nhà * (để gọi lấy địa chỉ)<input class="in" id="nt179f_sdt" type="tel" inputmode="tel" autocomplete="off" placeholder="VD: 0903 123 456" value="${esc(f.sdt||'')}"></label></div>
+ <label class="f" for="nt179f_sdt">3. Số điện thoại * (Liên hệ để nhận địa chỉ nhà)<input class="in" id="nt179f_sdt" type="tel" inputmode="tel" autocomplete="off" placeholder="VD: 0903 123 456" value="${esc(f.sdt||'')}"></label></div>
  <div class="f" style="margin-top:10px;font-weight:700">4. Hình căn nhà (tối đa ${NT179_ANH}, lưu Drive phòng)</div>
  ${f.anh.length?`<div class="nv102an">${f.anh.map((im,i)=>`<div><img src="${esc(nt179Url(im))}" alt="Hình ${i+1}"><button data-a="nt179BoAnh" data-v="${i}" aria-label="Bỏ hình">✕</button></div>`).join('')}</div>`:''}
  ${f.anh.length<NT179_ANH?`<label class="btn ghost full" style="display:grid;place-items:center;cursor:pointer;margin-top:8px">📷 Thêm hình căn nhà thuê<input type="file" accept="image/*" multiple hidden data-nt179f="1"></label>`:''}
