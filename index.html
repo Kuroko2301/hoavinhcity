@@ -8248,6 +8248,7 @@ A.nt179Xoa=async k=>{const u=nt179U();const a=me();if(!nt179SuaDuoc(a,nt179DS().
   else{S.nt180=nt179DS().filter(y=>y!==x);save()}u.ct=null;toast('Đã xoá căn nhà thuê')}catch(e){toast('Chưa xoá được: '+errVi(e))}render()};
 /* ---- AI viết bài: trạm viet-bai-nha-thue (quận + mô tả + hình) ---- */
 function nt179Go(t,x){let s=String(t||'');const sdt=String((x&&x.sdt)||'').trim();if(sdt.length>=8)s=s.split(sdt).join('');
+ /* v183: hh = hoa hồng (nội bộ) → gỡ; 1T = 1 tháng */s=s.replace(/[,;.]?[ \t]*(?:hoa hồng|\bhh\b)[^,;.\n]*/gi,'').replace(/\b(\d+)[ \t]?T\b/g,'$1 tháng');
  return s.replace(/\*\*/g,'').replace(/^.*(?:liên hệ|zalo|hotline|sđt|sdt|gọi ngay|\blh\b).*$/gim,'')
   .replace(/https?:\/\/\S+|www\.\S+/gi,'').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'').replace(/(?:\+?84|0)(?:[\s.\-]?\d){8,10}/g,'')
   .replace(/(?:số\s*)?\b\d+[A-Za-z]?(?:\/\d+[A-Za-z]?)+\b/gi,'').replace(/(?:đường|đ\.)\s+(?:\p{Lu}[\p{L}]*\s*){1,4}/gu,'')
