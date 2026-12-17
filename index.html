@@ -3758,7 +3758,7 @@ function dtkRead(){const g=k=>{const e=document.getElementById('dk_'+k);return e
  const o={addr:g('addr'),q:g('q'),type:g('type')||'Nhà phố hẻm',p:n('p'),from:n('from'),dg:n('dg'),dt:g('dt'),tang:parseInt(g('tang'))||0,pn:parseInt(g('pn'))||0,dir:g('dir'),hem:g('hem'),link:g('link'),note:g('note').slice(0,1500)};
  if(o.link&&!/^https?:\/\//i.test(o.link))o.link='';U.dtk.f=o;
  if(!o.addr||!o.q||!o.p)return [o,'Cần có địa chỉ, quận và giá chào nhé'];if(o.from&&o.from<=o.p)return [o,'Giá cũ phải cao hơn giá chào mới nhé'];return [o,'']}
-function dtkHouse(o){return {id:'d'+Date.now(),addr:o.addr,q:o.q,type:o.type,p:o.p,dg:o.dg||o.p,dt:o.dt,hem:o.hem,dir:o.dir,tang:o.tang,pn:o.pn,plus:[],minus:[],d:today(),by:me().name,so:false,anh:3,ks:null,src:'dtk',link:o.link,gc:o.from?{from:o.from,d:today()}:null,note:o.note||'',hinh:((U.dtk&&U.dtk.anh)||[]).map(x=>({url:x.url}))}}
+function dtkHouse(o){return {id:'d'+Date.now(),dtkIt:U.dtk&&U.dtk.it193?dtkSnap193(U.dtk.it193):null,addr:o.addr,q:o.q,type:o.type,p:o.p,dg:o.dg||o.p,dt:o.dt,hem:o.hem,dir:o.dir,tang:o.tang,pn:o.pn,plus:[],minus:[],d:today(),by:me().name,so:false,anh:3,ks:null,src:'dtk',link:o.link,gc:o.from?{from:o.from,d:today()}:null,note:o.note||'',hinh:((U.dtk&&U.dtk.anh)||[]).map(x=>({url:x.url}))}}
 A.dtkOpen=()=>{U.dtk={};A.sheet('dtk')};
 A.dtkBack=()=>{U.dtk.f=null;render()};
 A.dtkParse=()=>{const t=val('dtkt');if(!t){toast('Dán tin vào ô trước nhé');return}U.dtk.raw=t;U.dtk.f=parseDtk(t);render()};
@@ -6313,9 +6313,9 @@ async function loadKho(mine){if(!mine||mine.trang_thai!=='hoat_dong'||mine.vai_t
  S.kho=(k.data||[]).map(r=>{const by=S.accts.find(x=>x.id===r.dau_chu_id);const old=(S.kho||[]).find(h=>h.dbId===r.id);
   return {id:'n'+r.id,dbId:r.id,addr:r.dia_chi,q:r.quan||'',type:r.loai||'Nhà phố hẻm',p:+r.gia||0,dg:+(r.dinh_gia||r.gia)||0,dt:r.dien_tich||'',hem:r.hem||'',dir:r.huong||'',tang:r.so_tang||0,pn:r.so_pn||0,
    plus:r.diem_cong||[],minus:r.diem_tru||[],d:r.tao_luc?isoD(new Date(r.tao_luc)):today(),by:by?by.name:'',so:false,anh:old?old.anh:3,ks:old?old.ks:null,
-   src:r.nguon==='dai_the_ky'?'dtk':'',link:r.link_nguon||'',note:r.ghi_chu||'',byId:r.dau_chu_id,hinh:old&&old.hinh?old.hinh:null,gc:r.gia_cu&&r.giam_chao_luc&&+r.gia_cu>+r.gia?{from:+r.gia_cu,d:isoD(new Date(r.giam_chao_luc))}:null}})}
+   src:r.nguon==='dai_the_ky'?'dtk':'',link:r.link_nguon||'',dtkIt:r.dtk&&r.dtk.id?r.dtk:null,note:r.ghi_chu||'',byId:r.dau_chu_id,hinh:old&&old.hinh?old.hinh:null,gc:r.gia_cu&&r.giam_chao_luc&&+r.gia_cu>+r.gia?{from:+r.gia_cu,d:isoD(new Date(r.giam_chao_luc))}:null}})}
 A.dtkSave=async()=>{const [o,e]=dtkRead();if(e){toast(e);render();return}if(LIVE.busy)return;busy(true,'Đang lưu vào Kho…');
- try{const row={dia_chi:o.addr,quan:o.q,loai:o.type,gia:o.p,dinh_gia:o.dg||null,dien_tich:o.dt||null,huong:o.dir||null,hem:o.hem||null,so_tang:o.tang||null,so_pn:o.pn||null,nguon:'dai_the_ky',link_nguon:o.link||null,ghi_chu:o.note||null};
+ try{const row={dia_chi:o.addr,quan:o.q,loai:o.type,gia:o.p,dinh_gia:o.dg||null,dien_tich:o.dt||null,huong:o.dir||null,hem:o.hem||null,so_tang:o.tang||null,so_pn:o.pn||null,nguon:'dai_the_ky',link_nguon:o.link||null,ghi_chu:o.note||null};const it193=U.dtk&&U.dtk.it193;if(it193)row.dtk=dtkSnap193(it193);
   if(o.from){row.gia_cu=o.from;row.giam_chao_luc=new Date().toISOString()}
   const {data:moi,error}=await sb.from('nha').insert(row).select('id').single();if(error)throw error;
   const anh=(U.dtk&&U.dtk.anh)||[];let hong=0;if(anh.length&&moi&&moi.id){busy(true,'Đang tải '+anh.length+' hình lên…');hong=(await khoTaiHinh(moi.id,anh)).hong}
@@ -8384,6 +8384,34 @@ A.ky191Luu=async v=>{const [uid,qid]=String(v).split('|');const el=document.getE
 {const _t=thuongCard;thuongCard=function(){const h=_t.apply(this,arguments);const c=ky191Card();if(!c)return h;const i=h.lastIndexOf('</div>');return h.slice(0,i)+c+h.slice(i)}}
 setTimeout(()=>napKy191(),3000);setInterval(()=>napKy191(),300000);
 {const st=document.createElement('style');st.textContent='.ky191{margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:6px 10px}.ky191 summary{cursor:pointer}.ky191r{display:flex;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}';document.head.appendChild(st)}
+
+
+/* ===== v193: Kho hàng cá nhân hiện căn giống bộ lọc nhà ĐTK (Di 18/12) ===== */
+function dtkSnap193(it){if(!it)return null;const o={};['id','title','description','created','published','price','area','location','level','approval_house_label','transfer_status','transfer_title','newly'].forEach(k=>{if(it[k]!=null&&it[k]!=='')o[k]=it[k]});
+ if(!o.id&&it._id)o.id=it._id;if(typeof o.description==='string')o.description=o.description.slice(0,1500);o.images=(Array.isArray(it.images)?it.images:[]).slice(0,12);return o.id?o:null}
+{const o=A.dtkTongAdd;A.dtkTongAdd=function(v){const r=o.apply(this,arguments);const d=U.dtkTong||{};const it=(d.list||[])[+v];if(it&&U.dtk)U.dtk.it193=it;return r}}
+function kho193Card(h,a){const it=h.dtkIt;const img=dlImgUrl(Array.isArray(it.images)&&it.images[0]);const c=dlCreated(it);const moi=dlMs(c)&&Date.now()-dlMs(c)<864e5;
+ const mo=String(it.description||'').replace(/\s+/g,' ').trim();const tt=dtkField(it.title)||h.addr||'Tin nhà';let ttg='';try{ttg=dlTT(it)}catch(e){}
+ let lb='';try{lb=dlTc('label',it.approval_house_label)}catch(e){}
+ const meta=[['💰',nf(h.p)+' tỷ'+(gcOn(h)?' (giảm từ '+nf(h.gc.from)+' tỷ)':'')],['🛒',lb],['📅',dlAgo(c)],['📦','Vào Kho '+String(h.d||'').split('-').reverse().join('/')]].filter(x=>x[1]&&String(x[1]).trim()&&String(x[1]).trim()!=='0');
+ const n=uu72(a,h);const bar=`<div class="uu72"><span class="sub">Ưu tiên</span>${[1,2,3].map(k=>`<button class="${k<=n?'on':''}" data-a="uu72" data-v="${esc(h.id)}|${k}" aria-label="${k} sao, ${UU72_TEN[k]}">${k<=n?'★':'☆'}</button>`).join('')}<b class="${n?'u'+n:''}">${n?UU72_TEN[n]:'Chưa xếp'}</b></div>`;
+ const mr=U.hMore&&U.hMore[h.id];
+ return `<div class="card dlit kho193">${bar}${moi?'<b class="dlnew">NEW</b>':''}<button class="dlt" data-a="khoCt193" data-v="${esc(h.id)}">${esc(tt)}</button>${mo&&mo!==tt?`<p class="dlmo">${esc(mo.slice(0,180))}</p>`:''}
+  <div class="dlrow">${img?`<button class="dlimg" data-a="khoCt193" data-v="${esc(h.id)}"><img src="${esc(img)}" alt="" loading="lazy"></button>`:''}<div class="dlmeta">${meta.map(m=>`<div><span>${m[0]}</span>${esc(String(m[1]))}</div>`).join('')}${ttg?`<div><span>🏷️</span><b class="dltag ${dlTTLoai(ttg)}">${esc(ttg)}</b></div>`:''}</div></div>
+  <div class="grid2" style="margin-top:8px"><button class="btn gold sm" data-a="khoCt193" data-v="${esc(h.id)}">📄 Xem chi tiết</button><button class="btn ghost sm" data-a="hMore" data-v="${esc(h.id)}" aria-expanded="${!!mr}">${mr?'▴ Thu gọn':'⋯ Thêm'}</button></div>
+  ${mr?`<div class="acts acts5" style="margin-top:8px">${[['post','✍️','Bài đăng'],['kh','🤝','Khách'],['tiktok','🎬','TikTok'],['qh','🗺️','Quy hoạch'],['ks','📍','Khảo sát'],['dir','🧭','Chỉ đường'],['mess','💌','Messenger']].map(([k,i,l])=>`<button data-a="hAct" data-v="${esc(h.id)}|${k}"><span>${i}</span>${l}</button>`).join('')}${khoXoaDuoc(h)?`<button class="xoa172${U.khoXoa===h.id?' on':''}" data-a="khoXoaThe" data-v="${esc(h.id)}" ${U.khoXoaDang?'disabled':''}><span>${U.khoXoaDang===h.id?'⏳':U.khoXoa===h.id?'⚠️':'🗑️'}</span>${U.khoXoaDang===h.id?'Đang xoá…':U.khoXoa===h.id?'Bấm lần nữa':'Xoá'}</button>`:''}</div>`:''}</div>`}
+{const o=uu72Card;uu72Card=function(h,a){return h&&h.dtkIt&&h.dtkIt.id?kho193Card(h,a):o.apply(this,arguments)}}
+A.khoCt193=async v=>{const h=(S.kho||[]).find(x=>x.id===v);if(!h)return;const it=h.dtkIt;if(!it||!it.id){A.sheet('house:'+v);return}
+ const ct=U.dlCt={i:-1,kho193:v,it,loading:true};A.sheet('dlCt');
+ try{const r2=await dtkApi('chi_tiet',{id:it.id,it});if(U.dlCt!==ct)return;ct.bk=Object.assign({},it,(r2&&r2.bk)||{});ct.bai=dlDep((r2&&r2.bai_ai)||'');ct.hn=r2&&r2.hinh_nha;ct.nhanh=!!(r2&&r2.loc_nhanh&&ct.bai)}
+ catch(e){ct.bk=it;ct.err=e.message}ct.loading=false;if(U.sheet==='dlCt')render();try{luuHinh193(h,ct)}catch(e){}};
+/* căn cũ ghép từ kho chung chưa có hình: mở Chi tiết 1 lần thì giữ hình (đã lọc) lại cho thẻ Kho */
+async function luuHinh193(h,ct){const bk=ct.bk||{};const im=Array.isArray(bk.images)?bk.images:[];if(!im.length||(h.dtkIt.images||[]).length)return;
+ const tot=im.filter((x,i)=>!ct.hn||ct.hn[i]!==false);h.dtkIt=Object.assign({},h.dtkIt,{images:(tot.length?tot:im).slice(0,12)});render();
+ if(sb_co()&&h.dbId){const {error}=await sb.from('nha').update({dtk:h.dtkIt}).eq('id',h.dbId);if(error)console.warn('[v193] luu hinh',error)}else save()}
+{const o=SH.dlCt;SH.dlCt=function(){const x=o.apply(this,arguments);const c=U.dlCt;if(c&&c.kho193&&x&&x.h){x.h=x.h.replace(/<div class="note ok" style="margin-top:12px;text-align:center">✅ Đã thêm vào Kho<\/div>|<button class="btn gold full" style="margin-top:12px" data-a="dlAdd" data-v="[^"]*">➕ Thêm căn này vào Kho<\/button>/,'<div class="note ok" style="margin-top:12px;text-align:center">📦 Căn này đang nằm trong Kho hàng cá nhân của bạn</div>')}return x}}
+{const st=document.createElement('style');st.textContent='.kho193 .uu72{margin:-2px 0 8px}';document.head.appendChild(st)}
+/* ===== /v193 ===== */
 
 render();
 })();
