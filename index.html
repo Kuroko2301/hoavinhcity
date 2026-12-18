@@ -8450,11 +8450,11 @@ function ev197Khung(){let w=document.getElementById('ev197');if(w)return w;const
 A.ev197Mo=()=>{ev197Khung().hidden=false;document.documentElement.classList.add('ev197mo')};
 A.ev197Dong=()=>{const w=document.getElementById('ev197');if(w)w.hidden=true;document.documentElement.classList.remove('ev197mo')};
 /* v198: nút đã dời ra Trang chủ (cạnh Đăng tin), bỏ khỏi tab Công việc */
-{const st=document.createElement('style');st.textContent='#ev197{position:fixed;inset:0;z-index:2147483000;background:#141012;display:flex;flex-direction:column}#ev197[hidden]{display:none}'
- +'.ev197bar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#6b2731;color:#fff;font-size:15px}.ev197bar b{flex:1;text-align:center}'
+{const st=document.createElement('style');st.textContent='#ev197{position:fixed;inset:0;z-index:2147483000;background:#120D0B;display:flex;flex-direction:column}#ev197[hidden]{display:none}'
+ +'.ev197bar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(135deg,#9E2222 0%,#8E1B1B 45%,#6E1212 100%);border-bottom:3px solid #F3C24B;color:#fff;font-size:15px}.ev197bar b{flex:1;text-align:center}'
  +'.ev197bar button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;cursor:pointer}'
- +'#ev197 iframe{flex:1;width:100%;border:0;background:#141012}html.ev197mo,html.ev197mo body{overflow:hidden}'
- +'.ev197b{background:linear-gradient(135deg,#6b2731,#a2505d)}';document.head.appendChild(st)}
+ +'#ev197 iframe{flex:1;width:100%;border:0;background:#120D0B}html.ev197mo,html.ev197mo body{overflow:hidden}'
+ +'.ev197b{background:linear-gradient(135deg,#9E2222,#6E1212)}';document.head.appendChild(st)}
 /* Đăng xuất / đổi tài khoản Hoa Vinh City thì bỏ khung cũ để lần sau điền đúng Gmail mới */
 setInterval(()=>{const w=document.getElementById('ev197');if(!w)return;let a=null;try{a=me()}catch(x){}if(w.dataset.em!==((a&&a.email)||'')){A.ev197Dong();w.remove()}},2000);
 /* ===== /v197 ===== */
@@ -8469,6 +8469,12 @@ const ev198Duoc=()=>{let a=null;try{a=me()}catch(e){}return !!(a&&EV198_MO.has(S
  const i=h.indexOf('<div class="qk69">');return i<0?h:h.slice(0,i+18)+b+h.slice(i+18)}}
 {const st=document.createElement('style');st.textContent='.qk69 .ev198{position:relative}.qk69 .ev198khoa{opacity:.45;filter:grayscale(1)}'
  +'.qk69 .ev198khoa::after{content:"🔒 Khoá";position:absolute;top:7px;left:7px;font-size:10.5px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:#6b6b6b;color:#fff;z-index:1}';document.head.appendChild(st)}
+/* v199 (Di 18/12): bỏ đăng nhập riêng trong Edit video — khung Edit video xin phiên Hoa Vinh City, app chỉ đưa cho
+   tài khoản được mở (EV198_MO); máy chủ Edit video kiểm tra lại phiên với Supabase Hoa Vinh City */
+window.addEventListener('message',async e=>{const f=document.querySelector('#ev197 iframe');
+ if(!f||e.source!==f.contentWindow||e.origin!==location.origin||!e.data||e.data.hv!=='xin-token')return;
+ let tok='';try{if(ev198Duoc()&&sb){const r=await sb.auth.getSession();tok=(r&&r.data&&r.data.session&&r.data.session.access_token)||''}}catch(x){}
+ try{f.contentWindow.postMessage({hv:'token',token:tok},location.origin)}catch(x){}});
 /* ===== /v198 ===== */
 
 render();
