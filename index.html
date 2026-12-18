@@ -8449,7 +8449,7 @@ function ev197Khung(){let w=document.getElementById('ev197');if(w)return w;const
  document.body.appendChild(w);return w}
 A.ev197Mo=()=>{ev197Khung().hidden=false;document.documentElement.classList.add('ev197mo')};
 A.ev197Dong=()=>{const w=document.getElementById('ev197');if(w)w.hidden=true;document.documentElement.classList.remove('ev197mo')};
-{const o=TAB.viec;TAB.viec=a=>{const h=o(a);if(!hasCtv(a))return h;return `<button class="qn100b ev197b" data-a="ev197Mo"><span class="ic">🎞️</span><div class="grow"><b>Edit video tự động</b><small>Dán link Drive căn nhà, AI dựng video dọc hoàn chỉnh</small></div><span class="mui">›</span></button>`+h}}
+/* v198: nút đã dời ra Trang chủ (cạnh Đăng tin), bỏ khỏi tab Công việc */
 {const st=document.createElement('style');st.textContent='#ev197{position:fixed;inset:0;z-index:2147483000;background:#141012;display:flex;flex-direction:column}#ev197[hidden]{display:none}'
  +'.ev197bar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#6b2731;color:#fff;font-size:15px}.ev197bar b{flex:1;text-align:center}'
  +'.ev197bar button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;cursor:pointer}'
@@ -8458,6 +8458,18 @@ A.ev197Dong=()=>{const w=document.getElementById('ev197');if(w)w.hidden=true;doc
 /* Đăng xuất / đổi tài khoản Hoa Vinh City thì bỏ khung cũ để lần sau điền đúng Gmail mới */
 setInterval(()=>{const w=document.getElementById('ev197');if(!w)return;let a=null;try{a=me()}catch(x){}if(w.dataset.em!==((a&&a.email)||'')){A.ev197Dong();w.remove()}},2000);
 /* ===== /v197 ===== */
+
+/* ===== v198 (Di 18/12): Edit video tự động ra Trang chủ, nằm kế ô "Đăng tin", KHOÁ — chỉ tài khoản Trợ lý Di mở được ===== */
+const EV198_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406']);/* Trợ lý Di — muốn mở cho ai thì thêm id vào đây */
+const ev198Duoc=()=>{let a=null;try{a=me()}catch(e){}return !!(a&&EV198_MO.has(String(a.id)))};
+{const o=A.ev197Mo;A.ev197Mo=function(){if(!ev198Duoc()){toast('🔒 Edit video đang khoá, chỉ Trợ lý Di dùng được');return}return o.apply(this,arguments)}}
+{const o=qk69;qk69=function(a){const h=o.apply(this,arguments);if(!a||!hasCtv(a)||h.includes('data-a="ev197Mo"'))return h;
+ const k=!ev198Duoc();const b=`<button data-a="ev197Mo" data-v="" class="ev198${k?' ev198khoa':''}" aria-label="Edit video tự động${k?' (đang khoá)':''}"><span>🎞️</span><b>Edit video</b></button>`;
+ const m=h.match(/<button[^>]*data-v="post"[^>]*>[\s\S]*?<\/button>/);if(m)return h.replace(m[0],m[0]+b);
+ const i=h.indexOf('<div class="qk69">');return i<0?h:h.slice(0,i+18)+b+h.slice(i+18)}}
+{const st=document.createElement('style');st.textContent='.qk69 .ev198{position:relative}.qk69 .ev198khoa{opacity:.45;filter:grayscale(1)}'
+ +'.qk69 .ev198khoa::after{content:"🔒 Khoá";position:absolute;top:7px;left:7px;font-size:10.5px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:#6b6b6b;color:#fff;z-index:1}';document.head.appendChild(st)}
+/* ===== /v198 ===== */
 
 render();
 })();
