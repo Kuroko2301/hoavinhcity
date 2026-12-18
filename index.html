@@ -8461,7 +8461,12 @@ setInterval(()=>{const w=document.getElementById('ev197');if(!w)return;let a=nul
 
 /* ===== v198 (Di 18/12): Edit video tự động ra Trang chủ, nằm kế ô "Đăng tin", KHOÁ — chỉ tài khoản Trợ lý Di mở được ===== */
 const EV198_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406','304e6d1f-0534-4613-9a90-a4e9ffe8508b']);/* Trợ lý Di + CTV Em Di (18/12) — muốn mở cho ai thì thêm id vào đây */
-const ev198Duoc=()=>{let a=null;try{a=me()}catch(e){}return !!(a&&EV198_MO.has(String(a.id)))};
+/* v200 (18/12): ai được mở Edit video do Admin Edit video quyết (bảng ev_ho_so, gộp vào Supabase Hoa Vinh City); chưa đọc được thì theo EV198_MO */
+let EV200_MO=null,EV200_ID='';
+async function ev200Doc(){if(!sb)return;let a=null;try{a=me()}catch(e){}const id=a&&String(a.id||'');if(!id||id===EV200_ID)return;EV200_ID=id;
+ try{const {data,error}=await sb.from('ev_ho_so').select('active').eq('id',id).maybeSingle();if(error)return;const mo=!!(data&&data.active);if(mo!==EV200_MO){EV200_MO=mo;try{render()}catch(e){}}}catch(e){}}
+setInterval(ev200Doc,4000);
+const ev198Duoc=()=>{let a=null;try{a=me()}catch(e){}if(!a)return false;if(String(a.id)===EV200_ID&&EV200_MO!==null)return EV200_MO;return EV198_MO.has(String(a.id))};
 {const o=A.ev197Mo;A.ev197Mo=function(){if(!ev198Duoc()){toast('🔒 Edit video đang khoá, chỉ Trợ lý Di dùng được');return}return o.apply(this,arguments)}}
 {const o=qk69;qk69=function(a){const h=o.apply(this,arguments);if(!a||!hasCtv(a)||h.includes('data-a="ev197Mo"'))return h;
  const k=!ev198Duoc();const b=`<button data-a="ev197Mo" data-v="" class="ev198${k?' ev198khoa':''}" aria-label="Edit video tự động${k?' (đang khoá)':''}"><span>🎞️</span><b>Edit video</b></button>`;
