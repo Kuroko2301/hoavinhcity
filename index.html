@@ -6319,7 +6319,7 @@ A.dtkSave=async()=>{const [o,e]=dtkRead();if(e){toast(e);render();return}if(LIVE
   if(o.from){row.gia_cu=o.from;row.giam_chao_luc=new Date().toISOString()}
   const {data:moi,error}=await sb.from('nha').insert(row).select('id').single();if(error)throw error;
   const anh=(U.dtk&&U.dtk.anh)||[];let hong=0;if(anh.length&&moi&&moi.id){busy(true,'Đang tải '+anh.length+' hình lên…');hong=(await khoTaiHinh(moi.id,anh)).hong}
-  await loadKho(LIVE.me);dtkSauLuu();_save();toast(hong?'Đã lưu căn, nhưng '+hong+' hình chưa tải lên được. Vào 📦 Xem Kho để thêm lại nha':o.from?'Đã thêm căn giảm chào, cả phòng thấy ở đầu Kho 🔻':'Đã thêm căn vào Kho của cả phòng 📦')}
+  await loadKho(LIVE.me);dtkSauLuu();_save();toast(hong?'Đã lưu căn, nhưng '+hong+' hình chưa tải lên được. Vào 📦 Xem Kho để thêm lại nha':o.from?'Đã thêm căn giảm chào, cả phòng thấy ở đầu Kho 🔻':'📦 Đã thêm vào Kho hàng cá nhân')}
  catch(err){toast(errVi(err))}finally{busy(false);render()}};
 A.gcSave=async v=>{const h=S.kho.find(x=>x.id===v);const np=parseFloat(String(val('gcp')).replace(',','.'));if(!h)return;if(!(np>0)||np>=h.p){toast('Giá mới phải thấp hơn '+nf(h.p)+' tỷ nhé');return}
  if(!h.dbId||LIVE.busy)return;busy(true,'Đang lưu…');
@@ -8389,7 +8389,15 @@ setTimeout(()=>napKy191(),3000);setInterval(()=>napKy191(),300000);
 /* ===== v193: Kho hàng cá nhân hiện căn giống bộ lọc nhà ĐTK (Di 18/12) ===== */
 function dtkSnap193(it){if(!it)return null;const o={};['id','title','description','created','published','price','area','location','level','approval_house_label','transfer_status','transfer_title','newly'].forEach(k=>{if(it[k]!=null&&it[k]!=='')o[k]=it[k]});
  if(!o.id&&it._id)o.id=it._id;if(typeof o.description==='string')o.description=o.description.slice(0,1500);o.images=(Array.isArray(it.images)?it.images:[]).slice(0,12);return o.id?o:null}
-{const o=A.dtkTongAdd;A.dtkTongAdd=function(v){const r=o.apply(this,arguments);const d=U.dtkTong||{};const it=(d.list||[])[+v];if(it&&U.dtk)U.dtk.it193=it;return r}}
+/* v194 (Di 18/12): bấm ➕ Thêm vào Kho ở mọi bộ lọc là lưu thẳng vào Kho, không hiện form điền thêm. Tin thiếu địa chỉ/quận/giá mới mở form như cũ */
+A.dtkTongAdd=function(v){const d=U.dtkTong||{};const it=(d.list||[])[+v];if(!it)return;if(LIVE.busy||U.dtkNhanhDang)return;const o=dtkToO(it);const raw=o._raw;delete o._raw;
+ U.dtk={fromTong:true,tongIdx:+v,raw,f:o,it193:it,nhanh:true,sheetCu:U.sheet};
+ if(!o.addr||!o.q||!o.p){U.dtk.nhanh=false;A.sheet('dtk');toast('Tin này thiếu '+[!o.addr&&'địa chỉ',!o.q&&'quận',!o.p&&'giá'].filter(Boolean).join(', ')+', bạn điền giúp rồi bấm Thêm vào Kho nha');return}
+ U.dtkNhanhDang=true;Promise.resolve(A.dtkSave()).finally(()=>{U.dtkNhanhDang=false})};
+{const o=dtkRead;dtkRead=function(){const d=U.dtk;if(!d||!d.nhanh)return o.apply(this,arguments);
+ const x=Object.assign({type:'Nhà phố hẻm',from:0,dg:0,dt:'',tang:0,pn:0,dir:'',hem:'',link:'',note:''},d.f);if(!x.type)x.type='Nhà phố hẻm';if(x.from&&x.from<=x.p)x.from=0;if(x.link&&!/^https?:\/\//i.test(x.link))x.link='';
+ if(!x.addr||!x.q||!x.p)return [x,'Cần có địa chỉ, quận và giá chào nhé'];return [x,'']}}
+{const o=dtkSauLuu;dtkSauLuu=function(){const d=U.dtk;const nh=d&&d.nhanh,sh=d&&d.sheetCu;const r=o.apply(this,arguments);if(nh)U.sheet=sh||null;return r}}
 function kho193Card(h,a){const it=h.dtkIt;const img=dlImgUrl(Array.isArray(it.images)&&it.images[0]);const c=dlCreated(it);const moi=dlMs(c)&&Date.now()-dlMs(c)<864e5;
  const mo=String(it.description||'').replace(/\s+/g,' ').trim();const tt=dtkField(it.title)||h.addr||'Tin nhà';let ttg='';try{ttg=dlTT(it)}catch(e){}
  let lb='';try{lb=dlTc('label',it.approval_house_label)}catch(e){}
