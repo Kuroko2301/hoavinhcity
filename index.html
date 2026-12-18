@@ -8460,7 +8460,7 @@ setInterval(()=>{const w=document.getElementById('ev197');if(!w)return;let a=nul
 /* ===== /v197 ===== */
 
 /* ===== v198 (Di 18/12): Edit video tự động ra Trang chủ, nằm kế ô "Đăng tin", KHOÁ — chỉ tài khoản Trợ lý Di mở được ===== */
-const EV198_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406']);/* Trợ lý Di — muốn mở cho ai thì thêm id vào đây */
+const EV198_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406','304e6d1f-0534-4613-9a90-a4e9ffe8508b']);/* Trợ lý Di + CTV Em Di (18/12) — muốn mở cho ai thì thêm id vào đây */
 const ev198Duoc=()=>{let a=null;try{a=me()}catch(e){}return !!(a&&EV198_MO.has(String(a.id)))};
 {const o=A.ev197Mo;A.ev197Mo=function(){if(!ev198Duoc()){toast('🔒 Edit video đang khoá, chỉ Trợ lý Di dùng được');return}return o.apply(this,arguments)}}
 {const o=qk69;qk69=function(a){const h=o.apply(this,arguments);if(!a||!hasCtv(a)||h.includes('data-a="ev197Mo"'))return h;
