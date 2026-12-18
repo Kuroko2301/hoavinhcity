@@ -1033,6 +1033,15 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .seg88.k123 button.kho small{margin-top:6px;font-size:11px;gap:4px}.seg88.k123 button.kho small i{padding:3px 7px}
 @media (max-width:350px){.seg.viec123 button.kho{font-size:22px}.seg.viec123 button.kho small{font-size:11.5px}.seg.viec123 button.kho small i{padding:4px 8px}}
 </style>
+<script>/* v196 hộp đen báo lỗi */(function(){var U='https://tvyitklexxtcbjyzjifp.supabase.co/rest/v1/loi_app',K='sb_publishable_0sg-ypz1pOpBlouvkg-XqA_kB6WHKzv',q=[],da={},dem=0,hen=null;
+function tk(){try{var s=JSON.parse(localStorage.getItem('hoavinh-phien-dang-nhap')||'null');return s&&(s.access_token||(s.currentSession&&s.currentSession.access_token))||null}catch(e){return null}}
+function gui(giu){if(!q.length)return;var ds=q.splice(0,q.length),t=tk();try{fetch(U,{method:'POST',keepalive:!!giu,headers:{'apikey':K,'Authorization':'Bearer '+(t||K),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(ds)}).catch(function(){})}catch(e){}}
+window.__hvGhi=function(loai,msg,ct){try{msg=String(msg==null?'':msg).slice(0,500);if(!msg||/^Script error\.?$/i.test(msg)||/ResizeObserver loop/i.test(msg))return;var k=loai+'|'+msg;if(da[k]||dem>=20)return;da[k]=1;dem++;
+q.push({loai:String(loai).slice(0,20),thong_diep:msg,chi_tiet:ct?String(ct).slice(0,2000):null,trang:String(location.pathname+location.hash).slice(0,200),thiet_bi:String(navigator.userAgent).slice(0,300),ban:String(document.lastModified||'').slice(0,60)});
+clearTimeout(hen);hen=setTimeout(gui,4000)}catch(e){}};
+window.addEventListener('error',function(ev){if(ev&&ev.target&&ev.target!==window&&ev.target.tagName){return}__hvGhi('js',ev&&ev.message,(ev&&ev.filename||'')+':'+(ev&&ev.lineno||'')+':'+(ev&&ev.colno||'')+(ev&&ev.error&&ev.error.stack?'\n'+ev.error.stack:''))});
+window.addEventListener('unhandledrejection',function(ev){var r=ev&&ev.reason;__hvGhi('promise',r&&(r.message||r)||'?',r&&r.stack)});
+window.addEventListener('pagehide',function(){gui(true)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')gui(true)});})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){var __hvErr=function(msg){try{var a=document.getElementById('app');if(a&&a.innerHTML.length>50)return;var b=document.body||document.documentElement;var m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:#fff;color:#c0392b;font:14px/1.6 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;padding:24px;z-index:99999;overflow:auto;white-space:pre-wrap';m.textContent='Hoa Vinh chưa mở được. Lỗi:\n\n'+msg+'\n\nChụp màn hình này gửi lại để được sửa giúp nhé.';b.appendChild(m)}catch(e){}};window.addEventListener('error',function(ev){__hvErr((ev&&ev.message||ev)+' @ '+(ev&&ev.filename||'')+':'+(ev&&ev.lineno||''))});window.addEventListener('unhandledrejection',function(ev){__hvErr('Promise: '+(ev&&ev.reason&&(ev.reason.message||ev.reason)||ev))});
@@ -1049,7 +1058,7 @@ const pct=v=>(v*100).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(-2).map(w=>w[0]).join('').toUpperCase();
-function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms||2200)}
+function toast(m,ms){try{if(window.__hvGhi&&/lỗi|thất bại|không (tải|mở|lưu|gửi|đọc|kết nối)|chưa (mở|tải|lưu) được/i.test(String(m)))__hvGhi('thong_bao',m)}catch(e){}const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms||2200)}
 
 const ROLES={sep:'Trưởng phòng',tl:'Trợ lý',cg:'Đầu chủ - Chuyên gia',ctv:'Cộng tác viên',hv:'Học viên'};
 const ROLE_SHORT={sep:'Sếp',tl:'Trợ lý',cg:'CG - ĐC',ctv:'CTV',hv:'Học viên'};
