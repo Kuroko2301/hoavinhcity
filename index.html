@@ -6660,7 +6660,7 @@ A.micChuyen=async(b64,loai)=>{if(!sb)throw new Error('Chưa kết nối máy ch�
  let j=data;try{if((!j||!j.loi)&&error&&error.context&&error.context.json)j=await error.context.json()}catch(e){}
  throw new Error((j&&j.loi)||errVi(error))};
 /* v210: PUT tệp lên link R2 ký sẵn, báo tiến trình */
-function r2Put210(url,f,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);if(f.type)x.setRequestHeader('Content-Type',f.type);x.upload.onprogress=e=>{if(e.lengthComputable)try{onp(e.loaded)}catch(_){}};x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('R2 '+x.status));x.onerror=()=>no(new Error('Mạng lỗi khi gửi tệp'));x.send(f)})}
+function r2Put210(url,f,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);if(f.type)x.setRequestHeader('Content-Type',f.type);x.upload.onprogress=e=>{if(e.lengthComputable)try{onp(e.loaded)}catch(_){}};x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('R2 '+x.status+' '+String(x.responseText||'').slice(0,300)));/* v211 */x.onerror=()=>no(new Error('R2 mạng/CORS lỗi (status '+x.status+')'));x.send(f)})}
 /* ---- v30: Kết nối mạng xã hội THẬT (Edge Function mxh-ket-noi + robot mxh-dang-bai, bảng kenh_mxh/bai_dang/dang_len_kenh) ---- */
 mxhThat=true;
 LIVE.mxh={cfg:null,kenh:[],bai:[],ql:[],tK:0,tB:0,del:null};
@@ -6898,11 +6898,11 @@ A.addPost=async()=>{const a=me();const t=val('pc');
  try{const media=[];let i=0;
   /* v210: gửi thẳng lên Cloudflare R2 (không cần chia phần 45MB); lỗi thì quay về kho dang-bai cũ */
   const dsF210=luuKho?files:[];let r2k=null;
-  if(dsF210.length){try{const {data:rk,error:re}=await sb.functions.invoke('r2-ky',{body:{tep:dsF210.map(f=>({ext:((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,''))||(vid?'mp4':'jpg'),kieu:f.type||''}))}});if(!re&&rk&&Array.isArray(rk.tep)&&rk.tep.length===dsF210.length)r2k=rk.tep}catch(e){}}
+  if(dsF210.length){try{const {data:rk,error:re}=await sb.functions.invoke('r2-ky',{body:{tep:dsF210.map(f=>({ext:((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,''))||(vid?'mp4':'jpg'),kieu:f.type||''}))}});if(!re&&rk&&Array.isArray(rk.tep)&&rk.tep.length===dsF210.length)r2k=rk.tep;else try{window.__hvGhi&&__hvGhi('r2','r2-ky: '+(re&&re.message||JSON.stringify(rk||{}).slice(0,200)))}catch(_){}}catch(e){try{window.__hvGhi&&__hvGhi('r2','r2-ky: '+(e&&e.message||e))}catch(_){}}}
   let i210=0;
   for(const f of dsF210){const o210=r2k&&r2k[i210++];
    if(o210){try{const goc=daTai;await r2Put210(o210.url,f,n=>tdbSet('kho','dang',(goc+n)/tong,((goc+n)/1048576).toFixed(0)+' / '+(tong/1048576).toFixed(0)+' MB'));daTai+=f.size;
-     media.push({duong_dan:o210.khoa+'#r2',loai:vid?'video':'anh',dung_luong:String(f.size)});i++;continue}catch(e){r2k=null}}
+     media.push({duong_dan:o210.khoa+'#r2',loai:vid?'video':'anh',dung_luong:String(f.size)});i++;continue}catch(e){r2k=null;try{window.__hvGhi&&__hvGhi('r2',e&&e.message||String(e),(f.type||'')+' '+f.size+'B')}catch(_){}}}
    const ext=((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,''))||(vid?'mp4':'jpg');
    const path=LIVE.me.id+'/'+Date.now()+'-'+(i++)+'.'+ext;
    // v59: video trên 50MB chia thành nhiều phần 45MB (kho miễn phí chỉ nhận ≤50MB/file); máy chủ ráp lại khi Facebook, Instagram, Threads tải
