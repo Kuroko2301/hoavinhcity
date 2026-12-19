@@ -8055,13 +8055,13 @@ const DK160_MSG='📣 Đăng tin đa nền tảng sắp mở, anh em chờ thêm
    t.content.querySelectorAll('.pf[value="cong"]').forEach(x=>{const l=x.closest('label');if(l)l.remove()});
    const b=t.content.querySelector('[data-a="sheet"][data-v="mxh"]');if(b)b.textContent='🔌 Kết nối mạng xã hội (Facebook, Instagram, Threads)';
    const pv=t.content.querySelector('[data-a="ploai"][data-v="video"]');if(pv){const g=pv.parentElement;if(g&&g.classList.contains('picks'))g.remove();else pv.remove()}
-   /* v205: bỏ nút AI gợi ý viết lại; thêm ô Liên hệ + Hashtag (lưu riêng từng tài khoản) + ô Vị trí dưới ô Nội dung */
+   /* v205: bỏ nút AI gợi ý viết lại; thêm ô Liên hệ + Hashtag (lưu riêng từng tài khoản) dưới ô Nội dung. v207: bỏ ô Vị trí (Meta không cho gắn) */
    t.content.querySelectorAll('[data-a="pAi"]').forEach(x=>x.remove());
    const pc=t.content.getElementById('pc');const lb=pc&&pc.closest('label');
    if(lb&&!t.content.getElementById('pl205')){const w=document.createElement('div');w.className='stack';w.style.gap='10px';
     w.innerHTML='<label class="f" for="pl205">Liên hệ + Hashtag<textarea class="in" id="pl205" style="min-height:84px" placeholder="📞 Liên hệ: 09xx xxx xxx (Tên)&#10;#nhaphotphcm #hoavinhcity"></textarea><span class="sub" style="font-size:12px;font-weight:500">Lưu sẵn cho tài khoản của bạn, lần sau tự điền. Robot tự thêm vào cuối bài.</span></label>'
-     +'<label class="f" for="vt205">📍 Vị trí (không bắt buộc)<input class="in" id="vt205" list="vt205ds" placeholder="Chọn hoặc gõ: Tân Bình, Gò Vấp…" autocomplete="off"><datalist id="vt205ds">'+(typeof QUAN_DTK190!=='undefined'?QUAN_DTK190:[]).map(q=>'<option value="'+esc(q+(/Long An|Bình Dương|Tây Ninh|Tiền Giang|Đồng Nai|Bình Phước|Bà Rịa|Biên Hòa/.test(q)?'':', TP.HCM'))+'">').join('')+'</datalist><span class="sub" style="font-size:12px;font-weight:500">Hiện ở cuối bài dạng “📍 Tân Bình, TP.HCM”.</span></label>';
-    w.querySelector('#pl205').textContent=dk205Lh();w.querySelector('#vt205').setAttribute('value',U.vt205||'');lb.after(w)}
+     ;
+    w.querySelector('#pl205').textContent=dk205Lh();lb.after(w)}
    /* v203: bỏ nút Tôi vừa quay xong video, ô Media của phòng, nút Giờ vàng; Hẹn giờ hiện ô chọn ngày giờ rõ ràng */
    t.content.querySelectorAll('[data-a="quayVideo"]').forEach(x=>x.remove());
    const md=t.content.getElementById('pmd');if(md){const l=md.closest('label');if(l)l.remove()}
