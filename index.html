@@ -8036,13 +8036,26 @@ const DK160_SEL='[data-a="sheet"][data-v="post"],[data-a="goTask"][data-v="post"
  +'{content:"Sắp mở";position:absolute;top:7px;left:7px;font-size:10.5px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:#6b6b6b;color:#fff;letter-spacing:.2px;z-index:1}'
  +L.map(x=>x+'.btn::after').join(',')+'{content:" · Sắp mở";font-size:.85em;font-weight:600}';
  document.head.appendChild(st);document.documentElement.classList.add('dk160')})();
-function laNguoiDuyet160(tk){try{if(!tk)return false;const b=tk.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(atob(b+'==='.slice((b.length+3)%4)));return Array.isArray(j.amr)&&j.amr.some(x=>x&&(x.method==='password'||x==='password'))}catch(e){return false}}
+/* v201 (Di 19/12): mở Đăng tin cho tài khoản test — chỉ 4 kênh Facebook, Instagram, Threads, YouTube */
+const DK201_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406','304e6d1f-0534-4613-9a90-a4e9ffe8508b']);/* Trợ lý Di + CTV Em Di — mở cho ai thì thêm id vào đây */
+const DK201_NT=['facebook_page','instagram','threads','youtube'];
+const dk201=()=>{let a=null;try{a=me()}catch(e){}return !!(a&&DK201_MO.has(String(a.id)))};
+function laNguoiDuyet160(tk){try{if(!tk)return false;const b=tk.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(atob(b+'==='.slice((b.length+3)%4)));if(j.sub&&DK201_MO.has(String(j.sub)))return true;return Array.isArray(j.amr)&&j.amr.some(x=>x&&(x.method==='password'||x==='password'))}catch(e){return false}}
 function dk160Set(ss){const mo=laNguoiDuyet160(ss&&ss.access_token);const c=document.documentElement.classList;const truoc=c.contains('dk160');c.toggle('dk160',!mo);if(truoc===mo)try{render()}catch(e){}}
 const dk160=()=>document.documentElement.classList.contains('dk160');
 if(sb){try{sb.auth.getSession().then(r=>dk160Set(r&&r.data&&r.data.session)).catch(()=>{});sb.auth.onAuthStateChange((ev,ss)=>dk160Set(ss))}catch(e){}}
 const DK160_MSG='📣 Đăng tin đa nền tảng sắp mở, anh em chờ thêm chút nha!';
 ['sheet','goTask','hToPost','aiPost','openPostQl'].forEach(n=>{const o=A[n];if(!o)return;A[n]=function(v){if(dk160()&&((n!=='sheet'&&n!=='goTask')||v==='post')){toast(DK160_MSG);return}return o.apply(this,arguments)}});
 {const o=SH.post;SH.post=function(){if(dk160())return {t:'Đăng tin đa nền tảng',h:'<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:40px">📣</div><h2 class="h2">Sắp mở</h2><p class="sub">Tính năng đăng tin lên Facebook, TikTok, YouTube, Zalo đang hoàn thiện. Anh em chờ thêm chút nha!</p></div>'};return o.apply(this,arguments)}}
+/* v201: tài khoản test chỉ thấy 4 kênh tự đăng (bỏ Cổng trại, TikTok, Zalo, Chia sẻ 1 chạm) */
+{const oP=postAutoPick;postAutoPick=(a,chs,adm)=>{if(!dk201())return oP(a,chs,adm);const oK=mxhKenh;mxhKenh=x=>oK(x).filter(k=>DK201_NT.includes(k.nt));
+ try{return oP(a,chs.filter(c=>c.k!=='cong'),adm)}finally{mxhKenh=oK}};
+ const oS=SH.post;SH.post=function(){const r=oS.apply(this,arguments);if(!dk201()||dk160()||!r||typeof r.h!=='string')return r;
+  try{const t=document.createElement('template');t.innerHTML=r.h;
+   t.content.querySelectorAll('.chpick').forEach(cp=>{if(!cp.querySelector('.pfk')&&cp.querySelector('.pf')&&!cp.querySelector('.pf[value="cong"]')){const w=cp.parentElement;if(w)w.remove()}});
+   t.content.querySelectorAll('.pf[value="cong"]').forEach(x=>{const l=x.closest('label');if(l)l.remove()});
+   const b=t.content.querySelector('[data-a="sheet"][data-v="mxh"]');if(b)b.textContent='🔌 Kết nối mạng xã hội (Facebook, Instagram, Threads, YouTube)';
+   r.h=t.innerHTML}catch(e){}return r}}
 /* v161 (Di 30/11): Check-in Họp sáng / Họp Khối-Phòng → gửi hình nhận thưởng game, 1 lần/ngày mỗi loại */
 const CK161={sang:{ic:'☀️',ten:'Họp sáng',r:{bac:1,go:1}},khoi:{ic:'🏢',ten:'Họp Khối/Phòng',r:{bac:2,kinh:1}}};const CK161_ANH=3;
 const ck161Live=()=>{try{return !!(sb&&LIVE&&LIVE.me)}catch(e){return false}};
