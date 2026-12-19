@@ -6660,6 +6660,17 @@ A.micChuyen=async(b64,loai)=>{if(!sb)throw new Error('Chưa kết nối máy ch�
  let j=data;try{if((!j||!j.loi)&&error&&error.context&&error.context.json)j=await error.context.json()}catch(e){}
  throw new Error((j&&j.loi)||errVi(error))};
 /* v210: PUT tệp lên link R2 ký sẵn, báo tiến trình */
+/* v212: hình ngoài khổ Instagram (4:5 tới 1.91:1) → bản cắt giữa (mất ≤20%) hoặc thêm viền trắng; trong khổ thì trả null */
+function igKho212(f){return new Promise(ok=>{if(!/^image\//.test(f.type||'image/'))return ok(null);const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{try{const w=im.naturalWidth,h=im.naturalHeight,r=w/h;if(!w||!h||(r>=0.8&&r<=1.91)){URL.revokeObjectURL(u);return ok(null)}
+  const t=r<0.8?0.8:1.91;let sx=0,sy=0,sw=w,sh=h,cw,ch,dx=0,dy=0,dw,dh;
+  if(r<0.8){const nh=w/t;if(1-nh/h<=0.2){sh=nh;sy=(h-nh)/2;cw=w;ch=nh}else{cw=h*t;ch=h;dx=(cw-w)/2}}
+  else{const nw=h*t;if(1-nw/w<=0.2){sw=nw;sx=(w-nw)/2;cw=nw;ch=h}else{cw=w;ch=w/t;dy=(ch-h)/2}}
+  const k=Math.min(1,1440/Math.max(cw,ch));const c=document.createElement('canvas');c.width=Math.round(cw*k);c.height=Math.round(ch*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  if(sw!==w||sh!==h)x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);else x.drawImage(im,0,0,w,h,dx*k,dy*k,w*k,h*k);
+  URL.revokeObjectURL(u);c.toBlob(b=>ok(b?new File([b],'ig.jpg',{type:'image/jpeg'}):null),'image/jpeg',0.9)}catch(_){URL.revokeObjectURL(u);ok(null)}};
+ im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
 function r2Put210(url,f,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);if(f.type)x.setRequestHeader('Content-Type',f.type);x.upload.onprogress=e=>{if(e.lengthComputable)try{onp(e.loaded)}catch(_){}};x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('R2 '+x.status+' '+String(x.responseText||'').slice(0,300)));/* v211 */x.onerror=()=>no(new Error('R2 mạng/CORS lỗi (status '+x.status+')'));x.send(f)})}
 /* ---- v30: Kết nối mạng xã hội THẬT (Edge Function mxh-ket-noi + robot mxh-dang-bai, bảng kenh_mxh/bai_dang/dang_len_kenh) ---- */
 mxhThat=true;
@@ -6889,7 +6900,7 @@ A.addPost=async()=>{const a=me();const t=val('pc');
  const adm=a.role==='tl'||a.role==='sep';const ch=mxhKenh(a);const need=!adm&&kids.some(k=>(ch.find(x=>x.id===k.id)||{}).chung);
  const others=[...document.querySelectorAll('.pf:checked')].length;
  const tenK=k=>(ch.find(x=>x.id===k.id)||{}).ten||k.nt;const icK=k=>MXH_IC[k.nt]||'🔗';
- const kho=luuKho&&files.length>0;const tong=files.reduce((x,f)=>x+f.size,0)||1;let daTai=0;
+ const kho=luuKho&&files.length>0;let tong=files.reduce((x,f)=>x+f.size,0)||1;let daTai=0;
  tdbMo([...(kho?[{k:'kho',ten:vid?'Tải video lên kho của app':'Tải '+files.length+' ảnh lên kho',ic:'📦',st:'dang',p:0}]:[]),
   ...ytK.map(k=>({k:'yt'+k.id,ten:tenK(k),ic:icK(k),st:'cho',ghi:'Gửi thẳng từ điện thoại'})),
   ...ttK.map(k=>({k:'tt'+k.id,ten:tenK(k),ic:icK(k),st:'cho',ghi:'Gửi thẳng từ điện thoại'})),
@@ -6897,12 +6908,14 @@ A.addPost=async()=>{const a=me();const t=val('pc');
  busy(true);
  try{const media=[];let i=0;
   /* v210: gửi thẳng lên Cloudflare R2 (không cần chia phần 45MB); lỗi thì quay về kho dang-bai cũ */
-  const dsF210=luuKho?files:[];let r2k=null;
+  let dsF210=luuKho?files:[];let r2k=null;
+  /* v212: bản riêng cho Instagram (khổ 4:5–1.91:1), đi ngay sau hình gốc */
+  const ig212=new Map();if(!vid&&dsF210.length&&kids.some(k=>k.nt==='instagram')){const ds=[];for(const f of dsF210){ds.push(f);try{const b=await igKho212(f);if(b){ds.push(b);ig212.set(b,1);tong+=b.size}}catch(_){}}dsF210=ds}
   if(dsF210.length){try{const {data:rk,error:re}=await sb.functions.invoke('r2-ky',{body:{tep:dsF210.map(f=>({ext:((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,''))||(vid?'mp4':'jpg'),kieu:f.type||''}))}});if(!re&&rk&&Array.isArray(rk.tep)&&rk.tep.length===dsF210.length)r2k=rk.tep;else try{window.__hvGhi&&__hvGhi('r2','r2-ky: '+(re&&re.message||JSON.stringify(rk||{}).slice(0,200)))}catch(_){}}catch(e){try{window.__hvGhi&&__hvGhi('r2','r2-ky: '+(e&&e.message||e))}catch(_){}}}
   let i210=0;
   for(const f of dsF210){const o210=r2k&&r2k[i210++];
    if(o210){try{const goc=daTai;await r2Put210(o210.url,f,n=>tdbSet('kho','dang',(goc+n)/tong,((goc+n)/1048576).toFixed(0)+' / '+(tong/1048576).toFixed(0)+' MB'));daTai+=f.size;
-     media.push({duong_dan:o210.khoa+'#r2',loai:vid?'video':'anh',dung_luong:String(f.size)});i++;continue}catch(e){r2k=null;try{window.__hvGhi&&__hvGhi('r2',e&&e.message||String(e),(f.type||'')+' '+f.size+'B')}catch(_){}}}
+     media.push({duong_dan:o210.khoa+'#r2',loai:vid?'video':ig212.has(f)?'anh_ig':'anh',dung_luong:String(f.size)});i++;continue}catch(e){r2k=null;try{window.__hvGhi&&__hvGhi('r2',e&&e.message||String(e),(f.type||'')+' '+f.size+'B')}catch(_){}}}
    const ext=((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,''))||(vid?'mp4':'jpg');
    const path=LIVE.me.id+'/'+Date.now()+'-'+(i++)+'.'+ext;
    // v59: video trên 50MB chia thành nhiều phần 45MB (kho miễn phí chỉ nhận ≤50MB/file); máy chủ ráp lại khi Facebook, Instagram, Threads tải
@@ -6913,7 +6926,7 @@ A.addPost=async()=>{const a=me();const t=val('pc');
     media.push({duong_dan:path+'#phan='+n+'&s='+f.size+'&c='+C,loai:'video',dung_luong:String(f.size)});continue}
    tdbSet('kho','dang',daTai/tong,(daTai/1048576).toFixed(0)+' / '+(tong/1048576).toFixed(0)+' MB');
    const {error}=await sb.storage.from('dang-bai').upload(path,f,{contentType:f.type||undefined,upsert:false});if(error)throw error;daTai+=f.size;
-   media.push({duong_dan:path,loai:vid?'video':'anh',dung_luong:String(f.size)})}
+   media.push({duong_dan:path,loai:vid?'video':ig212.has(f)?'anh_ig':'anh',dung_luong:String(f.size)})}
   if(kho)tdbSet('kho','kho',null,'');
   const {data:id,error}=await sb.rpc('tao_bai_dang',{p_noi_dung:t,p_loai:vid?'video':'bai_viet',p_kenh_ids:kids.map(k=>k.id),p_hen_gio:hen,p_media:media,p_hen_rieng:hr});if(error)throw error;
   busy(false);
