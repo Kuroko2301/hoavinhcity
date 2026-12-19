@@ -8050,13 +8050,29 @@ const DK160_MSG='📣 Đăng tin đa nền tảng sắp mở, anh em chờ thêm
 /* v201: tài khoản test chỉ thấy 4 kênh tự đăng (bỏ Cổng trại, TikTok, Zalo, Chia sẻ 1 chạm) */
 {const oP=postAutoPick;postAutoPick=(a,chs,adm)=>{if(!dk201())return oP(a,chs,adm);const oK=mxhKenh;mxhKenh=x=>oK(x).filter(k=>DK201_NT.includes(k.nt));
  try{return oP(a,chs.filter(c=>c.k!=='cong'),adm)}finally{mxhKenh=oK}};
- const oS=SH.post;SH.post=function(){if(dk201()&&U.ploai==='video')U.ploai='bai_viet';const r=oS.apply(this,arguments);if(!dk201()||dk160()||!r||typeof r.h!=='string')return r;
+ const oS=SH.post;SH.post=function(){if(dk201()&&U.ploai==='video')U.ploai='bai_viet';if(dk201()&&U.pwhen==='gold')U.pwhen='now';const r=oS.apply(this,arguments);if(!dk201()||dk160()||!r||typeof r.h!=='string')return r;
   try{const t=document.createElement('template');t.innerHTML=r.h;
    t.content.querySelectorAll('.chpick').forEach(cp=>{if(!cp.querySelector('.pfk')&&cp.querySelector('.pf')&&!cp.querySelector('.pf[value="cong"]')){const w=cp.parentElement;if(w)w.remove()}});
    t.content.querySelectorAll('.pf[value="cong"]').forEach(x=>{const l=x.closest('label');if(l)l.remove()});
    const b=t.content.querySelector('[data-a="sheet"][data-v="mxh"]');if(b)b.textContent='🔌 Kết nối mạng xã hội (Facebook, Instagram, Threads)';
    const pv=t.content.querySelector('[data-a="ploai"][data-v="video"]');if(pv){const g=pv.parentElement;if(g&&g.classList.contains('picks'))g.remove();else pv.remove()}
+   /* v203: bỏ nút Tôi vừa quay xong video, ô Media của phòng, nút Giờ vàng; Hẹn giờ hiện ô chọn ngày giờ rõ ràng */
+   t.content.querySelectorAll('[data-a="quayVideo"]').forEach(x=>x.remove());
+   const md=t.content.getElementById('pmd');if(md){const l=md.closest('label');if(l)l.remove()}
+   t.content.querySelectorAll('[data-a="pwhen"][data-v="gold"]').forEach(x=>x.remove());
+   const pt=t.content.getElementById('pt2');if(pt)pt.replaceWith(dk203O());
    r.h=t.innerHTML}catch(e){}return r}}
+function dk203Gio(){const d=new Date(Date.now()+60*60*1000);d.setSeconds(0,0);const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
+function dk203O(){const w=document.createElement('div');w.id='pt203';w.style.cssText='margin-top:10px';
+ w.innerHTML='<div class="sub" style="font-weight:700;margin-bottom:6px">⏰ Chọn ngày giờ robot đăng bài</div><input class="in" id="pt2" type="datetime-local" style="min-height:48px;font-size:16px;color-scheme:light dark;width:100%;display:block">';
+ const i=w.querySelector('input');const v=U.pt203||dk203Gio();i.setAttribute('value',v);i.min=dk203Gio().slice(0,11)+'00:00';return w}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='pt2')U.pt203=e.target.value});
+/* v203: bấm Đăng ngay / Hẹn giờ đổi tại chỗ, không vẽ lại màn (giữ hình đã chọn) */
+{const oW=A.pwhen;A.pwhen=function(v){if(!dk201()||!document.querySelector('[data-a="pwhen"]'))return oW.apply(this,arguments);
+ U.pdraft=val('pc');U.pwhen=v;document.querySelectorAll('[data-a="pwhen"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ const g=document.querySelector('[data-a="pwhen"]').parentElement;const cu=document.getElementById('pt203')||document.getElementById('pt2');
+ if(v==='hen'){if(!cu){const o=dk203O();g.after(o);const i=o.querySelector('input');i.value=i.getAttribute('value');setTimeout(()=>{try{o.scrollIntoView({block:'center',behavior:'smooth'});i.focus()}catch(e){}},60)}}
+ else if(cu)cu.remove()}}
 /* v161 (Di 30/11): Check-in Họp sáng / Họp Khối-Phòng → gửi hình nhận thưởng game, 1 lần/ngày mỗi loại */
 const CK161={sang:{ic:'☀️',ten:'Họp sáng',r:{bac:1,go:1}},khoi:{ic:'🏢',ten:'Họp Khối/Phòng',r:{bac:2,kinh:1}}};const CK161_ANH=3;
 const ck161Live=()=>{try{return !!(sb&&LIVE&&LIVE.me)}catch(e){return false}};
