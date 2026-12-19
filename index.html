@@ -8062,6 +8062,9 @@ const DK160_MSG='📣 Đăng tin đa nền tảng sắp mở, anh em chờ thêm
     w.innerHTML='<label class="f" for="pl205">Liên hệ + Hashtag<textarea class="in" id="pl205" style="min-height:84px" placeholder="📞 Liên hệ: 09xx xxx xxx (Tên)&#10;#nhaphotphcm #hoavinhcity"></textarea><span class="sub" style="font-size:12px;font-weight:500">Lưu sẵn cho tài khoản của bạn, lần sau tự điền. Robot tự thêm vào cuối bài.</span></label>'
      ;
     w.querySelector('#pl205').textContent=dk205Lh();lb.after(w)}
+   /* v209: bài + hình đã lọc từ Chi tiết nhà gắn sẵn */
+   const pvI=t.content.getElementById('pv');if(pvI&&U.dang209&&U.dang209.files.length){const n=document.createElement('div');n.className='note ok';n.style.cssText='margin-top:8px;display:flex;align-items:center;gap:8px;justify-content:space-between';
+    n.innerHTML='<span>📷 Đã gắn sẵn <b>'+U.dang209.files.length+' hình đã lọc</b> của căn nhà</span><button class="btn ghost sm" data-a="dang209Bo">Bỏ hình</button>';const lp=pvI.closest('label')||pvI;lp.after(n)}
    /* v203: bỏ nút Tôi vừa quay xong video, ô Media của phòng, nút Giờ vàng; Hẹn giờ hiện ô chọn ngày giờ rõ ràng */
    t.content.querySelectorAll('[data-a="quayVideo"]').forEach(x=>x.remove());
    const md=t.content.getElementById('pmd');if(md){const l=md.closest('label');if(l)l.remove()}
@@ -8074,7 +8077,20 @@ function dk205Luu(v){U.pl205=v;try{localStorage.setItem(dk205K(),v)}catch(e){}cl
 document.addEventListener('input',e=>{const el=e.target;if(!el)return;if(el.id==='pl205')dk205Luu(el.value);else if(el.id==='vt205')U.vt205=el.value});
 /* v205: gắn Vị trí + Liên hệ/Hashtag vào cuối bài khi gửi robot (tài khoản test) */
 if(typeof sb!=='undefined'&&sb&&sb.rpc){const oR=sb.rpc.bind(sb);sb.rpc=function(fn,args,...r){try{if(fn==='tao_bai_dang'&&args&&dk201()){const vt=(document.getElementById('vt205')||{}).value||U.vt205||'';const lh=(document.getElementById('pl205')||{}).value??dk205Lh();
- let nd=String(args.p_noi_dung||'').trim();if(vt.trim()&&!nd.includes('📍 '+vt.trim()))nd+='\n\n📍 '+vt.trim();if(lh.trim()&&!nd.includes(lh.trim()))nd+='\n\n'+lh.trim();args={...args,p_noi_dung:nd};U.vt205=''}}catch(e){}return oR(fn,args,...r)}}
+ let nd=String(args.p_noi_dung||'').trim();if(vt.trim()&&!nd.includes('📍 '+vt.trim()))nd+='\n\n📍 '+vt.trim();if(lh.trim()&&!nd.includes(lh.trim()))nd+='\n\n'+lh.trim();args={...args,p_noi_dung:nd};U.vt205=''}}catch(e){}const q=oR(fn,args,...r);if(fn==='tao_bai_dang'&&U.dang209)return Promise.resolve(q).then(x=>{if(x&&!x.error)U.dang209=null;return x});return q}}
+/* v209 (Di 19/12): nút "🚀 Đăng bài lên MXH" trong Chi tiết nhà (tài khoản test) → mở Đăng tin, điền sẵn bài AI + hình đã lọc */
+{const oN=dlNut;dlNut=function(c,n){let h=oN.apply(this,arguments);if(!dk201()||!c||!c.bai||c.loading||dk160())return h;
+ const i=h.indexOf('</button>',h.indexOf('data-a="dlShare"'));if(i<0)return h;const j=i+9;
+ return h.slice(0,j)+`<button class="btn full" style="margin-top:8px;background:linear-gradient(135deg,#8E1B1B,#C0392B);color:#fff;border:0" data-a="dlDang209" ${c.shDang?'disabled':''}>🚀 Đăng bài lên MXH</button>`+h.slice(j)}}
+A.dlDang209=async()=>{const c=U.dlCt;if(!c||!c.bai||c.shDang)return;const text=(typeof dlDep==='function'?dlDep(c.bai):c.bai);
+ let f=[];try{f=await dlChuanBi(c)}catch(e){}f=(f||[]).slice(0,10);
+ U.dang209={text,files:f,at:Date.now()};U.pdraft=text;U.ploai='bai_viet';U.seg.post='soan';A.sheet('post');
+ if(!f.length)toast('Chưa tải được hình của căn này, bài viết đã điền sẵn. Di chọn hình thêm nếu cần nha',5000)};
+A.dang209Bo=()=>{if(U.dang209)U.dang209.files=[];const i=document.getElementById('pv');if(i)try{i.value=''}catch(e){}U.pdraft=val('pc');render()};
+function dk209Ap(){const d=U.dang209;if(!d)return;if(Date.now()-d.at>3600e3){U.dang209=null;return}if(U.sheet!=='post'||!d.files.length)return;
+ const i=document.getElementById('pv');if(!i||i.files&&i.files.length)return;
+ try{const dt=new DataTransfer();d.files.forEach(x=>dt.items.add(x));i.files=dt.files}catch(e){}}
+{const oRen=render;render=function(){const r=oRen.apply(this,arguments);try{dk209Ap()}catch(e){}return r}}
 function dk203Gio(){const d=new Date(Date.now()+60*60*1000);d.setSeconds(0,0);const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
 function dk203O(){const w=document.createElement('div');w.id='pt203';w.style.cssText='margin-top:10px';
  w.innerHTML='<div class="sub" style="font-weight:700;margin-bottom:6px">⏰ Chọn ngày giờ robot đăng bài</div><input class="in" id="pt2" type="datetime-local" style="min-height:48px;font-size:16px;color-scheme:light dark;width:100%;display:block">';
