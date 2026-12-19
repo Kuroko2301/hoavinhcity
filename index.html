@@ -3592,19 +3592,15 @@ function dlDep(t){t=String(t||'').replace(/\\r\\n|\\n|\\r/g,'\n').replace(/\\t/g
 function dlNhanTai(c,n){if(c.shDang)return '⏳ Đang chuẩn bị '+n+' hình…';const f=c.shf;if(!laIOS())return '⬇️ Tải tất cả '+n+' hình về máy';if(!f||!f.length||!c.taiSan)return '⬇️ Tải tất cả '+n+' hình về máy';
  const lo=c.lo||10,i=c.ti||0,con=f.length-i;if(con<=0)return '⬇️ Lưu lại '+f.length+' hình';const k=Math.min(lo,con);
  return f.length<=lo?'📥 Lưu '+f.length+' hình vào máy (bấm để mở)':(i===0?'📥 Lưu đợt 1 ('+k+'/'+f.length+' hình)':'📥 Lưu tiếp '+k+' hình (còn '+con+'/'+f.length+')')}
-function dlNhanShare(c,n){if(c.shDang)return '⏳ Đang chuẩn bị '+n+' hình…';const f=c.shf;if(!f||!f.length)return '📲 Bước 1: Gửi '+n+' hình qua Zalo';
- const lo=c.lo||10,i=c.shi||0,con=f.length-i;if(con<=0)return '📲 Gửi lại qua Zalo';
- const k=Math.min(lo,con);if(f.length<=lo)return '📲 Bước 1: Gửi '+f.length+' hình qua Zalo';
- return i===0?'📲 Bước 1: Gửi Zalo đợt 1 ('+k+'/'+f.length+' hình)':'📲 Gửi tiếp '+k+' hình (còn '+con+'/'+f.length+')'}
+function dlNhanShare(c,n){if(c.shDang)return '⏳ Đang chuẩn bị '+n+' hình…';const f=c.shf;if(!f||!f.length)return '📲 Copy nội dung + Gửi hình lên MXH';
+ const lo=c.lo||10,i=c.shi||0,con=f.length-i;if(con<=0)return '📲 Copy nội dung + Gửi hình lên MXH';
+ const k=Math.min(lo,con);if(f.length<=lo)return '📲 Copy nội dung + Gửi hình lên MXH';
+ return i===0?'📲 Copy nội dung + Gửi hình lên MXH (đợt 1: '+k+'/'+f.length+' hình)':'📲 Gửi tiếp '+k+' hình (còn '+con+'/'+f.length+')'}
 function dlNut(c,n){const s=c.shf&&c.shf.length;
  return `<div class="grid2" style="margin-top:8px"><button class="btn gold" data-a="dlCopy">📋 Copy nội dung</button><button class="btn" data-a="dlTaoMoi" ${c.taoMoi?'disabled':''}>${c.taoMoi?'✨ AI đang viết…':'✨ Tạo mới mô tả'}</button></div>
- ${c.b2134?'':`<div class="zl135">📲 Zalo hay báo <b>“Có lỗi xảy ra”</b> khi nhận hình kèm chữ, nên app gửi <b>hình trước</b> (Bước 1), rồi <b>bài viết sau</b> (Bước 2). Bài viết cũng đã <b>chép sẵn</b> để Dán.</div>`}
  <button class="btn full" style="margin-top:8px;background:#0068FF;color:#fff" data-a="dlShare" ${c.shDang?'disabled':''}>${dlNhanShare(c,n)}</button>
- ${c.b2134?`<div class="zl134"><b>✅ Bước 1 xong: đã gửi hình.</b><br>Zalo luôn bỏ chữ khi gửi kèm hình, nên mình gửi bài viết riêng nha 👇</div>
- <button class="btn full zl134b" data-a="dlShareChu">📝 Bước 2: Gửi bài viết qua Zalo</button>
- <p class="sub" style="margin-top:6px">Chọn <b>đúng nhóm/người</b> vừa gửi hình. Hoặc mở Zalo, nhấn giữ ô <b>Nhập tin nhắn</b> → <b>Dán</b> (bài đã chép sẵn).</p>`:
- `<button class="btn ghost full" style="margin-top:6px" data-a="dlShareChu">📝 Gửi riêng bài viết qua Zalo</button>
- <p class="sub" style="margin-top:6px">💡 Zalo luôn bỏ phần chữ khi gửi kèm hình. Gửi hình xong app hiện nút <b>Bước 2: Gửi bài viết</b>. Bài cũng được <b>chép sẵn</b>: trong ô <b>Nhập tin nhắn</b> của Zalo nhấn giữ → <b>Dán</b>.</p>`}
+ ${c.b2134?`<div class="zl134"><b>✅ Đã gửi hình.</b> Bài viết đã chép sẵn: trong ô nhập nội dung của Zalo/Facebook… nhấn giữ → <b>Dán</b>.</div>`:
+ `<p class="sub" style="margin-top:6px">💡 Bấm nút xanh: app <b>chép sẵn bài viết</b> rồi mở bảng gửi hình. Chọn Zalo/Facebook…, gửi hình xong nhấn giữ ô nhập nội dung → <b>Dán</b>.</p>`}
  ${c.cu&&c.cu.length>1?`<p class="sub" style="margin-top:6px">Đã có ${c.cu.length} phiên bản mô tả. Bấm “Tạo mới” để AI viết thêm bản khác.</p>`:''}`}
 /* v53: Tạo mới mô tả. Bản thật: trạm dtk-tim-nha viec viet_lai (Gemini, góc nhìn ngẫu nhiên, tránh trùng các bản cũ) */
 const DL_TIEU_DE=['{Q}: CĂN NÀY LÀM NHIỀU NGƯỜI PHẢI TÍNH LẠI CHUYỆN MUA CHUNG CƯ?','AI NÓI {Q} HẾT NHÀ ĐẸP GIÁ HỢP LÝ? XEM CĂN NÀY RỒI HÃY KẾT LUẬN','ĐẦU TƯ HAY ĐỂ Ở? CĂN NÀY Ở {Q} TRẢ LỜI ĐƯỢC CẢ HAI','HIẾM LẮM MỚI CÓ MỘT CĂN NHƯ VẦY Ở {Q}','GIA ĐÌNH TRẺ Ở {Q} ĐANG TÌM CHÍNH LÀ CĂN NÀY?'];
@@ -3646,7 +3642,7 @@ A.dlShare=async()=>{const c=U.dlCt;if(!c||c.shDang)return;const bk=c.bk||c.it||{
  const coChu=false; /* v149: Zalo lỗi khi nhận hình kèm chữ → chỉ gửi hình */const kq=await dlGuiDot(c,'shi',coChu?text:'',!daCo);if(kq==='loi'&&coChu)c.boChu135=true; /* v121: chỉ gửi hình, bài viết đã chép sẵn để dán (Zalo hay lỗi khi gửi hình kèm chữ dài) */
  if(kq==='cho')toast('✅ '+f.length+' hình đã sẵn sàng. Bấm nút xanh lần nữa để mở Zalo nhé');
  else if(kq==='con')toast('Đã gửi '+c.shi+'/'+f.length+' hình. Bấm nút xanh để gửi tiếp vào cùng chỗ nhé');
- else if(kq==='xong'){c.b2134=true;render();toast('✅ Đã gửi hình. Bấm nút “Bước 2: Gửi bài viết” để gửi chữ nhé',6000);setTimeout(()=>{const b=document.querySelector('.zl134b');b&&b.scrollIntoView({block:'center',behavior:'smooth'})},150)}};
+ else if(kq==='xong'){c.b2134=true;render();toast('✅ Đã gửi hình. Bài viết đã chép sẵn, nhấn giữ ô nhập nội dung → Dán nhé',6000)}};
 A.dlShareChu=()=>{const c=U.dlCt;if(!c)return;const bk=c.bk||c.it||{};const text=c.bai||[bk.title,bk.description].filter(Boolean).join('\n\n');
  chepNgay(text);
  if(navigator.share)navigator.share({text}).then(()=>{if(c.b2134){c.b2134=false;render();toast('🎉 Đã gửi đủ hình + bài viết')}}).catch(e=>{if(e&&e.name!=='AbortError')copy(text)});else copy(text)};
@@ -8341,7 +8337,7 @@ A.nt179Zalo=async k=>{const u=nt179U();const t=nt179Bai(k);if(t)chepNgay(t);cons
  const i=u.shi[k]&&u.shi[k]<f.length?u.shi[k]:0;const dot=f.slice(i,i+10);
  try{await navigator.share({files:dot})}catch(e){if(e&&e.name==='AbortError')return;if(!daCo){toast('✅ '+f.length+' hình đã sẵn sàng. Bấm nút xanh lần nữa để mở Zalo nhé');return}toast('Chưa mở được bảng chia sẻ, thử lại nha');return}
  u.shi[k]=i+dot.length;if(u.shi[k]<f.length){toast('Đã gửi '+u.shi[k]+'/'+f.length+' hình. Bấm nút xanh để gửi tiếp nhé');render();return}
- u.shi[k]=0;u.b2[k]=true;render();toast('✅ Đã gửi hình. Bấm nút “Bước 2: Gửi bài viết” để gửi chữ nhé',6000);setTimeout(()=>{const b=document.querySelector('.zl134b');b&&b.scrollIntoView({block:'center',behavior:'smooth'})},150)};
+ u.shi[k]=0;u.b2[k]=true;render();toast('✅ Đã gửi hình. Bài viết đã chép sẵn, nhấn giữ ô nhập nội dung → Dán nhé',6000)};
 A.nt179ZaloChu=k=>{const u=nt179U();const t=nt179Bai(k);if(!t){toast('Bấm AI tạo bài trước nha');return}chepNgay(t);
  if(navigator.share)navigator.share({text:t}).then(()=>{if(u.b2[k]){u.b2[k]=false;render();toast('🎉 Đã gửi đủ hình + bài viết')}}).catch(e=>{if(e&&e.name!=='AbortError')copy(t)});else copy(t)};
 /* ---- giao diện ---- */
@@ -8373,10 +8369,9 @@ function nt179Ct(k){const u=nt179U();const x=nt179DS().find(y=>nt179K(y)===k);if
  ${dangAI?'<p class="sub">⏳ AI đang đọc mô tả + hình và viết bài…</p>':''}
  <div class="nt179bai">${b?esc(b.t):'<span class="sub">Bấm “AI tạo bài” để AI viết nha</span>'}</div>
  <div class="grid2" style="margin-top:8px"><button class="btn ghost" data-a="nt179AI" data-v="${esc(k)}" ${dangAI?'disabled':''}>✨ ${b?'Viết lại':'AI tạo bài'}</button><button class="btn ghost" data-a="nt179Chep" data-v="${esc(k)}">📋 Chép bài</button></div>
- <div class="kicker" style="margin-top:14px">📲 Chia sẻ lên Zalo</div>
- <button class="btn full" style="margin-top:6px;background:linear-gradient(135deg,#0068FF,#3D8BFF);color:#fff;border:0" data-a="nt179Zalo" data-v="${esc(k)}">${n?'📲 Bước 1: Gửi '+n+' hình qua Zalo':'📲 Gửi bài qua Zalo'}</button>
- ${n?`<button class="btn full zl134b" data-a="nt179ZaloChu" data-v="${esc(k)}"${u.b2[k]?'':' style="animation:none;opacity:.92"'}>📝 Bước 2: Gửi bài viết qua Zalo</button>`:''}
- <div class="zl135">Bài viết đã được chép sẵn. Nếu ô Nhập tin nhắn Zalo trống: nhấn giữ ô đó → <b>Dán</b>.</div></div>`}
+ <div class="kicker" style="margin-top:14px">📲 Chia sẻ lên MXH</div>
+ <button class="btn full" style="margin-top:6px;background:linear-gradient(135deg,#0068FF,#3D8BFF);color:#fff;border:0" data-a="nt179Zalo" data-v="${esc(k)}">${n?'📲 Copy nội dung + Gửi hình lên MXH':'📲 Gửi bài lên MXH'}</button>
+ <div class="zl135">Bài viết được chép sẵn khi bấm nút xanh. Gửi hình xong nhấn giữ ô nhập nội dung → <b>Dán</b>.</div></div>`}
 SH.nt179=()=>{const a=me();if(!a||!hasCtv(a))return {t:'🔑 Đầu nguồn Nhà Thuê',h:'<p class="sub">Dành cho anh em trong phòng.</p>'};
  const u=nt179U();const ql=laQL69(a);nt179Nap(false);nt182Nap(false);const nhap=nt179Nhap(a);
  if(u.ct)return {t:'🔑 Đầu nguồn Nhà Thuê',h:nt179Ct(u.ct)};
