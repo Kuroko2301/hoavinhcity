@@ -8055,12 +8055,26 @@ const DK160_MSG='📣 Đăng tin đa nền tảng sắp mở, anh em chờ thêm
    t.content.querySelectorAll('.pf[value="cong"]').forEach(x=>{const l=x.closest('label');if(l)l.remove()});
    const b=t.content.querySelector('[data-a="sheet"][data-v="mxh"]');if(b)b.textContent='🔌 Kết nối mạng xã hội (Facebook, Instagram, Threads)';
    const pv=t.content.querySelector('[data-a="ploai"][data-v="video"]');if(pv){const g=pv.parentElement;if(g&&g.classList.contains('picks'))g.remove();else pv.remove()}
+   /* v205: bỏ nút AI gợi ý viết lại; thêm ô Liên hệ + Hashtag (lưu riêng từng tài khoản) + ô Vị trí dưới ô Nội dung */
+   t.content.querySelectorAll('[data-a="pAi"]').forEach(x=>x.remove());
+   const pc=t.content.getElementById('pc');const lb=pc&&pc.closest('label');
+   if(lb&&!t.content.getElementById('pl205')){const w=document.createElement('div');w.className='stack';w.style.gap='10px';
+    w.innerHTML='<label class="f" for="pl205">Liên hệ + Hashtag<textarea class="in" id="pl205" style="min-height:84px" placeholder="📞 Liên hệ: 09xx xxx xxx (Tên)&#10;#nhaphotphcm #hoavinhcity"></textarea><span class="sub" style="font-size:12px;font-weight:500">Lưu sẵn cho tài khoản của bạn, lần sau tự điền. Robot tự thêm vào cuối bài.</span></label>'
+     +'<label class="f" for="vt205">📍 Vị trí (không bắt buộc)<input class="in" id="vt205" list="vt205ds" placeholder="Chọn hoặc gõ: Tân Bình, Gò Vấp…" autocomplete="off"><datalist id="vt205ds">'+(typeof QUAN_DTK190!=='undefined'?QUAN_DTK190:[]).map(q=>'<option value="'+esc(q+(/Long An|Bình Dương|Tây Ninh|Tiền Giang|Đồng Nai|Bình Phước|Bà Rịa|Biên Hòa/.test(q)?'':', TP.HCM'))+'">').join('')+'</datalist><span class="sub" style="font-size:12px;font-weight:500">Hiện ở cuối bài dạng “📍 Tân Bình, TP.HCM”.</span></label>';
+    w.querySelector('#pl205').textContent=dk205Lh();w.querySelector('#vt205').setAttribute('value',U.vt205||'');lb.after(w)}
    /* v203: bỏ nút Tôi vừa quay xong video, ô Media của phòng, nút Giờ vàng; Hẹn giờ hiện ô chọn ngày giờ rõ ràng */
    t.content.querySelectorAll('[data-a="quayVideo"]').forEach(x=>x.remove());
    const md=t.content.getElementById('pmd');if(md){const l=md.closest('label');if(l)l.remove()}
    t.content.querySelectorAll('[data-a="pwhen"][data-v="gold"]').forEach(x=>x.remove());
    const pt=t.content.getElementById('pt2');if(pt)pt.replaceWith(dk203O());
    r.h=t.innerHTML}catch(e){}return r}}
+const dk205K=()=>{let a=null;try{a=me()}catch(e){}return 'hv-lienhe205:'+(a&&a.id||'')};
+function dk205Lh(){if(U.pl205!=null)return U.pl205;let v='';try{v=localStorage.getItem(dk205K())||''}catch(e){}if(!U._pl205Tai&&typeof sb!=='undefined'&&sb){U._pl205Tai=1;try{sb.from('dang_tin_mac_dinh').select('lien_he').maybeSingle().then(r=>{const x=r&&r.data&&r.data.lien_he;if(x!=null&&U.pl205==null){try{localStorage.setItem(dk205K(),x)}catch(e){}const el=document.getElementById('pl205');if(el&&!el.value)el.value=x}}).catch(()=>{})}catch(e){}}return v}
+function dk205Luu(v){U.pl205=v;try{localStorage.setItem(dk205K(),v)}catch(e){}clearTimeout(U._pl205T);U._pl205T=setTimeout(()=>{try{sb.from('dang_tin_mac_dinh').upsert({lien_he:v,cap_nhat_luc:new Date().toISOString()}).then(()=>{},()=>{})}catch(e){}},900)}
+document.addEventListener('input',e=>{const el=e.target;if(!el)return;if(el.id==='pl205')dk205Luu(el.value);else if(el.id==='vt205')U.vt205=el.value});
+/* v205: gắn Vị trí + Liên hệ/Hashtag vào cuối bài khi gửi robot (tài khoản test) */
+if(typeof sb!=='undefined'&&sb&&sb.rpc){const oR=sb.rpc.bind(sb);sb.rpc=function(fn,args,...r){try{if(fn==='tao_bai_dang'&&args&&dk201()){const vt=(document.getElementById('vt205')||{}).value||U.vt205||'';const lh=(document.getElementById('pl205')||{}).value??dk205Lh();
+ let nd=String(args.p_noi_dung||'').trim();if(vt.trim()&&!nd.includes('📍 '+vt.trim()))nd+='\n\n📍 '+vt.trim();if(lh.trim()&&!nd.includes(lh.trim()))nd+='\n\n'+lh.trim();args={...args,p_noi_dung:nd};U.vt205=''}}catch(e){}return oR(fn,args,...r)}}
 function dk203Gio(){const d=new Date(Date.now()+60*60*1000);d.setSeconds(0,0);const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
 function dk203O(){const w=document.createElement('div');w.id='pt203';w.style.cssText='margin-top:10px';
  w.innerHTML='<div class="sub" style="font-weight:700;margin-bottom:6px">⏰ Chọn ngày giờ robot đăng bài</div><input class="in" id="pt2" type="datetime-local" style="min-height:48px;font-size:16px;color-scheme:light dark;width:100%;display:block">';
