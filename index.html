@@ -1034,6 +1034,17 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .seg88.k123 button.kho small{margin-top:6px;font-size:11px;gap:4px}.seg88.k123 button.kho small i{padding:3px 7px}
 @media (max-width:350px){.seg.viec123 button.kho{font-size:22px}.seg.viec123 button.kho small{font-size:11.5px}.seg.viec123 button.kho small i{padding:4px 8px}}
 </style>
+<style>/*v216 thanh Kho hàng · Khách · Công cụ*/
+.seg216{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
+.seg216 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:84px;padding:12px 6px;border-radius:16px;border:1.5px solid rgba(242,193,78,.45);background:linear-gradient(160deg,#3A1416,#22100F);color:#FFE9A8;font-family:var(--f-body);cursor:pointer;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
+.seg216 button .i{font-size:28px;line-height:1}
+.seg216 button b{font-size:16px;font-weight:800;line-height:1.15;text-align:center;letter-spacing:-.1px}
+.seg216 button.on{background:linear-gradient(160deg,#C8202A,#7E1015);color:#FFF3C4;border-color:#F2C14E;box-shadow:0 0 0 2px #F2C14E,0 8px 18px -6px rgba(158,27,27,.8)}
+:root[data-theme="light"] .seg216 button:not(.on){background:#FFF8EA;color:#7A1212;border-color:#E2B95A}
+.seg88.s216 button{font-size:12.5px;font-weight:800;color:var(--ink);padding:9px 2px}.seg88.s216 button .i{font-size:24px}
+.seg88.s216 button.on{background:linear-gradient(160deg,#C8202A,#7E1015);color:#FFF3C4;box-shadow:0 0 0 2px #F2C14E}
+@media (max-width:360px){.seg216 button b{font-size:14.5px}}
+</style>
 <script>/* v196 hộp đen báo lỗi */(function(){var U='https://tvyitklexxtcbjyzjifp.supabase.co/rest/v1/loi_app',K='sb_publishable_0sg-ypz1pOpBlouvkg-XqA_kB6WHKzv',q=[],da={},dem=0,hen=null;
 function tk(){try{var s=JSON.parse(localStorage.getItem('hoavinh-phien-dang-nhap')||'null');return s&&(s.access_token||(s.currentSession&&s.currentSession.access_token))||null}catch(e){return null}}
 function gui(giu){if(!q.length)return;var ds=q.splice(0,q.length),t=tk();try{fetch(U,{method:'POST',keepalive:!!giu,headers:{'apikey':K,'Authorization':'Bearer '+(t||K),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(ds)}).catch(function(){})}catch(e){}}
@@ -3364,7 +3375,7 @@ A.tab2kho=v=>{U.tab='viec';U.seg.viec='kho';U.kf=U.kf||{};U.kf.cl=v;window.scrol
 /* --- Công việc: Kho nhà / Khách / Công cụ --- */
 TAB.ql=a=>{const L=QL[a.role]||[];const k=L.some(x=>x[0]===U.seg.ql)?U.seg.ql:L[0][0];
  return `<div class="seg big">${L.map(([x,l])=>`<button class="${k===x?'on':''}" data-a="seg" data-v="ql:${x}">${l}</button>`).join('')}</div>`+TAB[k](a)};
-TAB.viec=a=>{if(!U.kf&&a.g.myKf)U.kf=JSON.parse(JSON.stringify(a.g.myKf));const cg88=a.role==='cg';let seg=U.seg.viec||'kho';if(!cg88&&(seg==='chu'||seg==='ctv'))seg='kho';if(cg88&&(seg==='chu'||seg==='ctv'))return seg88Nav(seg)+(seg==='chu'?chu88Part(a):ctv88Part(a));return (cg88?seg88Nav(seg):`<div class="seg big viec123">${[['kho','<span class="kt141">🏠 Kho nhà<b class="kv141">▼</b></span><small><i>📦 Kho hàng cá nhân</i></small>'],['khach','🤝 Khách'],['cc','🧰 Công cụ']].map(([k,l])=>`<button class="${seg===k?'on':''} ${k}" data-a="seg" data-v="viec:${k}">${l}</button>`).join('')}</div>`)+(seg==='kho'?khoPart(a):seg==='khach'?khachPart(a):surveyTasksCard(a)+featGrid(a))};
+TAB.viec=a=>{if(!U.kf&&a.g.myKf)U.kf=JSON.parse(JSON.stringify(a.g.myKf));const cg88=a.role==='cg';let seg=U.seg.viec||'kho';if(!cg88&&(seg==='chu'||seg==='ctv'))seg='kho';if(cg88&&(seg==='chu'||seg==='ctv'))return seg88Nav(seg)+(seg==='chu'?chu88Part(a):ctv88Part(a));return (cg88?seg88Nav(seg):`<div class="seg216">${[['kho','📦','Kho hàng cá nhân'],['khach','🤝','Khách'],['cc','🧰','Công cụ']].map(([k,i,l])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="viec:${k}"><span class="i">${i}</span><b>${l}</b></button>`).join('')}</div>`)+(seg==='kho'?khoPart(a):seg==='khach'?khachPart(a):surveyTasksCard(a)+featGrid(a))};
 const gcOn=h=>!!(h&&h.gc&&h.gc.from>h.p&&daysSince2(h.gc.d)<=30);
 const gcAmt=(h,sh)=>{const d=Math.round((h.gc.from-h.p)*1000)/1000;return d<1?Math.round(d*1000)+(sh?'tr':' triệu'):nf(Math.round(d*100)/100)+' tỷ'};
 const khuList=()=>[...new Set(QUAN.concat((S.kho||[]).map(h=>h.q).filter(Boolean)))];
@@ -4710,7 +4721,7 @@ function pk72Card(a){const p=pk72S(a);const Q=pk72Q();const loi=pk72Loi(p);const
   :r.can?`<div class="note">Cần kết nối Đại Thế Kỷ để AI lọc nhà. <button class="link" data-a="dtkLoginOpen">Kết nối</button></div>`
   :r.err?`<div class="note bad">${esc(r.err)}</div><button class="btn ghost full" data-a="pk72Lai">Thử lại</button>`
   :`<div class="between" style="margin:14px 2px 6px"><h3 class="h3" style="margin:0">🔻 ${r.list.length}${r.them?'+':''} căn giảm giá hợp với bạn</h3><button class="btn ghost sm" data-a="pk72Lai">↻ Lọc lại</button></div>${r.list.slice(0,r.hien||5).map(pk72It).join('')||'<p class="sub">Chưa thấy căn nào giảm giá trong khu vực và tầm giá này. App sẽ lọc lại mỗi lần bạn mở Kho nha.</p>'}${(r.list.length>(r.hien||5)||r.them)&&!r.dangThem?`<button class="btn ghost full" data-a="pk72Them">Xem thêm căn giảm giá${r.list.length>(r.hien||5)?' ('+(r.list.length-(r.hien||5))+'+)':''}</button>`:r.dangThem?'<p class="sub" style="text-align:center">⏳ Đang tải thêm…</p>':''}`;
- return `<div class="card pk72"><div class="kicker" style="color:var(--gold)">Phân khúc của bạn</div><h2 class="h2" style="color:#fff;margin:2px 0 4px">🎯 Lựa chọn phân khúc - khu vực</h2>
+ return `<div class="card pk72"><h2 class="h2" style="color:#fff;margin:2px 0 4px">📉 Nhà Giảm Chào</h2>
  <p class="sub" style="color:#F8E6D2;margin:0 0 10px">Chọn tối đa ${PK72_MAX_Q} khu vực và tầm giá (cách nhau tối đa ${PK72_MAX_KHOANG} tỷ). Chọn xong là AI tự lọc nhà <b>giảm giá</b> cho bạn.</p>
  <details class="dlm pkq" data-k="pk72q"><summary class="in">📍 ${p.q.length?esc(p.q.map(x=>x.name).join(', ')):'Chọn khu vực'} <small>${p.q.length}/${PK72_MAX_Q}</small></summary><div class="dlmb">${Q.map(q=>`<label><input type="checkbox" data-a="pk72Q" data-v="${esc(q.id)}" ${chon.includes(q.id)?'checked':''} ${!chon.includes(q.id)&&p.q.length>=PK72_MAX_Q?'disabled':''}> ${esc(q.name)}</label>`).join('')}</div></details>
  ${p.q.length?`<div class="pkchip">${p.q.map(x=>`<button data-a="pk72Q" data-v="${esc(x.id)}" aria-label="Bỏ ${esc(x.name)}">${esc(x.name)} ✕</button>`).join('')}</div>`:''}
@@ -5213,7 +5224,7 @@ A.bau87=v=>{const m=me();const i=v.lastIndexOf('|');const em=v.slice(0,i),d=+v.s
 {const _j=A.joinGroup;A.joinGroup=v=>{const g=S.groups.find(q=>q.id===v);if(g&&g.members.length>=DOI87_MAX){toast('Đội đã đủ 6 người');return}return _j(v)}}
 
 /* ===== v88 CG-ĐC: tin đã lên Cổng trại, Kho nhà CG-ĐC quản lý (AI tìm căn trên ĐTK), Chủ, Cộng tác viên ===== */
-function seg88Nav(seg){return `<div class="seg88 k123">${[['kho','🏠','Kho nhà<small><i>📦 Kho hàng</i></small>'],['khach','🤝','Khách'],['chu','🔑','Chủ'],['ctv','🙋','Cộng tác viên'],['cc','🧰','Công cụ']].map(([k,i,l])=>`<button class="${seg===k?'on':''} ${k}" data-a="seg" data-v="viec:${k}"><span class="i">${i}</span>${l}</button>`).join('')}</div>`}
+function seg88Nav(seg){return `<div class="seg88 s216">${[['kho','📦','Kho hàng cá nhân'],['khach','🤝','Khách'],['chu','🔑','Chủ'],['ctv','🙋','Cộng tác viên'],['cc','🧰','Công cụ']].map(([k,i,l])=>`<button class="${seg===k?'on':''} ${k}" data-a="seg" data-v="viec:${k}"><span class="i">${i}</span>${l}</button>`).join('')}</div>`}
 const hs88=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h};const gio88=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function ngay88(c){return c.t?gio88(c.t)+' · '+fmtD(c.d):fmtD(c.d)}
 function hqua88(){const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')}
@@ -7745,7 +7756,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset||!e
 A.qn123Them=i=>A.qn101Them(i);
 
 /* ===== v122: bấm Kho nhà → cuộn xuống phần Kho + nháy viền ===== */
-{const o=A.seg;A.seg=v=>{o(v);if(v!=='viec:kho')return;setTimeout(()=>{const sg=document.querySelector('.seg.viec123,.seg88.k123');const el=sg&&sg.nextElementSibling;if(!el)return;
+{const o=A.seg;A.seg=v=>{o(v);if(v!=='viec:kho')return;setTimeout(()=>{const sg=document.querySelector('.seg216,.seg88.s216,.seg.viec123,.seg88.k123');const el=sg&&sg.nextElementSibling;if(!el)return;
  let hh=0;document.querySelectorAll('header,.top,.hdr,[class*=head]').forEach(h=>{const cs=getComputedStyle(h);const r=h.getBoundingClientRect();if((cs.position==='sticky'||cs.position==='fixed')&&r.top<=4&&r.width>250)hh=Math.max(hh,r.bottom)});
  const y=el.getBoundingClientRect().top+window.scrollY-hh-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});el.classList.remove('kho122');void el.offsetWidth;el.classList.add('kho122');setTimeout(()=>el.classList.remove('kho122'),2000)},60)}}
 
