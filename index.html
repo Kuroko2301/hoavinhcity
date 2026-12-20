@@ -224,7 +224,8 @@
 .mg170 .btn+.btn{margin-top:8px}
 </style>
 <style>/*v83 ptt*/.ptt83 .vh81{margin-top:16px}.ptt83 .vh81s{background:#5A0D12}.ptt83hd{display:flex;gap:10px;align-items:center}.ptt83hd span{font-size:30px}
-nav.tabs button{min-width:0}nav.tabs button{padding:0 1px}nav.tabs button span{white-space:nowrap;font-size:9.6px;letter-spacing:-.2px}nav.tabs svg{width:21px;height:21px}</style>
+nav.tabs button{min-width:0}nav.tabs button{padding:0 1px}nav.tabs button span{white-space:nowrap;font-size:9.6px;letter-spacing:-.2px}nav.tabs svg{width:21px;height:21px}
+nav.tabs.t215 button span{white-space:normal;text-align:center;line-height:1.08;font-size:9.8px;letter-spacing:-.1px;max-width:100%}nav.tabs.t215 button{gap:2px}</style>
 <style>/*v115 khach nhieu quan*/
 .ns126r{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;margin-top:3px}.ns126r .link{font-size:13px;font-weight:800}.dk73b .ns126f{font-weight:800;font-size:13px;margin:8px 0 4px}.gy126g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.gy126g>*{min-width:0}.gy126g summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kq115{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
@@ -1147,18 +1148,19 @@ const IC={
  test:'M9 3h6v3H9zM6 5h12v16H6zM9 12l2 2 4-4',
  mt:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
  lt:'M4 19c4-1 4-6 8-7s4-6 8-7M4 19h.01M20 5h.01',
- city:'M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M13 10h3M13 14h3M13 18h3'
+ city:'M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M13 10h3M13 14h3M13 18h3',
+ nguon:'M3 11l8-7 8 7M5 9.5V20h6M16 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18.2 18.2L21 21'
 };
 IC.ql=IC.ql||'M4 5h16v4H4zM4 11h10v4H4zM4 17h16v3H4zM17 11h3v4h-3z';
 const icon=k=>`<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 /* Luật (Di, 14/11/2026): Sếp, Trợ lý, CG-ĐC có đủ chức năng CTV. Sửa CTV_TABS / hasCtv là cả 4 vai đổi theo. */
 const CTV_ROLES=['ctv','cg','tl','sep'];
 const hasCtv=a=>!!a&&CTV_ROLES.includes(a.role);
-const CTV_TABS=[['home','Trang chủ'],['city','Thành phố'],['viec','Công việc'],['nk','Nhật ký'],['ptt','Truyền thống'],['td','Thi đua']];
+const CTV_TABS=[['home','Trang chủ'],['nguon','Nguồn nhà'],['city','Thành phố'],['viec','Công việc'],['nk','Nhật ký'],['ptt','Truyền thống'],['td','Thi đua']];
 const QL={tl:[['duyet','Duyệt'],['ae','Anh em'],['ts','Thiết lập']],sep:[['vh','Vận hành'],['ae','Anh em'],['kt','Kinh Thành']]};
 const TABS={
  ctv:CTV_TABS,
- cg:CTV_TABS.slice(0,1).concat([['camp','Cổng trại']],CTV_TABS.slice(1)),
+ cg:CTV_TABS.slice(0,2).concat([['camp','Cổng trại']],CTV_TABS.slice(2)),
  tl:CTV_TABS.concat([['ql','Quản lý']]),
  sep:CTV_TABS.concat([['ql','Quản lý']]),
  hv:[['lt','Lộ trình'],['tt','Truyền thống'],['hoc','Học viện'],['test','Bài test'],['mt','Mục tiêu']]
@@ -1175,9 +1177,10 @@ function render(){
   else{
     const tabs=TABS[a.role];
     if(QL[a.role]&&QL[a.role].some(x=>x[0]===U.tab)){U.seg.ql=U.tab;U.tab='ql'}
+    if(!U.tab&&tabs.some(t=>t[0]==='nguon'))U.tab='nguon';
     if(!U.tab||!tabs.some(t=>t[0]===U.tab))U.tab=tabs[0][0];
     const ent=U._lt!==U.tab;U._lt=U.tab;$('#app').innerHTML=header(a)+tickerHtml()+`<main class="gut${ent?' enter':''}"><div class="stack">${TAB[U.tab](a)}</div></main>`+
-      (a.role!=='hv'?'<button class="fab" data-a="sheet" data-v="quick" aria-label="Làm nhanh">＋</button>':'')+`<nav class="tabs" aria-label="Chuyển mục">${tabs.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${U.tab===k?'on':''}" aria-current="${U.tab===k?'page':'false'}">${icon(k)}<span>${l}</span></button>`).join('')}</nav>`;
+      (a.role!=='hv'?'<button class="fab" data-a="sheet" data-v="quick" aria-label="Làm nhanh">＋</button>':'')+`<nav class="tabs${tabs.length>=7?' t215':''}" aria-label="Chuyển mục">${tabs.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${U.tab===k?'on':''}" aria-current="${U.tab===k?'page':'false'}">${icon(k)}<span>${l}</span></button>`).join('')}</nav>`;
     mount3d();mountV3();
     if(!U.popDone&&!U.sheet){U.popDone=true;S.bell=S.bell||{};
       if(a.dob&&a.dob.slice(5)===today().slice(5)&&a.g.bday!==today())U.sheet='bday';
@@ -3361,7 +3364,7 @@ A.tab2kho=v=>{U.tab='viec';U.seg.viec='kho';U.kf=U.kf||{};U.kf.cl=v;window.scrol
 /* --- Công việc: Kho nhà / Khách / Công cụ --- */
 TAB.ql=a=>{const L=QL[a.role]||[];const k=L.some(x=>x[0]===U.seg.ql)?U.seg.ql:L[0][0];
  return `<div class="seg big">${L.map(([x,l])=>`<button class="${k===x?'on':''}" data-a="seg" data-v="ql:${x}">${l}</button>`).join('')}</div>`+TAB[k](a)};
-TAB.viec=a=>{if(!U.kf&&a.g.myKf)U.kf=JSON.parse(JSON.stringify(a.g.myKf));const cg88=a.role==='cg';let seg=U.seg.viec||'kho';if(!cg88&&(seg==='chu'||seg==='ctv'))seg='kho';if(cg88&&(seg==='chu'||seg==='ctv'))return seg88Nav(seg)+(seg==='chu'?chu88Part(a):ctv88Part(a));return (cg88?seg88Nav(seg):`<div class="seg big viec123">${[['kho','<span class="kt141">🏠 Kho nhà<b class="kv141">▼</b></span><small><i>🔎 Lọc nhà Đại Thế Kỷ</i><i>📦 Kho hàng cá nhân</i></small>'],['khach','🤝 Khách'],['cc','🧰 Công cụ']].map(([k,l])=>`<button class="${seg===k?'on':''} ${k}" data-a="seg" data-v="viec:${k}">${l}</button>`).join('')}</div>`)+(seg==='kho'?khoPart(a):seg==='khach'?khachPart(a):surveyTasksCard(a)+featGrid(a))};
+TAB.viec=a=>{if(!U.kf&&a.g.myKf)U.kf=JSON.parse(JSON.stringify(a.g.myKf));const cg88=a.role==='cg';let seg=U.seg.viec||'kho';if(!cg88&&(seg==='chu'||seg==='ctv'))seg='kho';if(cg88&&(seg==='chu'||seg==='ctv'))return seg88Nav(seg)+(seg==='chu'?chu88Part(a):ctv88Part(a));return (cg88?seg88Nav(seg):`<div class="seg big viec123">${[['kho','<span class="kt141">🏠 Kho nhà<b class="kv141">▼</b></span><small><i>📦 Kho hàng cá nhân</i></small>'],['khach','🤝 Khách'],['cc','🧰 Công cụ']].map(([k,l])=>`<button class="${seg===k?'on':''} ${k}" data-a="seg" data-v="viec:${k}">${l}</button>`).join('')}</div>`)+(seg==='kho'?khoPart(a):seg==='khach'?khachPart(a):surveyTasksCard(a)+featGrid(a))};
 const gcOn=h=>!!(h&&h.gc&&h.gc.from>h.p&&daysSince2(h.gc.d)<=30);
 const gcAmt=(h,sh)=>{const d=Math.round((h.gc.from-h.p)*1000)/1000;return d<1?Math.round(d*1000)+(sh?'tr':' triệu'):nf(Math.round(d*100)/100)+' tỷ'};
 const khuList=()=>[...new Set(QUAN.concat((S.kho||[]).map(h=>h.q).filter(Boolean)))];
@@ -3380,12 +3383,10 @@ function dtkCard(a){const lk=(S.dtk&&S.dtk.link)||'';const n=S.kho.filter(h=>h.s
 function khoPart(a){const f=U.kf||(U.kf={});const L=khoList(a);const good=S.kho.filter(h=>cheap(h)>=.1).length;const mk=a.g.myKf;const gcMine=S.kho.filter(h=>gcOn(h)&&(!mk||((!(mk.q||[]).length||mk.q.includes(h.q))&&(mk.seg==null||mk.seg<0||tierIdx(h.p)===mk.seg))));
  return `${pk72Card(a)}
   ${f.cl?`<div class="note ok between"><span>Đang lọc căn hợp với <b>${esc(f.cl)}</b></span><button class="link" data-a="kf" data-v="cl:">Bỏ lọc</button></div>`:''}
-  ${dlFormPart()}
-  ${dlResultsPart()}
   ${kfFormPart(a,L)}
   ${dtkInlinePart()}
   ${U.dtkTong&&U.dtkTong.inline===true?'<div class="kicker" style="margin:6px 2px">Căn trong Kho</div>':''}
- ${L.map(h=>uu72Card(h,a)).join('')||(khoDs(true).length?'<p class="sub">Không có căn nào, thử bỏ bớt bộ lọc nha.</p>':'<div class="note">📦 Kho hàng cá nhân của bạn còn trống. Lọc nhà ở trên, căn nào ưng bấm <b>➕ Thêm vào Kho</b> là căn đó vào đây. Chỉ mình bạn thấy Kho này.</div>')}`}
+ ${L.map(h=>uu72Card(h,a)).join('')||(khoDs(true).length?'<p class="sub">Không có căn nào, thử bỏ bớt bộ lọc nha.</p>':'<div class="note">📦 Kho hàng cá nhân của bạn còn trống. Lọc nhà ở tab <b>🔎 Nguồn nhà</b>, căn nào ưng bấm <b>➕ Thêm vào Kho</b> là căn đó vào đây. Chỉ mình bạn thấy Kho này.</div>')}`}
 /* ===== v30: Lọc nhà Đại Thế Kỷ giống web ĐTK (Di, 15/11/2026) =====
    Bộ lọc (Hình 1) → danh sách (Hình 2) → chi tiết (Hình 3-5): nội dung AI đã lọc + Copy,
    hình nhà (bỏ selfie) + tải hình, người ký gọn (Hình, Tên, Phòng, Facebook, Zalo). */
@@ -3442,6 +3443,7 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
  else if(k==='kw'||k==='serial')f[k]=e.target.value});
 function dlSel(k,ph,opts,cur){return `<select class="in" data-dl="${k}" aria-label="${ph}"><option value="">${ph}</option>${opts.map(o=>`<option value="${esc(String(o.value))}" ${String(cur)===String(o.value)?'selected':''}>${esc(o.title)}</option>`).join('')}</select>`}
 function dlMulti(k,ph,opts,cur,dis){cur=(cur||[]).map(String);const n=cur.length;return `<details class="dlm${dis?' dis':''}" data-k="dl-${k}"><summary class="in">${n?esc(opts.filter(o=>cur.includes(String(o.id))).map(o=>o.name).slice(0,2).join(', '))+(n>2?' +'+(n-2):''):ph}</summary><div class="dlmb">${opts.length?opts.map(o=>`<label><input type="checkbox" data-a="dlTog" data-v="${k}:${o.id}" ${cur.includes(String(o.id))?'checked':''}> ${esc(o.name)}</label>`).join(''):'<div class="sub">Chưa có danh sách</div>'}</div></details>`}
+TAB.nguon=a=>`<div class="nguon215">${dlFormPart()}${dlResultsPart()}</div>`;
 function dlFormPart(){const d=dlS(),f=d.f,tc=d.tc;dlTcLoad();
  const head=`<button class="dlhead" data-a="dlOpen"><span>🔎 <b>Lọc nhà Đại Thế Kỷ</b><small>Gõ thông số như nói chuyện · Hướng · Quận · Giá…</small></span><b>${d.mo?'▲':'▼'}</b></button>`;
  if(!d.mo)return `<div class="card dlcard">${head}</div>`;
@@ -4245,7 +4247,7 @@ A.vdIcs=v=>{const l=(S.vanDong.lich||[]).find(x=>x.id===+v);if(!l)return;const d
 function khoLuuCard(a){const mine=(S.kho||[]).filter(khoCuaToi);const tat=(S.kho||[]).length;khoNapHinh(mine.slice(0,3));
  const the=h=>{const im=khoAnhCua(h)[0];return `<button class="kl-it" data-a="sheet" data-v="khoXem:${esc(h.id)}">${im?`<img src="${esc(im.url)}" alt="" loading="lazy">`:`<span class="kl-ic">${h.type==='Nhà mặt tiền'?'🏬':h.type==='Nhà nát, đất'?'🏚️':'🏠'}</span>`}<b class="num">${nf(h.p)} tỷ</b><span>${esc(h.q||h.addr||'')}</span></button>`};
  return `<div class="card kholuu"><div class="between" style="gap:8px"><div class="row" style="gap:10px;min-width:0"><span class="kl-logo">📦</span><div style="min-width:0"><b class="kl-t">Kho nhà đã lưu</b><div class="sub">${mine.length?mine.length+' căn bạn đã lưu':'Bạn chưa lưu căn nào'} · cả phòng ${tat} căn</div></div></div><button class="btn sm" style="white-space:nowrap;flex-shrink:0" data-a="sheet" data-v="dlKho:mine">Xem ›</button></div>
- ${mine.length?`<div class="kl-ds">${mine.slice(0,3).map(the).join('')}</div>`:`<p class="sub" style="margin:8px 0 0">Lọc nhà Đại Thế Kỷ bên dưới, căn nào ưng thì bấm <b>➕ Thêm vào Kho</b> là căn đó nằm ở đây.</p>`}</div>`}
+ ${mine.length?`<div class="kl-ds">${mine.slice(0,3).map(the).join('')}</div>`:`<p class="sub" style="margin:8px 0 0">Lọc nhà Đại Thế Kỷ ở tab <b>🔎 Nguồn nhà</b>, căn nào ưng thì bấm <b>➕ Thêm vào Kho</b> là căn đó nằm ở đây.</p>`}</div>`}
 function kfMulti(cur){cur=cur||[];const ds=khuList();return `<details class="dlm" data-k="kf-q"><summary class="in">${cur.length?esc(cur.slice(0,2).join(', '))+(cur.length>2?' +'+(cur.length-2):''):'📍 Khu vực'}</summary><div class="dlmb">${ds.map(q=>`<label><input type="checkbox" data-a="kf" data-v="q:${esc(q)}" ${cur.includes(q)?'checked':''}> ${esc(q)}</label>`).join('')}</div></details>`}
 function kfFormPart(a,L){const f=U.kf||(U.kf={});const nLoc=(f.q||[]).length+((f.seg!=null&&f.seg>=0)?1:0)+(f.loai?1:0)+(f.gc?1:0)+((f.min||0)>0?1:0)+(String(f.kw||'').trim()?1:0);
  const head=`<button class="dlhead" data-a="kfOpen" aria-expanded="${f.mo?'true':'false'}"><span>📦 <b>Kho hàng cá nhân</b><small>${L.length} căn của bạn${nLoc?' · đang lọc '+nLoc+' mục':''} · Khu vực · Phân khúc · Loại nhà</small></span><b>${f.mo?'▲':'▼'}</b></button>`;
@@ -4256,7 +4258,7 @@ function kfFormPart(a,L){const f=U.kf||(U.kf={});const nLoc=(f.q||[]).length+((f
   <div class="grid2"><select class="in" data-kf="loai" aria-label="Loại nhà"><option value="">🏠 Loại nhà</option>${['Nhà phố hẻm','Nhà mặt tiền','Nhà nát, đất'].map(t=>`<option ${f.loai===t?'selected':''}>${t}</option>`).join('')}</select><select class="in" id="kmin" data-kf="min" aria-label="Thấp hơn định giá">${[[0,'📉 Định giá'],[.05,'Rẻ hơn 5%'],[.1,'Rẻ hơn 10%']].map(([v,l])=>`<option value="${v}" ${(f.min||0)==v?'selected':''}>${l}</option>`).join('')}</select></div>
   <div class="grid2"><select class="in" id="kso" data-kf="so" aria-label="Sắp xếp">${[['cheap','↕️ Rẻ nhất'],['new','↕️ Mới đăng'],['price','↕️ Giá tăng']].map(([v,l])=>`<option value="${v}" ${(f.so||'cheap')===v?'selected':''}>${l}</option>`).join('')}</select><button class="btn ghost ${f.gc?'on gcon':''}" style="min-height:48px" data-a="kf" data-v="gc:">🔻 Giảm chào (${S.kho.filter(gcOn).length})${f.gc?' ✓':''}</button></div>
   <div class="grid2"><button class="btn ghost" data-a="kfReset">Xoá lọc</button><button class="btn ghost" data-a="kfMine">⭐ Lưu làm của tôi</button></div>
-  <div class="sub"><b>${L.length}</b> căn trong Kho phù hợp. Muốn tìm nhà mới thì dùng khung <b>🔎 Lọc nhà Đại Thế Kỷ</b> ở trên nha.</div></div></div>`}
+  <div class="sub"><b>${L.length}</b> căn trong Kho phù hợp. Muốn tìm nhà mới thì qua tab <b>🔎 Nguồn nhà</b> nha.</div></div></div>`}
 A.kfOpen=()=>{const f=U.kf||(U.kf={});f.mo=!f.mo;render()};
 A.kfReset=()=>{const mo=U.kf&&U.kf.mo;U.kf={mo};render()};
 /* giữ ô chọn nhiều (details) đang mở sau khi vẽ lại màn hình */
@@ -5211,7 +5213,7 @@ A.bau87=v=>{const m=me();const i=v.lastIndexOf('|');const em=v.slice(0,i),d=+v.s
 {const _j=A.joinGroup;A.joinGroup=v=>{const g=S.groups.find(q=>q.id===v);if(g&&g.members.length>=DOI87_MAX){toast('Đội đã đủ 6 người');return}return _j(v)}}
 
 /* ===== v88 CG-ĐC: tin đã lên Cổng trại, Kho nhà CG-ĐC quản lý (AI tìm căn trên ĐTK), Chủ, Cộng tác viên ===== */
-function seg88Nav(seg){return `<div class="seg88 k123">${[['kho','🏠','Kho nhà<small><i>🔎 Lọc nhà ĐTK</i><i>📦 Kho hàng</i></small>'],['khach','🤝','Khách'],['chu','🔑','Chủ'],['ctv','🙋','Cộng tác viên'],['cc','🧰','Công cụ']].map(([k,i,l])=>`<button class="${seg===k?'on':''} ${k}" data-a="seg" data-v="viec:${k}"><span class="i">${i}</span>${l}</button>`).join('')}</div>`}
+function seg88Nav(seg){return `<div class="seg88 k123">${[['kho','🏠','Kho nhà<small><i>📦 Kho hàng</i></small>'],['khach','🤝','Khách'],['chu','🔑','Chủ'],['ctv','🙋','Cộng tác viên'],['cc','🧰','Công cụ']].map(([k,i,l])=>`<button class="${seg===k?'on':''} ${k}" data-a="seg" data-v="viec:${k}"><span class="i">${i}</span>${l}</button>`).join('')}</div>`}
 const hs88=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h};const gio88=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function ngay88(c){return c.t?gio88(c.t)+' · '+fmtD(c.d):fmtD(c.d)}
 function hqua88(){const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')}
