@@ -8058,7 +8058,7 @@ const DK160_SEL='[data-a="sheet"][data-v="post"],[data-a="goTask"][data-v="post"
  +L.map(x=>x+'.btn::after').join(',')+'{content:" · Sắp mở";font-size:.85em;font-weight:600}';
  document.head.appendChild(st);document.documentElement.classList.add('dk160')})();
 /* v201 (Di 19/12): mở Đăng tin cho tài khoản test — chỉ 4 kênh Facebook, Instagram, Threads, YouTube */
-const DK201_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406','304e6d1f-0534-4613-9a90-a4e9ffe8508b']);/* Trợ lý Di + CTV Em Di — mở cho ai thì thêm id vào đây */
+const DK201_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406','304e6d1f-0534-4613-9a90-a4e9ffe8508b','1bc606ee-c7b8-4206-b60c-114ff271d4a1']);/* + Sếp Vinh (20/12) *//* Trợ lý Di + CTV Em Di — mở cho ai thì thêm id vào đây */
 const DK201_NT=['facebook_page','instagram','threads'];/* v202: Đăng tin chỉ là đăng bài viết → bỏ YouTube + bỏ chọn Video */
 const dk201=()=>{let a=null;try{a=me()}catch(e){}return !!(a&&DK201_MO.has(String(a.id)))};
 function laNguoiDuyet160(tk){try{if(!tk)return false;const b=tk.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(atob(b+'==='.slice((b.length+3)%4)));if(j.sub&&DK201_MO.has(String(j.sub)))return true;return Array.isArray(j.amr)&&j.amr.some(x=>x&&(x.method==='password'||x==='password'))}catch(e){return false}}
@@ -8540,7 +8540,7 @@ setInterval(()=>{const w=document.getElementById('ev197');if(!w)return;let a=nul
 /* ===== /v197 ===== */
 
 /* ===== v198 (Di 18/12): Edit video tự động ra Trang chủ, nằm kế ô "Đăng tin", KHOÁ — chỉ tài khoản Trợ lý Di mở được ===== */
-const EV198_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406','304e6d1f-0534-4613-9a90-a4e9ffe8508b']);/* Trợ lý Di + CTV Em Di (18/12) — muốn mở cho ai thì thêm id vào đây */
+const EV198_MO=new Set(['8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406','304e6d1f-0534-4613-9a90-a4e9ffe8508b','1bc606ee-c7b8-4206-b60c-114ff271d4a1']);/* Trợ lý Di + CTV Em Di (18/12) — muốn mở cho ai thì thêm id vào đây */
 /* v200 (18/12): ai được mở Edit video do Admin Edit video quyết (bảng ev_ho_so, gộp vào Supabase Hoa Vinh City); chưa đọc được thì theo EV198_MO */
 let EV200_MO=null,EV200_ID='';
 async function ev200Doc(){if(!sb)return;let a=null;try{a=me()}catch(e){}const id=a&&String(a.id||'');if(!id||id===EV200_ID)return;EV200_ID=id;
