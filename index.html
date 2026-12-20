@@ -8512,6 +8512,15 @@ async function luuHinh193(h,ct){const bk=ct.bk||{};const im=Array.isArray(bk.ima
  const tot=im.filter((x,i)=>!ct.hn||ct.hn[i]!==false);h.dtkIt=Object.assign({},h.dtkIt,{images:(tot.length?tot:im).slice(0,12)});render();
  if(sb_co()&&h.dbId){const {error}=await sb.from('nha').update({dtk:h.dtkIt}).eq('id',h.dbId);if(error)console.warn('[v193] luu hinh',error)}else save()}
 {const o=SH.dlCt;SH.dlCt=function(){const x=o.apply(this,arguments);const c=U.dlCt;if(c&&c.kho193&&x&&x.h){x.h=x.h.replace(/<div class="note ok" style="margin-top:12px;text-align:center">✅ Đã thêm vào Kho<\/div>|<button class="btn gold full" style="margin-top:12px" data-a="dlAdd" data-v="[^"]*">➕ Thêm căn này vào Kho<\/button>/,'<div class="note ok" style="margin-top:12px;text-align:center">📦 Căn này đang nằm trong Kho hàng cá nhân của bạn</div>')}return x}}
+/* v214 (Di 20/12): căn đã có trong Kho hàng cá nhân thì nút Thêm vào Kho đổi thành Đã có trong Kho, bấm lại không thêm trùng */
+function kho214Chu(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'')}
+function kho214Co(it){if(!it||!LIVE.me)return null;const id=String(it.id||it._id||'');let o={};try{o=dtkToO(it)||{}}catch(e){}
+ const a=kho214Chu(o.addr),p=+o.p||0;
+ return (S.kho||[]).find(h=>h&&h.byId===LIVE.me.id&&((id&&h.dtkIt&&String(h.dtkIt.id)===id)||(a&&kho214Chu(h.addr)===a&&(!p||!h.p||Math.abs(h.p-p)<=0.05*Math.max(h.p,p)))))||null}
+{const o=A.dtkTongAdd;A.dtkTongAdd=function(v){const d=U.dtkTong||{};const it=(d.list||[])[+v];
+ if(it&&kho214Co(it)){(d.da||(d.da={}))[+v]=1;toast('📦 Căn này đã có trong Kho hàng cá nhân rồi nha');render();return}return o.apply(this,arguments)}}
+{const o=SH.dlCt;SH.dlCt=function(){const x=o.apply(this,arguments);const c=U.dlCt;if(c&&!c.kho193&&x&&x.h){const it=c.it||c.bk;
+ if(kho214Co(it))x.h=x.h.replace(/<div class="note ok" style="margin-top:12px;text-align:center">✅ Đã thêm vào Kho<\/div>|<button class="btn gold full" style="margin-top:12px" data-a="dlAdd" data-v="[^"]*">➕ Thêm căn này vào Kho<\/button>/,'<div class="note ok" style="margin-top:12px;text-align:center">✅ Đã có trong Kho hàng cá nhân</div>')}return x}}
 {const st=document.createElement('style');st.textContent='.kho193 .uu72{margin:-2px 0 8px}';document.head.appendChild(st)}
 /* ===== /v193 ===== */
 
