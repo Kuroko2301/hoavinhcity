@@ -1045,6 +1045,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .seg88.s216 button.on{background:linear-gradient(160deg,#C8202A,#7E1015);color:#FFF3C4;box-shadow:0 0 0 2px #F2C14E}
 @media (max-width:360px){.seg216 button b{font-size:14.5px}}
 </style>
+<style>/*v217 Kho chọn khu vực*/
+.kq217{display:flex;flex-wrap:wrap;gap:8px}
+.kq217 button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(242,193,78,.5);background:transparent;color:var(--ink);font:700 14.5px/1.1 var(--f-body);cursor:pointer}
+.kq217 button i{font-style:normal;font-size:12px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(242,193,78,.2)}
+.kq217 button.on{background:linear-gradient(160deg,#C8202A,#7E1015);color:#FFF3C4;border-color:#F2C14E}
+.kq217 button.on i{background:#F2C14E;color:#7A1212}
+</style>
 <script>/* v196 hộp đen báo lỗi */(function(){var U='https://tvyitklexxtcbjyzjifp.supabase.co/rest/v1/loi_app',K='sb_publishable_0sg-ypz1pOpBlouvkg-XqA_kB6WHKzv',q=[],da={},dem=0,hen=null;
 function tk(){try{var s=JSON.parse(localStorage.getItem('hoavinh-phien-dang-nhap')||'null');return s&&(s.access_token||(s.currentSession&&s.currentSession.access_token))||null}catch(e){return null}}
 function gui(giu){if(!q.length)return;var ds=q.splice(0,q.length),t=tk();try{fetch(U,{method:'POST',keepalive:!!giu,headers:{'apikey':K,'Authorization':'Bearer '+(t||K),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(ds)}).catch(function(){})}catch(e){}}
@@ -3375,7 +3382,7 @@ A.tab2kho=v=>{U.tab='viec';U.seg.viec='kho';U.kf=U.kf||{};U.kf.cl=v;window.scrol
 /* --- Công việc: Kho nhà / Khách / Công cụ --- */
 TAB.ql=a=>{const L=QL[a.role]||[];const k=L.some(x=>x[0]===U.seg.ql)?U.seg.ql:L[0][0];
  return `<div class="seg big">${L.map(([x,l])=>`<button class="${k===x?'on':''}" data-a="seg" data-v="ql:${x}">${l}</button>`).join('')}</div>`+TAB[k](a)};
-TAB.viec=a=>{if(!U.kf&&a.g.myKf)U.kf=JSON.parse(JSON.stringify(a.g.myKf));const cg88=a.role==='cg';let seg=U.seg.viec||'kho';if(!cg88&&(seg==='chu'||seg==='ctv'))seg='kho';if(cg88&&(seg==='chu'||seg==='ctv'))return seg88Nav(seg)+(seg==='chu'?chu88Part(a):ctv88Part(a));return (cg88?seg88Nav(seg):`<div class="seg216">${[['kho','📦','Kho hàng cá nhân'],['khach','🤝','Khách'],['cc','🧰','Công cụ']].map(([k,i,l])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="viec:${k}"><span class="i">${i}</span><b>${l}</b></button>`).join('')}</div>`)+(seg==='kho'?khoPart(a):seg==='khach'?khachPart(a):surveyTasksCard(a)+featGrid(a))};
+TAB.viec=a=>{if(!U.kf)U.kf={};const cg88=a.role==='cg';let seg=U.seg.viec||'kho';if(!cg88&&(seg==='chu'||seg==='ctv'))seg='kho';if(cg88&&(seg==='chu'||seg==='ctv'))return seg88Nav(seg)+(seg==='chu'?chu88Part(a):ctv88Part(a));return (cg88?seg88Nav(seg):`<div class="seg216">${[['kho','📦','Kho hàng cá nhân'],['khach','🤝','Khách'],['cc','🧰','Công cụ']].map(([k,i,l])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="viec:${k}"><span class="i">${i}</span><b>${l}</b></button>`).join('')}</div>`)+(seg==='kho'?khoPart(a):seg==='khach'?khachPart(a):surveyTasksCard(a)+featGrid(a))};
 const gcOn=h=>!!(h&&h.gc&&h.gc.from>h.p&&daysSince2(h.gc.d)<=30);
 const gcAmt=(h,sh)=>{const d=Math.round((h.gc.from-h.p)*1000)/1000;return d<1?Math.round(d*1000)+(sh?'tr':' triệu'):nf(Math.round(d*100)/100)+' tỷ'};
 const khuList=()=>[...new Set(QUAN.concat((S.kho||[]).map(h=>h.q).filter(Boolean)))];
@@ -3397,7 +3404,7 @@ function khoPart(a){const f=U.kf||(U.kf={});const L=khoList(a);const good=S.kho.
   ${kfFormPart(a,L)}
   ${dtkInlinePart()}
   ${U.dtkTong&&U.dtkTong.inline===true?'<div class="kicker" style="margin:6px 2px">Căn trong Kho</div>':''}
- ${L.map(h=>uu72Card(h,a)).join('')||(khoDs(true).length?'<p class="sub">Không có căn nào, thử bỏ bớt bộ lọc nha.</p>':'<div class="note">📦 Kho hàng cá nhân của bạn còn trống. Lọc nhà ở tab <b>🔎 Nguồn nhà</b>, căn nào ưng bấm <b>➕ Thêm vào Kho</b> là căn đó vào đây. Chỉ mình bạn thấy Kho này.</div>')}`}
+ ${!(f.mo||f.cl)?'':L.map(h=>uu72Card(h,a)).join('')||(khoDs(true).length?'<p class="sub">Không có căn nào, thử bỏ bớt bộ lọc nha.</p>':'<div class="note">📦 Kho hàng cá nhân của bạn còn trống. Lọc nhà ở tab <b>🔎 Nguồn nhà</b>, căn nào ưng bấm <b>➕ Thêm vào Kho</b> là căn đó vào đây. Chỉ mình bạn thấy Kho này.</div>')}`}
 /* ===== v30: Lọc nhà Đại Thế Kỷ giống web ĐTK (Di, 15/11/2026) =====
    Bộ lọc (Hình 1) → danh sách (Hình 2) → chi tiết (Hình 3-5): nội dung AI đã lọc + Copy,
    hình nhà (bỏ selfie) + tải hình, người ký gọn (Hình, Tên, Phòng, Facebook, Zalo). */
@@ -4260,16 +4267,13 @@ function khoLuuCard(a){const mine=(S.kho||[]).filter(khoCuaToi);const tat=(S.kho
  return `<div class="card kholuu"><div class="between" style="gap:8px"><div class="row" style="gap:10px;min-width:0"><span class="kl-logo">📦</span><div style="min-width:0"><b class="kl-t">Kho nhà đã lưu</b><div class="sub">${mine.length?mine.length+' căn bạn đã lưu':'Bạn chưa lưu căn nào'} · cả phòng ${tat} căn</div></div></div><button class="btn sm" style="white-space:nowrap;flex-shrink:0" data-a="sheet" data-v="dlKho:mine">Xem ›</button></div>
  ${mine.length?`<div class="kl-ds">${mine.slice(0,3).map(the).join('')}</div>`:`<p class="sub" style="margin:8px 0 0">Lọc nhà Đại Thế Kỷ ở tab <b>🔎 Nguồn nhà</b>, căn nào ưng thì bấm <b>➕ Thêm vào Kho</b> là căn đó nằm ở đây.</p>`}</div>`}
 function kfMulti(cur){cur=cur||[];const ds=khuList();return `<details class="dlm" data-k="kf-q"><summary class="in">${cur.length?esc(cur.slice(0,2).join(', '))+(cur.length>2?' +'+(cur.length-2):''):'📍 Khu vực'}</summary><div class="dlmb">${ds.map(q=>`<label><input type="checkbox" data-a="kf" data-v="q:${esc(q)}" ${cur.includes(q)?'checked':''}> ${esc(q)}</label>`).join('')}</div></details>`}
-function kfFormPart(a,L){const f=U.kf||(U.kf={});const nLoc=(f.q||[]).length+((f.seg!=null&&f.seg>=0)?1:0)+(f.loai?1:0)+(f.gc?1:0)+((f.min||0)>0?1:0)+(String(f.kw||'').trim()?1:0);
- const head=`<button class="dlhead" data-a="kfOpen" aria-expanded="${f.mo?'true':'false'}"><span>📦 <b>Kho hàng cá nhân</b><small>${L.length} căn của bạn${nLoc?' · đang lọc '+nLoc+' mục':''} · Khu vực · Phân khúc · Loại nhà</small></span><b>${f.mo?'▲':'▼'}</b></button>`;
+function kfFormPart(a,L){const f=U.kf||(U.kf={});const qs=f.q||[];
+ const cua=(S.kho||[]).filter(khoCuaToi);const dem={};cua.forEach(h=>{const q=h.q||'Khác';dem[q]=(dem[q]||0)+1});const ds=Object.keys(dem).sort((x,y)=>dem[y]-dem[x]||x.localeCompare(y,'vi'));const tong=cua.length;
+ const head=`<button class="dlhead" data-a="kfOpen" aria-expanded="${f.mo?'true':'false'}"><span>📦 <b>Kho hàng cá nhân</b><small>${tong} căn của bạn${qs.length?' · đang xem '+esc(qs.join(', ')):' · bấm để chọn khu vực'}</small></span><b>${f.mo?'▲':'▼'}</b></button>`;
  if(!f.mo)return `<div class="card dlcard kfcard">${head}</div>`;
- return `<div class="card dlcard kfcard">${head}<div class="dlbody">${a.g.myKf?`<div class="note ok" style="margin:0">⭐ Của bạn: <b>${esc(myKfTxt(a.g.myKf))}</b></div>`:''}
-  <div class="dltm"><span aria-hidden="true">🔍</span><input class="in" id="kkw" data-kf="kw" value="${esc(f.kw||'')}" placeholder="Tìm thông số: Tân Bình 4x15 hẻm xe hơi…" aria-label="Tìm thông số nhà trong Kho"></div>
-  <div class="grid2">${kfMulti(f.q)}<select class="in" data-kf="seg" aria-label="Phân khúc"><option value="">💰 Mọi giá</option>${TIERS.map((t,i)=>`<option value="${i}" ${f.seg===i?'selected':''}>${esc(t[1])}</option>`).join('')}</select></div>
-  <div class="grid2"><select class="in" data-kf="loai" aria-label="Loại nhà"><option value="">🏠 Loại nhà</option>${['Nhà phố hẻm','Nhà mặt tiền','Nhà nát, đất'].map(t=>`<option ${f.loai===t?'selected':''}>${t}</option>`).join('')}</select><select class="in" id="kmin" data-kf="min" aria-label="Thấp hơn định giá">${[[0,'📉 Định giá'],[.05,'Rẻ hơn 5%'],[.1,'Rẻ hơn 10%']].map(([v,l])=>`<option value="${v}" ${(f.min||0)==v?'selected':''}>${l}</option>`).join('')}</select></div>
-  <div class="grid2"><select class="in" id="kso" data-kf="so" aria-label="Sắp xếp">${[['cheap','↕️ Rẻ nhất'],['new','↕️ Mới đăng'],['price','↕️ Giá tăng']].map(([v,l])=>`<option value="${v}" ${(f.so||'cheap')===v?'selected':''}>${l}</option>`).join('')}</select><button class="btn ghost ${f.gc?'on gcon':''}" style="min-height:48px" data-a="kf" data-v="gc:">🔻 Giảm chào (${S.kho.filter(gcOn).length})${f.gc?' ✓':''}</button></div>
-  <div class="grid2"><button class="btn ghost" data-a="kfReset">Xoá lọc</button><button class="btn ghost" data-a="kfMine">⭐ Lưu làm của tôi</button></div>
-  <div class="sub"><b>${L.length}</b> căn trong Kho phù hợp. Muốn tìm nhà mới thì qua tab <b>🔎 Nguồn nhà</b> nha.</div></div></div>`}
+ return `<div class="card dlcard kfcard">${head}<div class="dlbody"><div class="kq217" role="group" aria-label="Chọn khu vực trong Kho">
+  <button class="${qs.length?'':'on'}" data-a="kfReset">Tất cả <i>${tong}</i></button>${ds.map(q=>`<button class="${qs.includes(q)?'on':''}" data-a="kf" data-v="q:${esc(q)}">📍 ${esc(q)} <i>${dem[q]}</i></button>`).join('')}</div>
+  ${tong?`<div class="sub"><b>${L.length}</b> căn${qs.length?' ở '+esc(qs.join(', ')):''}. Muốn tìm nhà mới thì qua tab <b>🔎 Nguồn nhà</b> nha.</div>`:''}</div></div>`}
 A.kfOpen=()=>{const f=U.kf||(U.kf={});f.mo=!f.mo;render()};
 A.kfReset=()=>{const mo=U.kf&&U.kf.mo;U.kf={mo};render()};
 /* giữ ô chọn nhiều (details) đang mở sau khi vẽ lại màn hình */
