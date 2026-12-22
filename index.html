@@ -8590,9 +8590,8 @@ window.addEventListener('message',async e=>{const f=document.querySelector('#ev1
 
 ;/* ===== v219 Quản lý khách THUÊ (Di 22/12/2026) — trong Đầu nguồn Nhà Thuê, mọi vai hasCtv =====
    Danh sách riêng a.g.khThue, không lẫn khách mua a.g.clients và không tính điểm thi đua. Giá: triệu/tháng. Nhà khớp lấy từ bảng nha_thue. */
-const STG219=[['gui','Tương tác gửi nhà'],['cham','Chăm khách'],['xem','Dẫn xem nhà'],['tl','Đàm phán'],['coc','Ký hợp đồng thuê']];
 const GHI219_PH='Ví dụ: nhà 4 người, cần 3 phòng ngủ, hẻm xe hơi, có nội thất, dọn vào đầu tháng';
-function kt219U(){return U.kt219||(U.kt219={st:'all',f:null,d:null,mo:null,nh:null,xem:null,xoa:null,gy:{},hien:{}})}
+function kt219U(){return U.kt219||(U.kt219={f:null,d:null,mo:null,nh:null,xem:null,xoa:null,gy:{},hien:{}})}
 function kt219L(a){a=a||me();if(!a||!a.g)return [];return Array.isArray(a.g.khThue)?a.g.khThue:(a.g.khThue=[])}
 const kt219K=id=>kt219L().find(c=>c.id===id);
 const so219=x=>{const t=parseFloat(String(x==null?'':x).replace(/\s/g,'').replace(',','.'));return isFinite(t)&&t>0?t:0};
@@ -8635,33 +8634,27 @@ A.kt219Gui=v=>{const [id,k]=v.split('|');const c=kt219K(id);if(!c)return;const v
 {const o=SH.nt179;SH.nt179=function(){const x=o.apply(this,arguments);if(x&&x.h&&U.nt179&&U.nt179.veKt)x.h=x.h.replace('‹ Về danh sách nhà thuê','‹ Về khách thuê');return x}}
 /* ---- màn chính: y phần Khách ở Công việc ---- */
 SH.kt219=()=>{const a=me();if(!a||!hasCtv(a))return {t:'🤝 Khách thuê',h:'<p class="sub">Dành cho anh em trong phòng.</p>'};nap219();
- const u=kt219U();const all=kt219L(a);const st=u.st;const cs=all.filter(c=>!c.chot&&(st==='all'||c.stage===st)).slice().reverse();const care=den219(a);const nChot=all.filter(c=>c.chot).length;
+ const all=kt219L(a);const cs=all.filter(c=>!c.chot).slice().reverse();const care=den219(a);const nChot=all.filter(c=>c.chot).length;
  return {t:'🤝 Khách thuê',h:`<button class="link" data-a="sheet" data-v="nt179">← Nhà thuê</button><div class="stack" style="gap:12px">
- <div class="funnel">${STG219.map(([k,l])=>`<button class="${st===k?'on':''}" data-a="kt219St" data-v="${k}"><b class="num">${all.filter(c=>!c.chot&&c.stage===k).length}</b><span>${l}</span></button>`).join('')}<button class="tong ${st==='all'?'on':''}" data-a="kt219St" data-v="all"><b class="num">${all.length}</b><span>Tổng khách</span></button></div>
  ${care.length?`<div class="note warn" style="margin:0">💛 <b>${care.length} khách đến hẹn chăm</b> (${CHAM_NGAY} ngày chưa liên hệ): ${care.slice(0,3).map(c=>esc(c.name)).join(', ')}${care.length>3?'…':''}</div>`:''}
  <div class="grid2 ql78row"><button class="btn" data-a="kt219Moi">＋ Thêm khách</button><button class="btn ghost ql78b" data-a="kt219MoQl">📋 Quản lý khách${nChot?` <b>🎉 ${nChot}</b>`:''}</button></div>
- ${st!=='all'?'<button class="btn ghost sm" data-a="kt219St" data-v="all">Xem tất cả giai đoạn</button>':''}
- ${cs.map(the219).join('')||`<p class="sub">${all.length?'Chưa có khách ở bước này.':'Chưa có khách thuê nào. Bấm ＋ Thêm khách để bắt đầu nha.'}</p>`}</div>`}};
-A.kt219St=v=>{kt219U().st=v;render()};
+ ${cs.map(the219).join('')||`<p class="sub">${all.length?'Không còn khách nào đang chăm. Khách đã chốt nằm trong 📋 Quản lý khách.':'Chưa có khách thuê nào. Bấm ＋ Thêm khách để bắt đầu nha.'}</p>`}</div>`}};
 function nhac219(c){const o=c.hd;if(!o)return '';const p=(d,l)=>{const n=dDiff(d);return n==null?'':`<span class="pill ${n<0?'':n<=3?'warn':''}">${l}: ${n<0?'đã qua '+(-n)+' ngày':n===0?'hôm nay':'còn '+n+' ngày'}</span>`};
  const h=p(o.ky,'✍️ Ký hợp đồng')+p(o.het,'📅 Hết hạn thuê');return h?`<div class="row wrap" style="gap:6px;margin-top:8px">${h}</div>`:''}
-function the219(c){const u=kt219U();const i=Math.max(0,STG219.findIndex(s=>s[0]===c.stage)),ds=c.last?daysSince2(c.last):0,xong=c.stage==='coc',can=!xong&&ds>=CHAM_NGAY,so=khSo(c),tt=tt73(c),vg=c.vong||1,dk=u.mo&&u.mo.id===c.id,nh=u.nh===c.id,v=c.id;
+function the219(c){const u=kt219U();const ds=c.last?daysSince2(c.last):0,xong=c.stage==='coc',can=!xong&&ds>=CHAM_NGAY,so=khSo(c),tt=tt73(c),dk=u.mo&&u.mo.id===c.id,nh=u.nh===c.id,v=c.id;
  const nk=khop219(loc219(c)).length;
  return `<div class="card kcard k73${can?' kcham':''}" style="margin:0"><div class="k73top"><div style="min-width:0;flex:1"><div class="row" style="gap:4px 6px;flex-wrap:wrap"><button class="tt73 ${tt}" data-a="kt219Tt" data-v="${v}" title="Chạm để đổi trạng thái">${TT73[tt][0]} ${TT73[tt][1]}</button><b style="font-size:16px">${esc(c.name)}</b>${so?`<span class="sub num" style="white-space:nowrap">📱 ···${esc(so)}</span>`:''}</div>
-  <div class="sub" style="margin-top:4px">📍 ${esc(c.q||'Chưa ghi khu vực')} · Bước ${i+1}/5: ${STG219[i][1]}</div><div class="ns126r"><span class="sub">💰 ${esc(pk219(c)||'Chưa ghi giá thuê')}</span><button class="link" data-a="kt219Sua" data-v="${v}">✏️ Sửa thông tin</button></div>${c.ghi?`<div class="sub gh176">📝 ${esc(c.ghi.length>90?c.ghi.slice(0,90)+'…':c.ghi)}</div>`:''}</div>
-  <div class="k73st"><button class="v73" data-a="kt219Vong" data-v="${v}" title="Chạm để lên vòng tiếp"><small>VÒNG ${vg}/5</small><b>${VONG72_GON[vg]}</b></button>${i<4?`<button class="btn sm k73next" data-a="kt219Next" data-v="${v}">→ ${STG219[i+1][0]==='coc'?'Ký hợp đồng':STG219[i+1][0]==='gui'?'Gửi nhà':STG219[i+1][1]}</button>`:`<button class="btn sm k73next" data-a="kt219Hd" data-v="${v}">📝 Cọc & hợp đồng</button>`}</div></div>
- <div class="stepline">${STG219.map((s,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
- <div class="row wrap" style="gap:6px;margin-top:8px;align-items:center">${xong?'':`<span class="pill ${can?'warn':''}">${can?'⏰ Đến hẹn chăm · '+ds+' ngày':ds?ds+' ngày chưa liên hệ':'Đã liên hệ hôm nay'}</span>${ds?`<button class="link" data-a="kt219Cham" data-v="${v}">💛 Đã chăm hôm nay</button>`:''}`}${c.stage==='tl'?`<button class="link" data-a="kt219Dp" data-v="${v}">⚖️ Đàm phán</button>`:''}</div>
+  <div class="sub" style="margin-top:4px">📍 ${esc(c.q||'Chưa ghi khu vực')}</div><div class="ns126r"><span class="sub">💰 ${esc(pk219(c)||'Chưa ghi giá thuê')}</span><button class="link" data-a="kt219Sua" data-v="${v}">✏️ Sửa thông tin</button></div>${c.ghi?`<div class="sub gh176">📝 ${esc(c.ghi.length>90?c.ghi.slice(0,90)+'…':c.ghi)}</div>`:''}</div></div>
+ <div class="row wrap" style="gap:6px;margin-top:8px;align-items:center">${xong?'':`<span class="pill ${can?'warn':''}">${can?'⏰ Đến hẹn chăm · '+ds+' ngày':ds?ds+' ngày chưa liên hệ':'Đã liên hệ hôm nay'}</span>${ds?`<button class="link" data-a="kt219Cham" data-v="${v}">💛 Đã chăm hôm nay</button>`:''}`}</div>
  ${c.nhac?`<div class="nh73n">🔔 ${esc(c.nhac)}</div>`:''}
  <div class="k73btn"><button class="btn ghost sm" data-a="kt219Can" data-v="${v}">🏠 ${c.can1?'Căn khách hỏi ✓':'Căn đầu tiên khách hỏi'}</button><button class="btn ghost sm" data-a="sheet" data-v="kt219cv:${v}">🤖 Cố vấn chăm khách</button>
  <button class="btn sm ${dk?'on73':''}" data-a="kt219Dk" data-v="${v}">🚶 Dẫn khách ${dk?'▲':'▼'}</button><button class="btn ghost sm ${nh?'on73g':''}" data-a="kt219Nh" data-v="${v}">🔔 Nhắc nhở${c.nhac?' ✓':''}</button>
+ <button class="btn ghost sm" data-a="kt219Dp" data-v="${v}">⚖️ Đàm phán${c.tl?' ✓':''}</button><button class="btn ghost sm" data-a="kt219Hd" data-v="${v}">📝 Cọc & hợp đồng${c.hd?' ✓':''}</button>
  <button class="btn ${nk?'':'ghost '}sm" style="grid-column:1/-1" data-a="sheet" data-v="kt219kh:${v}">🎯 Nhà khớp khách${nk?` <b class="gui74n">${nk}</b>`:''}</button></div>
  ${nh?`<div class="nh73"><textarea class="in" id="kt219nh" rows="3" maxlength="600" placeholder="Lưu ý về khách này: gọi sau 18h, cần dọn vào trước ngày 1…">${esc(c.nhac||'')}</textarea><button class="btn full sm" style="margin-top:6px" data-a="kt219NhLuu" data-v="${v}">💾 Lưu nhắc nhở</button></div>`:''}
  ${dk?dan219(c):''}${nhac219(c)}</div>`}
 A.kt219Tt=v=>{const c=kt219K(v);if(!c)return;c.tt=TT73_NX[tt73(c)];c.ttTay=c.tt!=='lanh'?1:0;c.ttTu=0;save();render();toast(TT73[c.tt][0]+' '+c.name+': '+TT73[c.tt][1])};
-A.kt219Vong=v=>{const c=kt219K(v);if(!c)return;if((c.vong||1)>=5){toast(c.name+' đang ở vòng cuối rồi 👏');return}c.vong=(c.vong||1)+1;c.last=today();save();render();toast('👏 '+c.name+' lên Vòng '+c.vong+': '+VONG72_GON[c.vong])};
 A.kt219Cham=v=>{const c=kt219K(v);if(!c)return;c.last=today();if(c.tt==='lanh'&&c.ttTu){c.tt='nguoi';c.ttTu=0}save();render();toast('Đã ghi nhận chăm '+c.name+' hôm nay 💛')};
-A.kt219Next=v=>{const c=kt219K(v);if(!c)return;const i=STG219.findIndex(s=>s[0]===c.stage);if(i<0||i>=4)return;c.stage=STG219[i+1][0];c.last=today();save();if(c.stage==='tl'){A.kt219Dp(v);return}if(c.stage==='coc'){confetti();A.kt219Hd(v);return}toast(c.name+' chuyển sang '+STG219[i+1][1]);render()};
 A.kt219Nh=v=>{const u=kt219U();u.nh=u.nh===v?null:v;u.mo=null;render()};
 A.kt219NhLuu=v=>{const c=kt219K(v);if(!c)return;c.nhac=val('kt219nh').slice(0,600);kt219U().nh=null;save();render();toast(c.nhac?'🔔 Đã lưu nhắc nhở cho '+c.name:'Đã xoá nhắc nhở')};
 /* ---- ô nhập dùng chung: giữ chữ đang gõ trong u.d ---- */
@@ -8684,18 +8677,16 @@ function form219(){const u=kt219U();const d=u.d;
  ${quan219()}
  <div class="f">💰 Giá thuê khách muốn (triệu/tháng)</div><div class="grid2" style="margin-top:-6px">${in219('tu','Từ','10','inputmode="decimal"')}${in219('den','Đến','20','inputmode="decimal"')}</div>
  <label class="f" for="kt_ghi">📝 Ghi chú về khách <span class="sub" style="font-weight:600">(app dựa vào đây để xếp nhà hợp khách)</span><textarea class="in" id="kt_ghi" data-kt="ghi" rows="3" maxlength="500" placeholder="${GHI219_PH}">${esc(d.ghi||'')}</textarea></label>
- <div><div class="f" style="margin-bottom:6px">🌡️ Trạng thái khách</div><div class="ql78r">${['nong','nguoi','lanh'].map(t=>`<button type="button" class="ql78c${d.tt===t?' on':''}" data-a="kt219FTt" data-v="${t}" aria-pressed="${d.tt===t}">${TT73[t][0]} ${TT73[t][1]}</button>`).join('')}</div></div>
- <div><div class="f" style="margin-bottom:6px">🚶 Vòng dẫn khách</div><div class="v72pick">${[1,2,3,4,5].map(n=>`<button class="${d.vong===n?'on':''}" data-a="kt219FVong" data-v="${n}" aria-pressed="${d.vong===n}"><b>Vòng ${n}</b><small>${VONG72_GON[n]}</small></button>`).join('')}</div></div>`}
+ <div><div class="f" style="margin-bottom:6px">🌡️ Trạng thái khách</div><div class="ql78r">${['nong','nguoi','lanh'].map(t=>`<button type="button" class="ql78c${d.tt===t?' on':''}" data-a="kt219FTt" data-v="${t}" aria-pressed="${d.tt===t}">${TT73[t][0]} ${TT73[t][1]}</button>`).join('')}</div></div>`}
 A.kt219FTt=v=>{const d=kt219U().d;if(d){d.tt=v;render()}};
-A.kt219FVong=v=>{const d=kt219U().d;if(d){d.vong=+v;render()}};
 /* đọc form → object, sai thì báo và trả null */
 function doc219(){const d=kt219U().d;if(!d)return null;const name=String(d.ten||'').replace(/\s+/g,' ').trim();if(!name){toast('Nhập tên khách nhé');return null}
  const phone=String(d.so||'').replace(/\D/g,'');if(phone&&phone.length!==4){toast('Số điện thoại chỉ cần đúng 4 số cuối nha');return null}
  const min=so219(d.tu),max=so219(d.den);if(min&&max&&max<min){toast('Ô "Đến" phải lớn hơn ô "Từ" nha');return null}
- return {name,phone,qs:d.qs.slice(),q:d.qs.join(', '),min,max,ghi:String(d.ghi||'').trim().slice(0,500),vong:d.vong||1}}
+ return {name,phone,qs:d.qs.slice(),q:d.qs.join(', '),min,max,ghi:String(d.ghi||'').trim().slice(0,500)}}
 /* ---- Thêm khách ---- */
-A.kt219Moi=()=>{kt219U().d={ten:'',so:'',qs:[],tu:'',den:'',ghi:'',tt:'nguoi',vong:1};A.sheet('kt219them')};
-SH.kt219them=()=>{const u=kt219U();if(!u.d)u.d={ten:'',so:'',qs:[],tu:'',den:'',ghi:'',tt:'nguoi',vong:1};const d=u.d;
+A.kt219Moi=()=>{kt219U().d={ten:'',so:'',qs:[],tu:'',den:'',ghi:'',tt:'nguoi'};A.sheet('kt219them')};
+SH.kt219them=()=>{const u=kt219U();if(!u.d)u.d={ten:'',so:'',qs:[],tu:'',den:'',ghi:'',tt:'nguoi'};const d=u.d;
  return {t:'🤝 Thêm khách thuê',h:`<button class="link" data-a="sheet" data-v="kt219">← Khách thuê</button><div class="stack" style="gap:10px">
  <div class="kh99ai"><b>📸 Khách nhắn nhu cầu? Chụp màn hình gửi AI</b><div class="sub" style="margin:2px 0 8px">AI đọc tin nhắn rồi điền sẵn tên, khu vực, ghi chú. Bạn xem lại rồi bấm Lưu.</div><label class="btn ghost full" for="kt219anh">${d.dang?'⏳ AI đang đọc tin nhắn…':'📷 Chọn ảnh tin nhắn'}</label><input type="file" id="kt219anh" accept="image/*" hidden data-ktanh="1">
  ${d.bao?`<div class="note ${d.loi?'warn':'ok'}" style="margin:8px 0 0">${esc(d.bao)}</div>`:''}</div>
@@ -8710,9 +8701,9 @@ function anh219(f){const d=kt219U().d;if(!d||d.dang)return;d.dang=true;d.bao='';
   d.bao='✨ AI đã điền sẵn. Bạn xem lại và nhập giá thuê giúp nha.'}catch(err){d.loi=1;d.bao=(err&&err.message)||'AI chưa đọc được ảnh, thử lại nha'}finally{d.dang=false;if(U.sheet==='kt219them')render()}})}
 A.kt219Luu=()=>{const u=kt219U();const o=doc219();if(!o)return;const tt=u.d.tt;
  kt219L().push(Object.assign({id:'kt'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),stage:'gui',last:today(),bd:today(),them:new Date().toISOString(),tt,ttTay:tt!=='lanh'?1:0},o));
- u.d=null;u.st='all';save();A.sheet('kt219');toast('Đã lưu khách thuê '+o.name)};
+ u.d=null;save();A.sheet('kt219');toast('Đã lưu khách thuê '+o.name)};
 /* ---- Sửa thông tin ---- */
-A.kt219Sua=v=>{const c=kt219K(v);if(!c)return;const u=kt219U();const ve=U.sheet;u.d={id:v,ve:/^kt219(ql|kh:)/.test(ve||'')?ve:'kt219',ten:c.name,so:khSo(c),qs:kq115Ds(c).slice(),tu:c.min?String(c.min).replace('.',','):'',den:c.max?String(c.max).replace('.',','):'',ghi:c.ghi||'',tt:tt73(c),vong:c.vong||1};A.sheet('kt219sua')};
+A.kt219Sua=v=>{const c=kt219K(v);if(!c)return;const u=kt219U();const ve=U.sheet;u.d={id:v,ve:/^kt219(ql|kh:)/.test(ve||'')?ve:'kt219',ten:c.name,so:khSo(c),qs:kq115Ds(c).slice(),tu:c.min?String(c.min).replace('.',','):'',den:c.max?String(c.max).replace('.',','):'',ghi:c.ghi||'',tt:tt73(c)};A.sheet('kt219sua')};
 SH.kt219sua=()=>{const d=kt219U().d;if(!d||!d.id)return {t:'✏️ Thông tin khách',h:'<button class="link" data-a="sheet" data-v="kt219">← Khách thuê</button>'};
  return {t:'✏️ Thông tin khách',h:`<button class="link" data-a="sheet" data-v="${d.ve}">← Quay lại</button><div class="stack" style="gap:10px">${form219()}<button class="btn full" data-a="kt219SuaLuu">💾 Lưu</button></div>`}};
 A.kt219SuaLuu=()=>{const u=kt219U();const d=u.d;const c=d&&kt219K(d.id);if(!c)return;const o=doc219();if(!o)return;Object.assign(c,o);if(d.tt!==tt73(c)){c.tt=d.tt;c.ttTay=d.tt!=='lanh'?1:0;c.ttTu=0}c.last=today();delete u.gy[c.id];u.d=null;save();A.sheet(d.ve);toast('💾 Đã lưu thông tin '+c.name)};
@@ -8730,8 +8721,8 @@ SH.kt219ql=()=>{const u=kt219U();const f=ql219();const all=kt219L();const chot=a
  <div class="ql78g"><div class="sub ql78t">📍 Khu vực</div><select class="in" data-ktql="q" aria-label="Chọn khu vực">${op(NT179_Q.map(q=>[q,q]),'q','Tất cả khu vực')}</select></div>
  <div class="ql78g"><div class="sub ql78t">🗓️ Tháng bắt đầu chăm</div><select class="in" data-ktql="th" aria-label="Chọn tháng bắt đầu chăm">${op(th,'th','Tất cả các tháng')}</select></div>
  <p class="sub" style="margin:8px 0">${L.length} khách${f.tab==='cham'?' đang chăm':' đã chốt'}</p>
- ${L.map(c=>{const tt=tt73(c),so=khSo(c),v=c.id;const i=Math.max(0,STG219.findIndex(s=>s[0]===c.stage));return `<div class="card ql78it"><div class="grow" style="min-width:0"><div class="row" style="gap:4px 6px;flex-wrap:wrap">${c.chot?'<span class="pill ok">🎉 Đã chốt</span>':`<span class="tt73 ${tt}" style="font-size:12px;padding:2px 8px">${TT73[tt][0]} ${TT73[tt][1]}</span>`}<b>${esc(c.name)}</b>${so?`<span class="sub num">📱 ···${esc(so)}</span>`:''}</div>
-  <div class="sub">📍 ${esc(c.q||'Chưa ghi khu vực')}${pk219(c)?' · 💰 '+pk219(c):''} · Vòng ${c.vong||1}</div>${c.chot?'':`<div class="sub">Bước ${i+1}/5: ${STG219[i][1]}</div>`}${c.ghi?`<div class="sub">📝 ${esc(c.ghi.length>90?c.ghi.slice(0,90)+'…':c.ghi)}</div>`:''}<div class="sub">🗓️ Chăm từ <b>${esc(fmtD(bd80(c)))}</b> · ${ngay80(c)}</div>${c.chot?`<div class="sub">🎉 Chốt ngày ${esc(fmtD(c.chot))}</div>`:''}</div>
+ ${L.map(c=>{const tt=tt73(c),so=khSo(c),v=c.id;return `<div class="card ql78it"><div class="grow" style="min-width:0"><div class="row" style="gap:4px 6px;flex-wrap:wrap">${c.chot?'<span class="pill ok">🎉 Đã chốt</span>':`<span class="tt73 ${tt}" style="font-size:12px;padding:2px 8px">${TT73[tt][0]} ${TT73[tt][1]}</span>`}<b>${esc(c.name)}</b>${so?`<span class="sub num">📱 ···${esc(so)}</span>`:''}</div>
+  <div class="sub">📍 ${esc(c.q||'Chưa ghi khu vực')}${pk219(c)?' · 💰 '+pk219(c):''}</div>${c.ghi?`<div class="sub">📝 ${esc(c.ghi.length>90?c.ghi.slice(0,90)+'…':c.ghi)}</div>`:''}<div class="sub">🗓️ Chăm từ <b>${esc(fmtD(bd80(c)))}</b> · ${ngay80(c)}</div>${c.chot?`<div class="sub">🎉 Chốt ngày ${esc(fmtD(c.chot))}</div>`:''}</div>
   <div class="ql95n"><button class="btn ${c.chot?'ghost sm':'sm ql78ok ql79do'}" data-a="kt219Chot" data-v="${v}">${c.chot?'↩ Bỏ chốt':'✅ Đã chốt'}</button><button class="btn ghost sm" data-a="kt219Sua" data-v="${v}">✏️ Sửa thông tin</button><button class="btn ghost sm ql95x${u.xoa===v?' xn':''}" data-a="kt219Xoa" data-v="${v}">${u.xoa===v?'Bấm lần nữa để xoá':'🗑️ Xoá khách'}</button></div></div>`}).join('')||`<div class="note">${f.tab==='chot'?'Chưa có khách thuê nào chốt. Cố lên nha! 💪':all.length?'Không có khách nào khớp bộ lọc.':'Chưa có khách thuê nào.'}</div>${f.tt||f.gia||f.q||f.th?'<button class="btn full" style="margin-top:8px" data-a="kt219MoQl">↺ Bỏ lọc, xem tất cả khách</button>':''}`}`}};
 A.kt219F=v=>{const [k,x]=v.split('|');const f=ql219();f[k]=x;if(k==='tab')f.tt='';render()};
 A.kt219Chot=v=>{const c=kt219K(v);if(!c)return;if(c.chot){c.chot='';c.last=today();toast('Đã đưa '+c.name+' về danh sách đang chăm')}else{c.chot=today();c.last=today();confetti();toast('🎉 Chúc mừng! '+c.name+' đã vào Khách đã chốt')}save();render()};
@@ -8754,7 +8745,7 @@ SH.kt219cv=v=>{const c=kt219K(v);if(!c)return {t:'🤖 Cố vấn chăm khách',
  <div class="row" style="gap:6px;margin-top:8px">${micBtn('kt219cvq','kt219CvHoi',v,'🎤 Nói')}<button class="btn grow" style="min-width:0" data-a="kt219CvHoi" data-v="${v}" ${b?'disabled':''}>${b?'⏳ VinViLLa đang suy nghĩ…':'🤖 Hỏi Trợ lý VinViLLa'}</button></div>${micNote('kt219cvq')}
  ${(c.cv||[]).slice().reverse().map(x=>`<div class="cv73"><div class="cvq">🙋 ${esc(x.q)}</div><div class="cva">🤖 ${esc(x.a)}</div><div class="sub" style="font-size:11.5px">${esc(fmtD(x.d))}</div></div>`).join('')}`}};
 A.kt219CvHoi=async v=>{const c=kt219K(v);const u=kt219U();if(!c||u.cvb)return;const q=val('kt219cvq');if(!q){toast('Ghi vấn đề cần cố vấn nha');return}u.cvd=q;u.cvb=v;render();
- const st=(STG219.find(x=>x[0]===c.stage)||STG219[0])[1];const cau=`Mình là môi giới nhà phố Hoa Vinh, đang chăm khách THUÊ nhà ${c.name} (khu vực ${c.q||'chưa rõ'}, giá thuê ${pk219(c)||'chưa rõ'}, bước ${st}${c.ghi?', ghi chú: '+c.ghi:''}). Vấn đề: ${q}\nHãy cố vấn ngắn gọn: nên nói gì với khách (có câu mẫu), làm gì tiếp theo để khách sớm ký hợp đồng thuê.`;
+ const cau=`Mình là môi giới nhà phố Hoa Vinh, đang chăm khách THUÊ nhà ${c.name} (khu vực ${c.q||'chưa rõ'}, giá thuê ${pk219(c)||'chưa rõ'}${c.ghi?', ghi chú: '+c.ghi:''}). Vấn đề: ${q}\nHãy cố vấn ngắn gọn: nên nói gì với khách (có câu mẫu), làm gì tiếp theo để khách sớm ký hợp đồng thuê.`;
  let a='',ok=true;try{a=await A.vvAnswer(cau,[])}catch(e){ok=false;toast('VinViLLa đang bận, thử lại sau ít phút nha',4000)}
  u.cvb=null;if(ok&&a){c.cv=(c.cv||[]).concat([{q,a:String(a).slice(0,3000),d:today()}]).slice(-6);c.last=today();u.cvd='';save()}render()};
 /* ---- Dẫn khách: gợi ý, lộ trình, tổng hợp ---- */
@@ -8764,7 +8755,7 @@ A.kt219Lt=v=>{const [id,k]=v.split('|');const c=kt219K(id);const x=nt179DS().fin
  c.lt.push({k,t:String(x.mo_ta||'Nhà thuê').split('\n').filter(s=>s.trim()).slice(0,2).join(' · ').slice(0,140),q:x.quan||'',g:gia219(x),sdt:x.sdt||'',xem:false,sao:0,ghi:''});c.ltSx=false;save();render();toast('Đã thêm vào lộ trình dẫn '+c.name+' ('+c.lt.filter(y=>!y.xem).length+' căn)')};
 const lt219=v=>{const i=v.indexOf('|'),j=v.indexOf('|',i+1);const c=kt219K(v.slice(0,i));const k=j<0?v.slice(i+1):v.slice(i+1,j);return [c,c&&(c.lt||[]).find(y=>String(y.k)===k),j<0?'':v.slice(j+1)]};
 A.kt219Sx=v=>{const c=kt219K(v);if(!c)return;const L=(c.lt||[]).filter(x=>!x.xem);const n={};L.forEach(x=>{n[x.q]=(n[x.q]||0)+1});L.sort((x,y)=>n[y.q]-n[x.q]||x.q.localeCompare(y.q)||(x.g||0)-(y.g||0));c.lt=L.concat((c.lt||[]).filter(x=>x.xem));c.ltSx=true;c.ltGio=c.ltGio||'09:00';save();render();toast('Đã xếp lộ trình: đi gọn từng quận, căn rẻ trước, căn đắt sau')};
-A.kt219DaXem=v=>{const [c,x]=lt219(v);if(!x)return;x.xem=true;x.xemLuc=today();if(c.stage==='gui'||c.stage==='cham')c.stage='xem';c.last=today();save();render();toast('✅ Đã ghi khách xem căn này, chấm sao ở ô Tổng hợp nha')};
+A.kt219DaXem=v=>{const [c,x]=lt219(v);if(!x)return;x.xem=true;x.xemLuc=today();c.last=today();save();render();toast('✅ Đã ghi khách xem căn này, chấm sao ở ô Tổng hợp nha')};
 A.kt219LtBo=v=>{const [c,x]=lt219(v);if(!x)return;c.lt=c.lt.filter(y=>y!==x);save();render()};
 A.kt219Sao=v=>{const [,x,n]=lt219(v);if(!x)return;x.sao=x.sao===+n?0:+n;save();render()};
 function dan219(c){const u=kt219U();const o=u.mo.o,v=c.id;const L=(c.lt||[]).filter(x=>!x.xem),X=(c.lt||[]).filter(x=>x.xem);const nam=X.filter(x=>x.sao===5);
@@ -8794,7 +8785,7 @@ SH.kt219hd=v=>{const c=kt219K(v);if(!c)return {t:'📝 Cọc & hợp đồng',h:
  <div class="sub" style="margin-top:-4px">App báo bạn trước 1 ngày và sáng ngày ký hợp đồng.</div><button class="btn gold full" data-a="kt219HdLuu" data-v="${v}">Lưu cọc & hợp đồng</button></div>${nhac219(c)}
  ${c.chot?'':`<button class="btn full" style="margin-top:10px" data-a="kt219Chot" data-v="${v}">✅ Khách đã chốt</button>`}`}};
 A.kt219HdNap=c=>{const o=c.hd||{};kt219U().d={hn:o.nha||'',hg:o.gia||'',hc:o.coc||'',hng:o.ngay||today(),hk:o.ky||'',hh:o.het||'',qs:[]}};
-A.kt219HdLuu=v=>{const c=kt219K(v);const d=kt219U().d;if(!c||!d)return;c.hd={nha:String(d.hn||'').trim(),gia:so219(d.hg)||'',coc:String(d.hc||'').trim(),ngay:d.hng||today(),ky:d.hk||'',het:d.hh||''};c.kyNhac=[];c.last=today();save();render();toast(c.hd.ky?'Đã lưu, app sẽ báo trước ngày ký hợp đồng 🔔':'Đã lưu cọc và hợp đồng thuê');if(c.hd.ky)nhacXin()};
+A.kt219HdLuu=v=>{const c=kt219K(v);const d=kt219U().d;if(!c||!d)return;c.hd={nha:String(d.hn||'').trim(),gia:so219(d.hg)||'',coc:String(d.hc||'').trim(),ngay:d.hng||today(),ky:d.hk||'',het:d.hh||''};c.stage='coc';/* đã cọc: thôi nhắc chăm 3 ngày */c.kyNhac=[];c.last=today();save();render();toast(c.hd.ky?'Đã lưu, app sẽ báo trước ngày ký hợp đồng 🔔':'Đã lưu cọc và hợp đồng thuê');if(c.hd.ky)nhacXin()};
 /* ---- nhắc nhở: báo điện thoại + thẻ Nhắc nhở Trang chủ ---- */
 {const o=nhacQuet;nhacQuet=function(){o.apply(this,arguments);const a=me();if(!a||a.status!=='active'||!hasCtv(a)||!a.g||!Array.isArray(a.g.khThue))return;let doi=false;const gio=new Date().getHours();
  a.g.khThue.forEach(c=>{if(c.chot||!c.hd||!c.hd.ky)return;const n=dDiff(c.hd.ky);const k=n===1?'truoc':n===0?'ngay':'';c.kyNhac=c.kyNhac||[];if(k&&!c.kyNhac.includes(k)&&(k==='truoc'||gio>=7)){c.kyNhac.push(k);doi=true;nhacBao((k==='truoc'?'✍️ Mai':'✍️ Hôm nay')+' ký hợp đồng thuê với '+c.name,c.hd.nha||'','ky-'+c.id)}});
