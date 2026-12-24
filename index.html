@@ -386,8 +386,10 @@ a.bd71a{text-decoration:none;display:inline-flex;align-items:center;color:var(--
 .win.on,.win.on .win-t,.win.on .win-p b{color:#231A17!important}.win.on .win-v{color:#8E1B1B!important}
 .kcard .pill{font-size:11.5px}
 .cpthang{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.cpthang b{font-size:17px}.cpthang button{width:40px;height:40px;border-radius:50%;border:1.5px solid #C9A24A;background:#FFF8E8;font-size:22px;color:#8E1B1B;cursor:pointer}.cpthang button:disabled{opacity:.35}
-.cptong{text-align:center}.cptong>b{display:block;font-size:30px;color:#8E1B1B;margin:4px 0}
+.cp221{display:block;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}.cp221d{margin-top:8px}.cp221ng{margin-top:10px}.cp221do,.cptong>b.cp221do{color:#D64545}.cptong{text-align:center}.cptong>b{display:block;font-size:30px;color:#8E1B1B;margin:4px 0}
 .cpls{padding:4px 0}.cpls button{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;width:100%;border:0;background:none;padding:10px 14px;text-align:left;cursor:pointer;color:inherit;border-bottom:1px solid #EFE6D6}.cpls button:last-child{border-bottom:0}.cpls button.on{background:#FFF8E8;font-weight:800}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cptong>b{color:#FFE29A}:root:not([data-theme="light"]) .cpls button{border-bottom-color:#4A3A30}:root:not([data-theme="light"]) .cpls button.on{background:#3A2D16;color:#FFE2A8}:root:not([data-theme="light"]) .cptong>b.cp221do,:root:not([data-theme="light"]) .cp221do{color:#FF8F8F}}
+:root[data-theme="dark"] .cptong>b{color:#FFE29A}:root[data-theme="dark"] .cpls button{border-bottom-color:#4A3A30}:root[data-theme="dark"] .cpls button.on{background:#3A2D16;color:#FFE2A8}:root[data-theme="dark"] .cptong>b.cp221do,:root[data-theme="dark"] .cp221do{color:#FF8F8F}
 .lockeo{padding:12px 14px;margin:0}.lockeo #locGia{color:#8E1B1B}.lockeo .dlrange input{accent-color:#8E1B1B}.lockeo .dlrange::before{background:#8E1B1B}
 .dlkho{display:flex;justify-content:space-between;align-items:center;gap:8px;width:calc(100% - 28px);margin:0 14px 12px;padding:10px 12px;border:1.5px solid #C9A24A;border-radius:12px;background:#FFF8E8;color:inherit;text-align:left;cursor:pointer}.dlkho small{display:block;color:var(--muted,#8a7f76);font-size:12px;margin-top:2px}.dlkho>b{font-size:20px;color:#8E1B1B}
 .dltag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:800}.dltag.manh{background:#E3F4EA;color:#1F7A47}.dltag.coc{background:#FFEBD6;color:#B4531A}.dltag.xong{background:#EEE;color:#666}
@@ -4307,46 +4309,71 @@ A.khIcs=v=>{const a=me();const c=a.g.clients[+v];if(!c)return;const d=new Date(c
 /* ===== v65: Chi phí phòng (Trợ lý ghi, Sếp xem) ===== */
 const cpXem=a=>!!a&&(a.role==='tl'||a.role==='sep');
 const cpGhi=a=>!!a&&a.role==='tl';
-const cpThangNay=()=>today().slice(0,7);
 const cpTien=v=>Math.round(+v||0).toLocaleString('vi-VN')+'đ';
-const cpTenThang=t=>{const [y,m]=String(t).split('-');return 'Tháng '+(+m)+'/'+y};
-function cpDoc(t){let x=String(t||'').toLowerCase().replace(/\s+/g,'').replace(/đ|vnd|vnđ/g,'');const m=x.match(/^(\d+(?:[.,]\d+)?)(k|nghìn|ngàn|tr|triệu|trieu|m)?$/);
+/* v221: quỹ riêng mỗi Trợ lý, mỗi kỳ từ ngày 10 đến hết ngày 9 tháng sau; khoá kỳ = 'YYYY-MM' của ngày 10 mở kỳ */
+const CP221_QUY=1200000,CP221_TU='2026-12-10';
+const cp221Doi=(k,n)=>{let [y,m]=k.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')};
+const cp221Ky=d=>{const k=String(d).slice(0,7);return +String(d).slice(8,10)>=10?k:cp221Doi(k,-1)};
+const cp221Nay=()=>{const k=cp221Ky(today()),d=cp221Ky(CP221_TU);return k<d?d:k};
+const cp221Ten=k=>'10/'+k.slice(5)+' → 09/'+cp221Doi(k,1).slice(5)+'/'+cp221Doi(k,1).slice(0,4);
+const cp221Cua=(k,uid)=>cpDs().filter(x=>cp221Ky(x.ngay)===k&&(!uid||x.uid===uid));
+const cp221Tong=L=>L.reduce((s,x)=>s+(+x.tien||0),0);
+/* Trợ lý đang làm + người (đã đổi vai) có khoản chi trong kỳ */
+const cp221Nguoi=k=>{const m=new Map();S.accts.filter(x=>x.role==='tl').forEach(x=>m.set(cp221Id(x),x.name));cp221Cua(k).forEach(x=>{if(!m.has(x.uid))m.set(x.uid,x.by||'Trợ lý')});return [...m].map(([uid,ten])=>({uid,ten,chi:cp221Tong(cp221Cua(k,uid))}))};
+const cp221Id=x=>x.id||x.email;
+function cpCho(){return ''/* bản thật: 'dang' khi chưa tải xong lần đầu, 'loi' khi tải lỗi */}
+const cp221Con=chi=>{const c=CP221_QUY-chi;return c<0?`<b class="num cp221do">Vượt ${cpTien(-c)}</b>`:`<b class="num">${cpTien(c)}</b>`};
+const cp221Bar=(chi,quy)=>`<div class="bar" style="margin-top:8px"><i style="width:${Math.max(0,Math.min(100,100-chi/quy*100))}%"></i></div>`;
+function cpDoc(t){let x=String(t||'').toLowerCase().replace(/\s+/g,'').replace(/đ|vnd|vnđ/g,'');const q=x.match(/^(\d+)(?:tr|triệu|trieu)(\d{1,3})(?:k|nghìn|ngàn)?$/);if(q)return +q[1]*1e6+(/[kn]/.test(x.replace(/tr(iệu|ieu)?/,''))?+q[2]*1e3:+q[2].padEnd(3,'0')*1e3);const m=x.match(/^(\d+(?:[.,]\d+)?)(k|nghìn|ngàn|tr|triệu|trieu|m)?$/);
  if(m&&m[2]){const n=parseFloat(m[1].replace(',','.'));return Math.round(n*(/^(k|nghìn|ngàn)$/.test(m[2])?1e3:1e6))}const d=x.replace(/[^\d]/g,'');return d?+d:0}
 function cpDs(){return S.chiphi||(S.chiphi=[])}
-async function cpThem(o){const a=me();cpDs().push({id:'c'+Date.now(),ngay:o.ngay,nd:o.nd,tien:o.tien,by:a.name,email:a.email});save()}
+async function cpThem(o){const a=me();cpDs().push({id:'c'+Date.now(),ngay:o.ngay,nd:o.nd,tien:o.tien,by:a.name,email:a.email,uid:cp221Id(a)});save()}
 async function cpXoa(id){S.chiphi=cpDs().filter(x=>x.id!==id);save()}
 function cpNap(){/* bản thật ghi đè: tải từ máy chủ */}
 const cpCuaToi=x=>{const a=me();return !!a&&x.email===a.email};
 SH.chiphi=()=>{const a=me();if(!cpXem(a))return {t:'💸 Chi phí',h:'<p class="sub">Chỉ Trợ lý và Trưởng phòng xem được mục này.</p>'};cpNap();
- const d=U.cp||(U.cp={t:cpThangNay()});const T=d.t;const all=cpDs();const L=all.filter(x=>String(x.ngay).slice(0,7)===T).sort((x,y)=>String(y.ngay).localeCompare(String(x.ngay)));
- const tong=L.reduce((s,x)=>s+(+x.tien||0),0);const thangs=[...new Set(all.map(x=>String(x.ngay).slice(0,7)).concat([cpThangNay()]))].sort().reverse();
- const lui=t=>{let [y,m]=t.split('-').map(Number);m--;if(!m){m=12;y--}return y+'-'+String(m).padStart(2,'0')};const toi=t=>{let [y,m]=t.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')};
- const nguoi={};L.forEach(x=>{nguoi[x.by||'Trợ lý']=(nguoi[x.by||'Trợ lý']||0)+(+x.tien||0)});
- const ghi=cpGhi(a);const qua=T<cpThangNay();
- return {t:'💸 Chi phí phòng',h:`<div class="cpthang"><button data-a="cpThang" data-v="${lui(T)}" aria-label="Tháng trước">‹</button><b>${cpTenThang(T)}${T===cpThangNay()?' · tháng này':''}</b><button data-a="cpThang" data-v="${toi(T)}" ${T>=cpThangNay()?'disabled':''} aria-label="Tháng sau">›</button></div>
- <div class="card cptong"><div class="sub">Tổng chi ${cpTenThang(T).toLowerCase()}</div><b class="num">${cpTien(tong)}</b><div class="sub">${L.length} khoản${qua?' · 🔒 đã qua tháng, lưu vào lịch sử':''}</div>
-  ${Object.keys(nguoi).length>1?`<div class="sub" style="margin-top:6px">${Object.entries(nguoi).map(([n,v])=>esc(n)+': '+cpTien(v)).join(' · ')}</div>`:''}</div>
- ${ghi?`<div class="card stack" style="gap:8px;margin-top:10px"><b>➕ Ghi khoản chi</b>
-  <input class="in" id="cp_nd" maxlength="160" placeholder="Nội dung, ví dụ: In tờ rơi, nước uống họp phòng" value="${esc(d.nd||'')}">
-  <div class="grid2"><input class="in num" id="cp_tien" inputmode="decimal" placeholder="Số tiền: 150k, 1,2tr" value="${esc(d.tien||'')}"><input class="in" id="cp_ngay" type="date" value="${esc(d.ngay||(T===cpThangNay()?today():T+'-01'))}"></div>
-  <div class="sub" id="cp_xem">${d.tien?'= '+cpTien(cpDoc(d.tien)):'Gõ 150k = 150.000đ, 1,2tr = 1.200.000đ'}</div>
-  <button class="btn gold full" data-a="cpLuu" ${d.busy?'disabled':''}>${d.busy?'Đang lưu…':'Lưu khoản chi'}</button></div>`:`<div class="note" style="margin-top:10px">👀 Trưởng phòng xem chi phí do Trợ lý ghi. Trợ lý là người nhập khoản chi.</div>`}
- <h3 class="h3" style="margin:14px 0 6px">Các khoản ${cpTenThang(T).toLowerCase()}</h3>
- ${L.length?L.map(x=>`<div class="li"><span class="pill num">${esc(fmtD(x.ngay).replace(/\/\d{4}$/,''))}</span><div class="grow" style="min-width:0"><b>${esc(x.nd)}</b><div class="sub">👤 ${esc(x.by||'Trợ lý')}</div></div><b class="num" style="white-space:nowrap">${cpTien(x.tien)}</b>${cpCuaToi(x)||a.role==='sep'?`<button class="btn ghost sm" data-a="cpXoa" data-v="${esc(x.id)}" aria-label="Xoá khoản ${esc(x.nd)}">✕</button>`:''}</div>`).join(''):'<p class="sub">Chưa có khoản chi nào trong tháng này.</p>'}
- <h3 class="h3" style="margin:16px 0 6px">📚 Lịch sử các tháng</h3>
- <div class="card cpls">${thangs.map(t=>{const M=all.filter(x=>String(x.ngay).slice(0,7)===t);const s=M.reduce((q,x)=>q+(+x.tien||0),0);return `<button class="${t===T?'on':''}" data-a="cpThang" data-v="${t}"><span>${cpTenThang(t)}</span><span class="sub">${M.length} khoản</span><b class="num">${cpTien(s)}</b></button>`}).join('')}</div>
- <button class="btn ghost full" style="margin-top:10px" data-a="cpChep">📋 Chép bảng tổng ${cpTenThang(T).toLowerCase()}</button>`}};
+ const nay=cp221Nay(),dau=cp221Ky(CP221_TU);const d=U.cp||(U.cp={t:nay});const T=d.t;const sep=a.role==='sep',toi=sep?'':cp221Id(a);const cho=cpCho();
+ const ten=sep?'💸 Chi phí Trợ lý':'💸 Quỹ chi phí của tôi';
+ if(cho)return {t:ten,h:cho==='loi'?'<div class="note warn">Chưa tải được chi phí, kiểm tra mạng rồi thử lại nha.</div><button class="btn full" style="margin-top:10px" data-a="cp221Lai">Tải lại</button>':'<p class="sub">Đang tải chi phí…</p>'};
+ const L=cp221Cua(T,toi).slice().sort((x,y)=>String(y.ngay).localeCompare(String(x.ngay)));const tong=cp221Tong(L);const kys=[];for(let k=nay;k>=dau;k=cp221Doi(k,-1))kys.push(k);
+ const ng=sep?cp221Nguoi(T):[];
+ return {t:ten,h:`<div class="cpthang"><button data-a="cpThang" data-v="${cp221Doi(T,-1)}" ${T<=dau?'disabled':''} aria-label="Kỳ trước">‹</button><b class="num" style="text-align:center">${cp221Ten(T)}${T===nay?'<br><span class="sub">Kỳ này</span>':''}</b><button data-a="cpThang" data-v="${cp221Doi(T,1)}" ${T>=nay?'disabled':''} aria-label="Kỳ sau">›</button></div>
+ ${sep?`<div class="card cptong"><div class="sub">Trợ lý đã chi trong kỳ</div><b class="num">${cpTien(tong)}</b><div class="sub">${L.length} khoản · mỗi Trợ lý có ${cpTien(CP221_QUY)} một kỳ</div></div>
+ ${ng.length?ng.map(n=>`<div class="card cp221ng"><div class="between"><b>👤 ${esc(n.ten)}</b><span class="sub">${n.chi>CP221_QUY?'':'Còn '}${cp221Con(n.chi)}</span></div>${cp221Bar(n.chi,CP221_QUY)}<div class="sub" style="margin-top:6px">Đã chi ${cpTien(n.chi)} / ${cpTien(CP221_QUY)}</div></div>`).join(''):'<p class="sub">Chưa có Trợ lý nào.</p>'}`
+ :`<div class="card cptong"><div class="sub">${tong>CP221_QUY?'Đã chi quá quỹ':'Còn lại trong kỳ'}</div>${cp221Con(tong)}${cp221Bar(tong,CP221_QUY)}<div class="sub" style="margin-top:8px">Đã chi ${cpTien(tong)} / ${cpTien(CP221_QUY)} · ${L.length} khoản</div></div>
+ <div class="card stack" style="gap:8px;margin-top:10px"><b>➕ Nhập chi phí</b>
+  <input class="in" id="cp_nd" maxlength="160" placeholder="Nội dung, ví dụ: Nước uống họp phòng" value="${esc(d.nd||'')}">
+  <div class="grid2"><input class="in num" id="cp_tien" inputmode="text" placeholder="Số tiền: 150k" value="${esc(d.tien||'')}"><input class="in" id="cp_ngay" type="date" min="${CP221_TU}" max="${today()}" value="${esc(d.ngay||(T===nay?today():T+'-10'))}"></div>
+  <div class="sub" id="cp_xem">${cp221Xem(d.tien)}</div>
+  <button class="btn gold full" data-a="cpLuu" ${d.busy?'disabled':''}>${d.busy?'Đang lưu…':d.vuot?'Vẫn lưu khoản vượt quỹ':'Lưu và trừ quỹ'}</button></div>`}
+ <h3 class="h3" style="margin:14px 0 6px">Các khoản đã chi</h3>
+ ${L.length?L.map(x=>`<div class="li"><span class="pill num">${esc(fmtD(x.ngay).replace(/\/\d{4}$/,''))}</span><div class="grow" style="min-width:0"><b style="overflow-wrap:anywhere">${esc(x.nd)}</b>${sep?`<div class="sub">👤 ${esc(x.by||'Trợ lý')}</div>`:''}</div><b class="num" style="white-space:nowrap">−${cpTien(x.tien)}</b><button class="btn ghost sm" data-a="cpXoa" data-v="${esc(x.id)}" aria-label="Xoá khoản ${esc(x.nd)}">✕</button></div>`).join(''):'<p class="sub">Chưa có khoản chi nào trong kỳ này.</p>'}
+ <h3 class="h3" style="margin:16px 0 6px">📚 Lịch sử các kỳ</h3>
+ <div class="card cpls">${kys.map(k=>{const M=cp221Cua(k,toi);return `<button class="${k===T?'on':''}" data-a="cpThang" data-v="${k}"><span class="num">${cp221Ten(k)}</span><span class="sub">${M.length} khoản</span><b class="num">${cpTien(cp221Tong(M))}</b></button>`}).join('')}</div>
+ <button class="btn ghost full" style="margin-top:10px" data-a="cpChep">📋 Chép bảng chi phí kỳ này</button>`}};
+const cp221Xem=t=>{if(!t)return 'Gõ 150k = 150.000đ, 1tr2 = 1.200.000đ';const n=cpDoc(t);return '= '+cpTien(n)};
+A.cp221Lai=()=>{cpNap(true);render()};
+/* ô ở Trang chủ: Trợ lý thấy quỹ còn lại, Sếp thấy từng Trợ lý */
+function cp221The(a){if(!cpXem(a))return '';cpNap();const k=cp221Nay(),cho=cpCho(),sep=a.role==='sep';const chi=sep?0:cp221Tong(cp221Cua(k,cp221Id(a)));
+ const c=cho?`<div class="sub">${cho==='loi'?'Chưa tải được, bấm để thử lại':'Đang tải…'}</div>`:sep?cp221Nguoi(k).map(n=>`<div class="between cp221d"><span>${esc(n.ten)}</span><span class="sub">${n.chi>CP221_QUY?'':'Còn '}${cp221Con(n.chi)}</span></div>`).join('')
+  :`<div class="between cp221d"><span class="sub">${chi>CP221_QUY?'Đã chi quá quỹ':'Còn lại'}</span>${cp221Con(chi)}</div>${cp221Bar(chi,CP221_QUY)}`;
+ return `<button class="card cp221" data-a="cp221Mo"><div class="between"><span class="h3">💸 ${sep?'Chi phí Trợ lý':'Nhập chi phí'}</span><span class="sub num">${cp221Ten(k)} ›</span></div>${c}</button>`}
+A.cp221Mo=()=>{U.cp=null;if(cpCho()==='loi')cpNap(true);A.sheet('chiphi')};
 function cpGiu(){const d=U.cp;if(!d)return;const g=id=>{const e=document.getElementById(id);return e?e.value:undefined};const a=g('cp_nd'),b=g('cp_tien'),c=g('cp_ngay');if(a!==undefined)d.nd=a;if(b!==undefined)d.tien=b;if(c!==undefined)d.ngay=c}
-A.cpThang=v=>{cpGiu();U.cp.t=v;U.cp.ngay='';render()};
+A.cpThang=v=>{cpGiu();U.cp.t=v;U.cp.ngay='';U.cp.vuot='';render()};
 A.cpLuu=async()=>{cpGiu();const d=U.cp;if(!cpGhi(me())||d.busy)return;const nd=String(d.nd||'').trim(),tien=cpDoc(d.tien),ngay=d.ngay||today();
  if(!nd){toast('Ghi nội dung khoản chi nha');return}if(!(tien>0)){toast('Số tiền chưa đúng, ví dụ 150k hoặc 1,2tr');return}if(tien>5e9){toast('Số tiền lớn quá, kiểm tra lại nha');return}
- d.busy=true;render();try{await cpThem({nd,tien,ngay});d.nd='';d.tien='';d.t=ngay.slice(0,7);toast('Đã ghi '+cpTien(tien))}catch(e){toast((e&&e.message)||'Chưa lưu được, thử lại nhé')}d.busy=false;render()};
+ if(ngay<CP221_TU){toast('Quỹ bắt đầu từ ngày 10/12/2026, chọn lại ngày nha');return}if(ngay>today()){toast('Ngày chi chưa tới, chọn lại ngày nha');return}
+ const k=cp221Ky(ngay),con=CP221_QUY-cp221Tong(cp221Cua(k,cp221Id(me()))),ma=k+'|'+tien;
+ if(tien>con&&d.vuot!==ma){d.vuot=ma;toast('Quỹ kỳ này chỉ còn '+cpTien(Math.max(0,con))+'. Bấm lần nữa nếu vẫn muốn lưu');render();return}d.vuot='';
+ d.busy=true;render();try{await cpThem({nd,tien,ngay});d.nd='';d.tien='';d.ngay='';d.t=k;const cl=con-tien;toast('Đã trừ '+cpTien(tien)+(cl<0?', vượt quỹ '+cpTien(-cl):', quỹ còn '+cpTien(cl)))}catch(e){toast((e&&e.message)||'Chưa lưu được, thử lại nhé')}d.busy=false;render()};
 A.cpXoa=async id=>{const x=cpDs().find(y=>y.id===id);if(!x)return;if(U.cp.xoa!==id){U.cp.xoa=id;toast('Bấm ✕ lần nữa để xoá “'+x.nd+'”');setTimeout(()=>{if(U.cp&&U.cp.xoa===id)U.cp.xoa=null},4000);return}
  U.cp.xoa=null;try{await cpXoa(id);toast('Đã xoá khoản chi')}catch(e){toast((e&&e.message)||'Chưa xoá được')}render()};
-A.cpChep=()=>{const T=U.cp.t;const L=cpDs().filter(x=>String(x.ngay).slice(0,7)===T).sort((x,y)=>String(x.ngay).localeCompare(String(y.ngay)));const tong=L.reduce((s,x)=>s+(+x.tien||0),0);
- const t='💸 CHI PHÍ PHÒNG HOA VINH · '+cpTenThang(T).toUpperCase()+'\n'+L.map((x,i)=>(i+1)+'. '+fmtD(x.ngay)+' · '+x.nd+': '+cpTien(x.tien)+' ('+(x.by||'Trợ lý')+')').join('\n')+'\n— TỔNG: '+cpTien(tong)+' ('+L.length+' khoản)';
- try{navigator.clipboard.writeText(t)}catch(e){}toast('Đã chép bảng tổng')};
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='cp_tien'){const o=document.getElementById('cp_xem');const n=cpDoc(e.target.value);if(o)o.textContent=e.target.value?'= '+cpTien(n):'Gõ 150k = 150.000đ, 1,2tr = 1.200.000đ'}});
+A.cpChep=()=>{const T=U.cp.t,a=me(),sep=a.role==='sep';const L=cp221Cua(T,sep?'':cp221Id(a)).slice().sort((x,y)=>String(x.ngay).localeCompare(String(y.ngay)));
+ const q=(sep?cp221Nguoi(T):[{ten:a.name,chi:cp221Tong(L)}]).map(n=>{const c=CP221_QUY-n.chi;return '👤 '+n.ten+': đã chi '+cpTien(n.chi)+(c<0?', vượt '+cpTien(-c):', còn '+cpTien(c))});
+ const t='💸 CHI PHÍ TRỢ LÝ HOA VINH · '+cp221Ten(T)+'\n'+L.map((x,i)=>(i+1)+'. '+fmtD(x.ngay)+' · '+x.nd+': '+cpTien(x.tien)+(sep?' ('+(x.by||'Trợ lý')+')':'')).join('\n')+'\n— TỔNG: '+cpTien(cp221Tong(L))+' ('+L.length+' khoản)\n'+q.join('\n');
+ try{navigator.clipboard.writeText(t)}catch(e){}toast('Đã chép bảng chi phí')};
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cp_tien'){const o=document.getElementById('cp_xem');if(o)o.textContent=cp221Xem(e.target.value)}});
 SH.quick=()=>({t:'Làm nhanh',h:`<div class="qgrid">${[['post','📣','Đăng bài'],['survey','📍','Khảo sát nhà'],['clients','🤝','Thêm khách'],['hoc','🧠','Học tình huống'],['vinvilla','🤖','Trợ lý VinViLLa'],...(hasCtv(me())?[['vandong','🏅','Vận động trường']]:[]),...(cpXem(me())?[['chiphi','💸','Chi phí']]:[]),['nhac','🎵','Nhạc nền']].map(([k,i,l])=>`<button data-a="sheet" data-v="${k}"><span>${i}</span>${l}</button>`).join('')}</div>`});
 
 /* ===== v13: Văn hoá mở đầu, Học viện anh em + Zoom, Kỷ niệm, Nhà Truyền Thống ===== */
@@ -4458,6 +4485,7 @@ function qk69(a){const L=[['post','📣','Đăng tin'],['clients','🤝','Khách
  return `<div class="qk69">${L.map(([k,i,l])=>`<button data-a="sheet" data-v="${k}"><span>${i}</span><b>${l}</b></button>`).join('')}</div>`}
 let FOLD69=null;
 {const o=greetCard;greetCard=function(a){const h=o.apply(this,arguments);return FOLD69?h+qk69(a):h}}
+{const o=greetCard;greetCard=function(a){const h=o.apply(this,arguments);return FOLD69?h+cp221The(a):h}}/*v221*/
 {const o=memoryCard;memoryCard=function(){const h=o.apply(this,arguments);if(FOLD69){FOLD69.push(h);return ''}return h}}
 {const o=motiveCard;motiveCard=function(){const h=o.apply(this,arguments);if(FOLD69){FOLD69.push(h);return ''}return h}}
 {const o=driveCard;driveCard=function(){const h=o.apply(this,arguments);if(FOLD69){FOLD69.push(h);return ''}return h}}
@@ -7120,13 +7148,16 @@ khoXoaCan=async h=>{if(!h.dbId)throw new Error('Căn này chưa có trên máy c
  catch(e){throw new Error(errVi(e))}finally{busy(false)}};
 
 /* ---- v65: Chi phí phòng — bảng nhat_ky (loai='chi_phi'); RLS: người ghi + Sếp/Trợ lý xem, chỉ Trợ lý ghi ---- */
-LIVE.cp={ds:[],luc:0,dang:false};
+LIVE.cp={ds:[],luc:0,dang:false,co:false,loi:false};
+cpCho=()=>LIVE.cp.co?'':LIVE.cp.loi?'loi':'dang';
 cpDs=()=>LIVE.cp.ds;
 cpNap=(ep)=>{const a=me();if(!cpXem(a)||LIVE.cp.dang||(!ep&&Date.now()-LIVE.cp.luc<30000))return;LIVE.cp.dang=true;
- setTimeout(async()=>{try{const {data,error}=await sb.from('nhat_ky').select('id,nguoi_dung_id,ngay,noi_dung,tao_luc').eq('loai','chi_phi').order('ngay',{ascending:false}).limit(3000);if(error)throw error;
-  LIVE.cp.ds=(data||[]).map(r=>{const u=S.accts.find(x=>x.id===r.nguoi_dung_id)||{};const n=r.noi_dung||{};return {id:'n'+r.id,dbId:r.id,ngay:String(r.ngay||'').slice(0,10),nd:n.nd||'',tien:+n.tien||0,by:u.name||'Trợ lý',email:u.email||''}});LIVE.cp.luc=Date.now()}
- catch(e){console.warn('[Hoa Vinh] chi phi',e);toast(errVi(e))}finally{LIVE.cp.dang=false;LIVE.cp.luc=LIVE.cp.luc||Date.now()}if(U.sheet==='chiphi')render()},0)};
-cpThem=async o=>{const {error}=await sb.from('nhat_ky').insert({nguoi_dung_id:LIVE.me.id,loai:'chi_phi',ngay:o.ngay,noi_dung:{nd:o.nd,tien:o.tien}});if(error)throw new Error(errVi(error));LIVE.cp.luc=0;cpNap(true)};
+ setTimeout(async()=>{const cu=JSON.stringify([LIVE.cp.ds,cpCho()]);try{const {data,error}=await sb.from('nhat_ky').select('id,nguoi_dung_id,ngay,noi_dung,tao_luc').eq('loai','chi_phi').order('ngay',{ascending:false}).limit(3000);if(error)throw error;
+  LIVE.cp.ds=(data||[]).map(r=>{const u=S.accts.find(x=>x.id===r.nguoi_dung_id)||{};const n=r.noi_dung||{};return {id:'n'+r.id,dbId:r.id,uid:r.nguoi_dung_id,ngay:String(r.ngay||'').slice(0,10),nd:n.nd||'',tien:+n.tien||0,by:u.name||'Trợ lý',email:u.email||''}});LIVE.cp.co=true;LIVE.cp.loi=false}
+ catch(e){console.warn('[Hoa Vinh] chi phi',e);LIVE.cp.loi=true;if(U.sheet==='chiphi')toast(errVi(e))}finally{LIVE.cp.dang=false;LIVE.cp.luc=Date.now()}
+ /* chỉ vẽ lại khi có thay đổi, giữ chữ đang gõ */if(cu!==JSON.stringify([LIVE.cp.ds,cpCho()])&&(U.sheet==='chiphi'||(!U.sheet&&U.tab==='home'))){cpGiu();render()}},0)};
+cpThem=async o=>{const {error}=await sb.from('nhat_ky').insert({nguoi_dung_id:LIVE.me.id,loai:'chi_phi',ngay:o.ngay,noi_dung:{nd:o.nd,tien:o.tien}});if(error)throw new Error(errVi(error));await cp221Tai()};
+const cp221Tai=async()=>{for(let i=0;i<50&&LIVE.cp.dang;i++)await new Promise(r=>setTimeout(r,100));cpNap(true);for(let i=0;i<50&&LIVE.cp.dang;i++)await new Promise(r=>setTimeout(r,100))};
 cpXoa=async id=>{const x=LIVE.cp.ds.find(y=>y.id===id);if(!x)return;const {error}=await sb.from('nhat_ky').delete().eq('id',x.dbId).eq('loai','chi_phi');if(error)throw new Error(errVi(error));LIVE.cp.ds=LIVE.cp.ds.filter(y=>y.id!==id)};
 
 /* ---- v68: Đội thuyền Mini Game dùng chung cả phòng ----
