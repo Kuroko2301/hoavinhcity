@@ -4196,7 +4196,7 @@ if(!S.music)S.music={on:false,vol:.35};
 
 /* ===== v25: Nhạc nền (Web Audio, tự tạo, không bản quyền) ===== */
 /* ===== v37: Nhạc nền 6 thể loại, app tự soạn và tự tổng hợp (không bản quyền) ===== */
-const MUSG=[['chill','☕','Chill','Lo-fi êm ru, thư giãn'],['kpop','💖','K-Pop','Tươi vui, bắt tai'],['jazz','🎷','Jazz','Swing sang chảnh'],['edm','⚡','EDM','Bùng nổ năng lượng'],['rnb','🌙','R&B','Mượt mà, cuốn hút'],['rock','🎸','Rock','Mạnh mẽ, máu lửa']];
+const MUSG=[['tailoc','💰','Tần số hút tiền','Chuông 888 Hz êm dịu, đón tài lộc'],['chill','☕','Chill','Lo-fi êm ru, thư giãn'],['kpop','💖','K-Pop','Tươi vui, bắt tai'],['jazz','🎷','Jazz','Swing sang chảnh'],['edm','⚡','EDM','Bùng nổ năng lượng'],['rnb','🌙','R&B','Mượt mà, cuốn hút'],['rock','🎸','Rock','Mạnh mẽ, máu lửa']];
 const MUS_TB=(()=>{const L=2048,saw=new Float32Array(L),sq=new Float32Array(L);for(let i=0;i<L;i++){const p=i/L*2*Math.PI;let a=0,b=0;for(let h=1;h<=16;h++){a+=Math.sin(h*p)/h;if(h%2)b+=Math.sin(h*p)/h}saw[i]=a*.55;sq[i]=b*.8}return {saw,sq,L}})();
 const MUS_DEF={
  chill:{bpm:78,swing:.6,echo:[.75,.28,.22],make(M){const C=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],B=[41,40,38,36];
@@ -4238,6 +4238,9 @@ const MUS_DEF={
    M.kick(b0,1);M.kick(b0+2,1);M.kick(b0+2.5,.8);M.snare(b0+1,.85);M.snare(b0+3,.85);for(let k=0;k<8;k++)M.hat(b0+k/2,k%2?.06:.1);if(bar===3||bar===7){M.snare(b0+3.5,.6);M.snare(b0+3.75,.7)}}
   lead.forEach(([b,d,n])=>M.tone(b,d*.95,n,.06,{w:'sq',dist:2,lp:.3,vib:.008,a:.01,r:.12}));M.crash(0,.35);M.crash(16,.35)}}
 };
+MUS_DEF.tailoc={tep:'giao-dien/nhac-888.mp3?v=1',dau:.5,cuoi:64.5};/*v230*/
+/* v230 (Di 25/12): nhạc nền cả app; mỗi máy chuyển sang bài này một lần, sau đó giữ đúng lựa chọn của anh em */
+if(!S.music.m230){S.music={on:true,vol:.25,genre:'tailoc',m230:1};save()}
 const MUS_PCM={};
 function musWav(id){const G=MUS_DEF[id]||MUS_DEF.chill;const sr=22050,spb=60/G.bpm,N=Math.round(32*spb*sr);const dr=new Float32Array(N),mu=new Float32Array(N);const kicks=[];
  let sd=20261115;const rn=()=>{sd=(sd*16807)%2147483647;return sd/1073741823.5-1};const S=b=>b*spb;const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -4267,8 +4270,8 @@ function musWav(id){const G=MUS_DEF[id]||MUS_DEF.chill;const sr=22050,spb=60/G.b
  for(let i=0;i<N;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,out[i]))*32767,true);
  return URL.createObjectURL(new Blob([ab],{type:'audio/wav'}))}
 const MUS={audio:null,playing:false,urls:{},cur:null,
- genre(){const g=S.music&&S.music.genre;return MUS_DEF[g]?g:'chill'},
- url(g){return this.urls[g]||(this.urls[g]=musWav(g))},
+ genre(){const g=S.music&&S.music.genre;return MUS_DEF[g]?g:'tailoc'},
+ url(g){return MUS_DEF[g].tep||this.urls[g]||(this.urls[g]=musWav(g))},
  _ensure(){if(this.audio)return;try{const a=new Audio();a.loop=true;a.preload='auto';a.setAttribute('playsinline','');this.audio=a}catch(e){this.audio=null}},
  _silent(){if(this._sil)return this._sil;const n=2205,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint32(28,44100,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -4276,18 +4279,21 @@ const MUS={audio:null,playing:false,urls:{},cur:null,
  _play(){const p=this.audio.play();if(p&&p.catch)p.catch(()=>{})},
  _ctx(){if(this.ctx!==undefined)return this.ctx;const C=window.AudioContext||window.webkitAudioContext;try{this.ctx=C?new C():null}catch(e){this.ctx=null}
    if(this.ctx){this.gain=this.ctx.createGain();this.gain.connect(this.ctx.destination)}return this.ctx},
+ _tep(t){return t.p||(t.p=fetch(t.tep,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('nhac '+r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>{const q=this.ctx.decodeAudioData(a,ok,no);if(q&&q.catch)q.catch(()=>{})})).catch(e=>{console.warn('nhac',e);t.p=null;return null}))},
  _vol(){return S.music&&S.music.vol!=null?S.music.vol:.35},
  start(){this._ensure();const ctx=this._ctx(),g=this.genre();this.playing=true;
-   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-   if(ctx){if(ctx.state!=='running'){try{ctx.resume()}catch(e){}}this.gain.gain.value=this._vol();
-    if(this.audio){try{const sl=this._silent();if(this.audio.src!==sl)this.audio.src=sl;this.audio.volume=1;this._play()}catch(e){}}
+   try{if(navigator.audioSession)navigator.audioSession.type=MUS_DEF[g].tep?'ambient':'playback'}catch(e){}
+   this.im=false;clearTimeout(this._n);if(ctx){if(ctx.state!=='running'){try{ctx.resume()}catch(e){}}this.gain.gain.cancelScheduledValues(ctx.currentTime);this.gain.gain.value=this._vol();
+    if(MUS_DEF[g].tep){try{this.audio&&this.audio.pause()}catch(e){}}else if(this.audio){try{const sl=this._silent();if(this.audio.src!==sl)this.audio.src=sl;this.audio.volume=1;this._play()}catch(e){}}
     if(this.cur===g&&this.src)return;
     const go=()=>{if(!this.playing||this.genre()!==g)return;try{this.url(g)}catch(e){console.warn('nhac',e);return}const pcm=MUS_PCM[g];if(!pcm)return;
-     const b=ctx.createBuffer(1,pcm.length,22050);b.getChannelData(0).set(pcm);const sn=ctx.createBufferSource();sn.buffer=b;sn.loop=true;
+     const b=ctx.createBuffer(1,pcm.length,22050);b.getChannelData(0).set(pcm);phat(b)};
+    const phat=(b,tep)=>{const sn=ctx.createBufferSource();sn.buffer=b;sn.loop=true;if(tep){sn.loopStart=tep.dau;sn.loopEnd=tep.cuoi}
      const fg=ctx.createGain();sn.connect(fg);fg.connect(this.gain);const t=ctx.currentTime;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(1,t+.6);
      if(this.src){const o=this.src;try{o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+.6);o.s.stop(t+.7)}catch(e){}}
-     sn.start(t);this.src={s:sn,g:fg};this.cur=g};
-    clearTimeout(this._t);if(this.urls[g])go();else this._t=setTimeout(go,80);return}
+     sn.start(t,tep?tep.dau:0);this.src={s:sn,g:fg};this.cur=g};
+    clearTimeout(this._t);const tep=MUS_DEF[g].tep&&MUS_DEF[g];if(tep){this._tep(tep).then(b=>{if(b&&this.playing&&this.genre()===g&&!(this.cur===g&&this.src))phat(b,tep)});return}
+    if(this.urls[g])go();else this._t=setTimeout(go,80);return}
    if(!this.audio)return;const a=this.audio;a.volume=this._vol();
    if(this.cur===g){this._play();return}
    const go=()=>{if(!this.playing||this.genre()!==g)return;try{a.src=this.url(g);this.cur=g}catch(e){console.warn('nhac',e);return}this._play()};
@@ -4302,11 +4308,11 @@ window.__MUS=MUS;
 A.musToggle=()=>{S.music=S.music||{on:false,vol:.35};S.music.on=!S.music.on;save();if(S.music.on){MUS.start();toast('🎵 Đã bật nhạc nền')}else{MUS.stop();toast('Đã tắt nhạc nền')}render()};
 A.musGenre=v=>{if(!MUS_DEF[v])return;S.music=S.music||{on:false,vol:.35};S.music.genre=v;S.music.on=true;save();MUS.start();const g=MUSG.find(x=>x[0]===v);toast('🎵 Đang phát '+(g?g[2]:v));render()};
 A.musVol=()=>{const e=document.getElementById('musv');if(!e)return;const v=(+e.value)/100;MUS.vol(v);save()};
-SH.nhac=()=>{const m=S.music||{on:false,vol:.35};const cur=MUS.genre();return {t:'🎵 Nhạc nền',h:`<p class="sub" style="margin-top:0">Chọn thể loại bạn thích. Nhạc do app tự soạn và tự tạo ngay trên máy nên không vướng bản quyền, không tốn mạng. Cài đặt lưu riêng trên máy này.</p>
+SH.nhac=()=>{const m=S.music||{on:false,vol:.35};const cur=MUS.genre();return {t:'🎵 Nhạc nền',h:`<p class="sub" style="margin-top:0">Chọn thể loại bạn thích. Nhạc do app tự soạn nên không vướng bản quyền. Cài đặt lưu riêng trên máy này.</p>
   <div class="musg">${MUSG.map(([k,ic,ten,mo])=>`<button class="musc${cur===k?' on':''}" data-a="musGenre" data-v="${k}" aria-pressed="${cur===k&&m.on?'true':'false'}"><span class="musi">${ic}</span><b>${esc(ten)}</b><small>${esc(mo)}</small>${cur===k&&m.on?'<em>▶ Đang phát</em>':''}</button>`).join('')}</div>
   <div class="card between" style="margin-top:12px"><div><b>${m.on?'Đang bật · '+esc((MUSG.find(x=>x[0]===cur)||[])[2]||''):'Đang tắt'}</b><div class="sub">Bấm một thể loại ở trên là phát luôn</div></div><button class="btn ${m.on?'ghost':'gold'}" data-a="musToggle">${m.on?'Tắt nhạc':'Bật nhạc'}</button></div>
   <label class="f" for="musv" style="margin-top:12px">Âm lượng<input type="range" id="musv" min="0" max="100" value="${Math.round((m.vol!=null?m.vol:.35)*100)}" oninput="(window.__A&&window.__A.musVol)&&window.__A.musVol()" style="width:100%"></label>
-  <p class="sub">Mẹo: mở nhỏ để vừa làm việc vừa nghe, năng lượng tích cực cả ngày nha.</p>`}};
+  <p class="sub">Nhạc tự im khi bạn ghi âm, xem video hoặc rời app. Riêng bài Tần số hút tiền: iPhone đang gạt im lặng thì nhạc cũng im.</p>`}};
 
 (function migHT(){S.accts.forEach(a=>{a.g.targets=a.g.targets||[]});const sv=(nm,arr)=>{const a=S.accts.find(x=>x.name===nm);if(a&&!(a.g.surveys||[]).length)a.g.surveys=arr};sv('Anh Phát',[{addr:'72/9 Nguyễn Sơn, Tân Phú',alley:'5m',dir:'Tây Bắc',so:true,note:'Hẻm thông, gần chợ Tân Hương',d:dAgo(2),shared:true}]);sv('Trợ lý Thủy',[{addr:'Hẻm xe hơi Trương Vĩnh Ký, Tân Phú',alley:'xe hơi',dir:'Đông',so:true,note:'Nhà mới, nở hậu',d:dAgo(4),shared:true}]);
  if(!S.hoiTruong){S.hoiTruong={chot:[{addr:'Hẻm 6m Lê Trọng Tấn, Tân Phú',gia:'5,3',by:'Anh Phát',d:dAgo(3)},{addr:'Mặt tiền Trường Chinh, Tân Bình',gia:'12,8',by:'Trợ lý Thủy',d:dAgo(6)}],
@@ -9311,6 +9317,27 @@ const sap27=ap=>{const m=ap.querySelector('main');if(!m)return;
 {const o=SH.switch;SH.switch=function(){const r=o.apply(this,arguments);if(r&&r.h)r.h+=`<button class="btn ${G27?'ghost':'gold'} full" style="margin-top:10px" data-a="gd27">${G27?'Về giao diện cũ':'Dùng giao diện mới'}</button>`;return r}}
 A.gd27=async()=>{try{localStorage.setItem('hv_gd27',G27?'cu':'moi')}catch(e){toast('Máy này chưa cho lưu lựa chọn giao diện');return}try{await syncNow()}catch(e){}location.replace(location.pathname)};
 /* ===== /v228 ===== */
+/* ===== v230: nhạc nền cả app. Điện thoại chỉ cho phát sau cú chạm đầu tiên; tự im khi ghi âm, xem video, rời app ===== */
+{const st=document.createElement('style');st.textContent='.nh230{width:40px;height:44px;flex:none;border:0;background:none;padding:0;display:grid;place-items:center;color:#FFE3A3;cursor:pointer}.nh230 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nh230.tat{opacity:.72}';document.head.appendChild(st);
+const nut=()=>{const b=!!(S.music&&S.music.on);return `<button class="nh230${b?'':' tat'}" data-a="musToggle" aria-pressed="${b}" aria-label="Nhạc nền"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z${b?'':'M3 3l18 18'}"/></svg></button>`};
+{const o=header;header=function(){return o.apply(this,arguments).replace(/<button class="(?:tk|rolebtn)"/,m=>nut()+m)}}
+const thu=[];const phien=k=>{try{if(navigator.audioSession)navigator.audioSession.type=k}catch(e){}};
+const ban=()=>{if(document.hidden&&MUS_DEF[MUS.genre()].tep)return true;if(U.mic)return true;
+ for(let i=thu.length;i--;)if(!thu[i].getAudioTracks().some(t=>t.readyState==='live'))thu.splice(i,1);if(thu.length||MUS.xin)return true;
+ try{if(window.speechSynthesis&&speechSynthesis.speaking)return true}catch(e){}
+ return [...document.querySelectorAll('video,audio')].some(v=>!v.paused&&!v.ended&&!v.muted&&v.volume>0)||[...document.querySelectorAll('iframe')].some(f=>f.offsetWidth>40)};
+const im=()=>{if(MUS.im||!MUS.playing)return;MUS.im=true;const c=MUS.ctx;if(!c){try{MUS.audio&&MUS.audio.pause()}catch(e){}return}
+ const g=MUS.gain.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.2);clearTimeout(MUS._n);MUS._n=setTimeout(()=>{if(MUS.im)try{c.suspend()}catch(e){}},260)};
+const lai=()=>{if(!MUS.im||!MUS.playing)return;MUS.im=false;clearTimeout(MUS._n);const c=MUS.ctx;phien(MUS_DEF[MUS.genre()].tep?'ambient':'playback');if(!c){MUS._play();return}
+ try{const q=c.resume();if(q&&q.catch)q.catch(()=>{})}catch(e){}const g=MUS.gain.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(MUS._vol(),t+.8)};
+const xet=()=>{try{if(MUS.playing)ban()?im():lai()}catch(e){console.warn('nhac',e)}};
+setInterval(xet,500);document.addEventListener('visibilitychange',xet);document.addEventListener('play',xet,true);
+/* trả loa cho micro trước khi ghi âm, không thì iPhone không cho ghi */
+{const o=A.micGhi;if(o)A.micGhi=function(){if(MUS.playing){im();phien('auto')}const r=o.apply(this,arguments);xet();return r}}
+{const md=navigator.mediaDevices;if(md&&md.getUserMedia){const o=md.getUserMedia.bind(md);try{md.getUserMedia=async c=>{if(!c||!c.audio)return o(c);MUS.xin=(MUS.xin||0)+1;if(MUS.playing){im();phien('auto')}try{const s=await o(c);thu.push(s);return s}finally{MUS.xin--}}}catch(e){}}}
+const cham=()=>{try{const a=me();if(!a||a.status==='pending'||!S.music||!S.music.on||(MUS.playing&&MUS.im))return;if(!MUS.playing||(!MUS.src&&MUS.ctx))MUS.start();else if(!MUS.im&&MUS.ctx&&MUS.ctx.state!=='running'){const q=MUS.ctx.resume();if(q&&q.catch)q.catch(()=>{})}}catch(e){console.warn('nhac',e)}};
+document.addEventListener('click',cham,true);document.addEventListener('touchend',cham,{capture:true,passive:true})}
+/* ===== /v230 ===== */
 render();
 })();
 
