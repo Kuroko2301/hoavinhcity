@@ -10,7 +10,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap">
-<script>/*v224: ?giaodien=moi để xem thử, ?giaodien=cu để về giao diện cũ*/(function(){try{var m=/[?&]giaodien=(moi|cu)/.exec(location.search);if(m)localStorage.setItem("hv_giao_dien",m[1]);if(localStorage.getItem("hv_giao_dien")==="moi"){document.documentElement.classList.add("n5");document.documentElement.setAttribute("data-theme","dark")}}catch(e){}})()</script>
+<script>/*v224: giao diện mới là mặc định cho mọi người (Di 25/12); ai muốn thì ?giaodien=cu hoặc nút trong Tài khoản để về cũ*/(function(){try{var m=/[?&]giaodien=(moi|cu)/.exec(location.search);if(m)localStorage.setItem("hv_giao_dien",m[1]);}catch(e){}var g=null;try{g=localStorage.getItem("hv_giao_dien")}catch(e){}if(g!=="cu"){document.documentElement.classList.add("n5");document.documentElement.setAttribute("data-theme","dark")}})()</script>
 <style>/*v164 tro chuyen doi*/.chat164{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.04)}.chat164 .ds{max-height:320px;overflow-y:auto;margin:8px 0;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}.msg164{display:flex}.msg164.me{justify-content:flex-end}.msg164 .bub{max-width:82%;background:var(--card2,rgba(0,0,0,.06));border-radius:14px 14px 14px 4px;padding:6px 10px}.msg164.me .bub{background:rgba(184,134,42,.18);border-radius:14px 14px 4px 14px}.msg164 .nm{font-size:12px;font-weight:800;display:flex;gap:6px;align-items:center}.msg164 .nm span{font-weight:500;opacity:.65}.msg164 button.x{margin-left:auto;border:0;background:none;box-shadow:none;color:inherit;opacity:.5;font-size:12px;padding:0 2px;width:auto;height:auto;min-height:0;min-width:0;border-radius:0;cursor:pointer}.msg164 .tx{font-size:15px;line-height:1.4;word-break:break-word}.chat164 textarea.in{resize:none;height:44px;max-height:140px;min-height:44px;font-size:16px;line-height:1.35}</style><style>/*v102 bao cao nhiem vu*/
 .nv102b{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(135deg,#145A3A,#1F7A4D);color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 16px rgba(20,90,58,.25)}
 .nv102b .ic{font-size:28px;flex:none}.nv102b b{font-size:16px;display:block}.nv102b small{display:block;font-size:12.5px;color:#D6F2E3;margin-top:2px}.nv102b .mui{font-size:22px;opacity:.8}
@@ -9042,6 +9042,10 @@ if(N5){
  {const o=render;render=function(){const r=o.apply(this,arguments);try{n5The()}catch(e){console.warn('[n5]',e)}return r}}
  {const o=renderSheet;renderSheet=function(){const r=o.apply(this,arguments);try{n5The()}catch(e){}return r}}
 }
+/* nút đổi qua lại giao diện mới/cũ trong bảng Tài khoản, mọi vai */
+{const o=SH.switch;SH.switch=function(){const r=o.apply(this,arguments),a=me();const moi=document.documentElement.classList.contains('n5');
+ if(r&&a)r.h+=`<button class="btn ${moi?'ghost':'gold'} full" style="margin-top:10px" data-a="n5Doi">${moi?'Về giao diện cũ':'Dùng giao diện mới'}</button>`;return r};
+ A.n5Doi=()=>{const moi=document.documentElement.classList.contains('n5');try{localStorage.setItem('hv_giao_dien',moi?'cu':'moi')}catch(e){toast('Máy này chưa cho lưu lựa chọn giao diện');return}location.replace(location.pathname)}}
 /* ===== /v224 ===== */
 render();
 })();
