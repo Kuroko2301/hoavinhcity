@@ -210,6 +210,24 @@
 .don87{margin-top:10px;border-radius:12px;padding:10px;background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line))}
 .don87 .li{padding:8px 0}
 </style><style>/*v86 thi dua*/.dh86{font-size:11.5px;line-height:1.4;margin-top:4px;opacity:.92}</style>
+<style>/*v222 lich anh em gon*/
+.l222 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;text-align:left}
+.l222h{font-size:12px;font-weight:800;color:var(--gold2);margin:12px 0 2px}
+.l222g{border-top:1px solid var(--line)}
+.l222 .l222p{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 0}
+.l222p b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.l222p span{font-size:12.5px;color:var(--muted)}
+.l222p i{font-style:normal;font-size:20px;line-height:1;color:var(--muted);width:14px;text-align:center;transition:transform .15s}.l222p i.on{transform:rotate(90deg)}
+.l222k{padding:0 0 8px 12px;margin-left:2px;border-left:2px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.l222d{display:flex;align-items:center;gap:10px;padding:3px 0}
+.l222 .l222t{flex:1;min-width:0;padding:6px 0}
+.l222n{display:flex;gap:8px;align-items:baseline}.l222n b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l222n i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.l222s{display:block;font-size:12.5px;line-height:1.45;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l222t.on .l222s,.l222t.on .l222n b{white-space:normal}
+.l222 .l222b{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:var(--soft);white-space:nowrap}
+.l222 .l222x{display:block;width:100%;text-align:center;font-weight:700;font-size:13px;color:var(--gold2);padding:12px 0 2px;border-top:1px solid var(--line)}
+</style>
 <style>/*v85 game*/.ct85 .li{align-items:center}.ct85 .num{font-size:13px}.vu85{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.vu85 div{aspect-ratio:1;border-radius:12px;background:linear-gradient(180deg,rgba(80,150,90,.12),rgba(120,80,40,.18));display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;line-height:1}.vu85 div small{font-size:9.5px;color:var(--muted);margin-top:3px;text-align:center;line-height:1.25}.vu85 .trong{font-size:14px;color:var(--muted);border:1.5px dashed var(--line);background:none}.lt85{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.lt85 td,.lt85 th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}.lt85 .r{text-align:right}</style>
 <style>/*v84 chot hinh*/.ch84{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.ch84 .t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line)}.ch84 .t img{width:100%;height:100%;object-fit:cover;display:block}.ch84 .t button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:24px;padding:0}.ch84 label.add{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer}.ch84 label.add span{font-size:24px}.ch84v{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}.ch84v a{aspect-ratio:1;border-radius:9px;overflow:hidden;display:block;background:var(--line)}.ch84v img{width:100%;height:100%;object-fit:cover;display:block}</style>
 <style>/*v170 mini game*/
@@ -1470,6 +1488,20 @@ TAB.duyet=a=>{
 function flagApprovals(flags){
   return `<div class="card"><div class="between"><h2 class="h2" style="margin:0">Treo cờ và ảnh selfie</h2><span class="pill ${flags.length?'warn':'ok'}">${flags.length} chờ</span></div>${flags.map((f,i)=>`<div class="li">${f.type==='flag'?`<span style="background:${esc(f.color)};color:#fff;font-weight:800;font-size:11px;padding:6px 8px;border-radius:4px">${esc(f.text)}</span>`:`<span class="av sm"><img src="${f.src}" alt=""></span>`}<div class="grow"><b>${esc(f.who)}</b><div class="sub">${f.type==='flag'?'Xin treo cờ':'Gửi ảnh selfie'}</div></div><button class="btn green sm" data-a="flagOk" data-v="${f.email?f.type+'|'+f.email:'q|'+i}">Duyệt</button><button class="btn ghost sm" data-a="flagNo" data-v="${f.email?f.type+'|'+f.email:'q|'+i}">Không</button></div>`).join('')||'<p class="sub" style="margin-top:6px">Không có yêu cầu nào.</p>'}</div>`;
 }
+/* ---- v222: Lịch của anh em gọn — gom theo người, bấm tên để mở, bấm dòng khách để xem đủ nhu cầu ---- */
+function lich222(cal){
+  const U2=U.lich222=U.lich222||{mo:{},ct:{}},nay=today();
+  const dong=(x,kemTen)=>{const k=x.email+'|'+x.i,c=x.c,sent=S.calPush.some(p=>p.email===x.email&&p.i===x.i);
+    const hen=c.date?[c.time,fmtD(c.date).slice(0,5)].filter(Boolean).join(' · '):'';
+    return `<div class="l222d"><button class="l222t${U2.ct[k]?' on':''}" data-a="lich222ct" data-v="${esc(k)}" aria-expanded="${!!U2.ct[k]}"><span class="l222n"><b>${esc(c.name||'Khách')}</b>${hen?`<i class="num">${esc(hen)}</i>`:''}</span><span class="l222s">${kemTen?esc(x.who)+' dẫn · ':''}${esc(c.need||'Chưa ghi nhu cầu')}</span></button>${sent?'<span class="pill ok">✓ Đã gửi</span>':`<button class="l222b" data-a="pushCal" data-v="${esc(k)}">Đề xuất Sếp</button>`}</div>`};
+  const toi=cal.filter(x=>x.c.date&&x.c.date>=nay).sort((x,y)=>(x.c.date+(x.c.time||'')).localeCompare(y.c.date+(y.c.time||'')));
+  const nhom=new Map();cal.filter(x=>!toi.includes(x)).forEach(x=>{if(!nhom.has(x.email))nhom.set(x.email,{who:x.who,ds:[]});nhom.get(x.email).ds.push(x)});
+  const ng=[...nhom].sort((x,y)=>y[1].ds.length-x[1].ds.length);
+  return `<div class="card l222"><div class="between"><h2 class="h2">Lịch của anh em</h2>${cal.length?`<span class="pill">${cal.length} khách</span>`:''}</div>
+  ${toi.length?`<div class="l222h">Lịch hẹn sắp tới</div>${toi.map(x=>dong(x,true)).join('')}`:''}
+  ${ng.length?`${toi.length?'<div class="l222h">Khách của anh em</div>':'<p class="sub" style="margin:2px 0 6px">Bấm tên để xem khách đang dẫn.</p>'}${(U2.het?ng:ng.slice(0,5)).map(([e,g])=>{const mo=!!U2.mo[e];return `<div class="l222g"><button class="l222p" data-a="lich222mo" data-v="${esc(e)}" aria-expanded="${mo}"><b>${esc(g.who)}</b><span class="num">${g.ds.length} khách</span><i class="${mo?'on':''}">›</i></button>${mo?`<div class="l222k">${g.ds.map(x=>dong(x)).join('')}</div>`:''}</div>`}).join('')}${ng.length>5?`<button class="l222x" data-a="lich222het">${U2.het?'Thu gọn':'Xem tất cả '+ng.length+' anh em'}</button>`:''}`:''}
+  ${cal.length?'':'<p class="sub">Chưa có lịch.</p>'}</div>`;
+}
 TAB.ae=a=>{
   const people=allPeople().filter(p=>p.role!=='sep');
   const isSep=a.role==='sep';
@@ -1481,7 +1513,7 @@ TAB.ae=a=>{
     h+=`<div class="card"><h2 class="h2">Số nhà CG - ĐC ký về</h2>${people.filter(p=>p.role==='cg').map(p=>`<div class="li"><div class="grow"><b>${esc(p.name)}</b></div><span class="big num" style="font-size:22px">${p.signed||0}</span><span class="sub">căn</span></div>`).join('')}</div>`;
     if(S.proposals.length)h+=`<div class="card"><h2 class="h2">Đề xuất từ Trợ lý</h2>${S.proposals.map((p,i)=>`<div class="li"><span class="pill gold">${p.type}</span><div class="grow"><b>${esc(p.who)}</b><div class="sub">${esc(p.why)}</div></div>${p.st==='ok'?'<span class="pill ok">Đã đồng ý</span>':`<button class="btn green sm" data-a="propOk" data-v="${i}">Đồng ý</button>`}</div>`).join('')}</div>`;
   }else{
-    h+=`<div class="card"><h2 class="h2">Lịch của anh em</h2><p class="sub">Lịch dẫn khách anh em nhập trong Hồ sơ dẫn khách tự về đây. Đề xuất lịch quan trọng lên Sếp.</p>${cal.map(x=>{const sent=S.calPush.some(p=>p.email===x.email&&p.i===x.i);return `<div class="li"><span class="pill gold num">${esc(x.c.time)}</span><div class="grow"><b>${esc(x.who)}</b> dẫn ${esc(x.c.name)}<div class="sub">${fmtD(x.c.date)} · ${esc(x.c.need)}</div></div>${sent?'<span class="pill ok">Đã đề xuất</span>':`<button class="btn ghost sm" data-a="pushCal" data-v="${esc(x.email)}|${x.i}">Đề xuất Sếp</button>`}</div>`}).join('')||'<p class="sub">Chưa có lịch.</p>'}</div>`;
+    h+=lich222(cal);
   }
   const roster=allPeople().filter(p=>p.email&&p.email!==a.email);const canRole=isSep||a.role==='tl';
   h+=`<div class="card"><h2 class="h2">Danh sách anh em</h2><div class="ae156tim"><input class="in" id="ae156q" type="search" enterkeyhint="search" placeholder="🔍 Tìm tên, vai trò (gõ không dấu cũng được)" value="${esc(U.ae156q||'')}" data-ae156q autocomplete="off"><div class="sub" id="ae156dem" style="margin-top:4px;font-size:12px">${(()=>{const n=roster.filter(ae156Khop).length;return ae156Bo(U.ae156q)?'Tìm thấy '+n+'/'+roster.length+' anh em':roster.length+' anh em'})()}</div></div><div class="ae156ds">${roster.sort((x,y)=>y.act-x.act).map(p=>`<div class="li ae156" data-s="${esc(ae156Bo(p.name+' '+(ROLES[p.role]||'')+' '+(p.email||'')))}"${ae156Khop(p)?'':' style="display:none"'}><div class="grow"><div class="between"><b class="${hsGreen(p)?'hs-name hs-g':''}">${esc(p.name)}${hsGreen(p)?' ✓':''}</b><span class="num ${p.act<50?'':'muted'}" style="${p.act<50?'color:var(--bad);font-weight:800':''}">${p.act}%</span></div><div class="sub">${ROLES[p.role]} · ${p.khach} khách · ${p.tin} tin · ${p.vu} vụ</div><div class="bar ${p.act<50?'r':''}" style="margin-top:5px"><i style="width:${p.act}%"></i></div>${canRole?(isDrive(p.drive)?`<a class="link" style="display:inline-block;margin-top:4px;font-size:12px" href="${esc(p.drive)}" target="_blank" rel="noopener">📁 Mở Drive của ${esc(p.name)}</a>`:`<span class="sub" style="display:inline-block;margin-top:4px;font-size:12px">📁 Chưa có link Drive</span>`):''}${canRole&&!(a.role==='tl'&&p.role==='sep')?`<button class="btn ghost sm" style="margin-top:6px" data-a="sheet" data-v="doivai:${esc(p.email)}">Đổi vai trò</button>${['ctv','cg','hv'].includes(p.role)?`<button class="btn ghost sm" style="margin-top:6px;margin-left:6px" data-a="resetMay" data-v="${esc(p.email)}">🔄 Reset đăng nhập</button>`:''}`:''}${(()=>{const t=typeof LIVE!=='undefined'&&LIVE.tb&&p.id?LIVE.tb[p.id]:null;return t?`<div class="sub" style="margin-top:4px;font-size:12px">📱 Đang đăng nhập trên ${esc(t.ten_may||'1 thiết bị')}</div>`:''})()}</div></div>`).join('')}</div><div class="sub ae156rong" style="${ae156Bo(U.ae156q)&&!roster.some(ae156Khop)?'':'display:none;'}padding:10px 0">Không tìm thấy anh em nào khớp.</div></div>`;
@@ -2736,6 +2768,9 @@ A.congrats=v=>{const d=S.dealQueue[+v];d.done=true;S.ticker='Chúc mừng '+d.wh
 A.addDealQ=()=>{const w=val('dqw'),h=val('dqh');if(!w||!h){toast('Nhập ai chốt và căn nào nhé');return}S.dealQueue.push({who:w,home:h,price:'',done:false});save();render()};
 A.propose=()=>{const w=val('pw'),t=val('pt'),z=val('pz');if(!z){toast('Ghi lý do đề xuất nhé');return}S.proposals.push({who:w,type:t,why:z,st:'sent'});save();render();toast('Đã gửi đề xuất lên Sếp')};
 A.propOk=v=>{S.proposals[+v].st='ok';save();render();toast('Đã đồng ý đề xuất')};
+A.lich222mo=e=>{const m=U.lich222.mo;m[e]=!m[e];render()};
+A.lich222ct=k=>{const m=U.lich222.ct;m[k]=!m[k];render()};
+A.lich222het=()=>{U.lich222.het=!U.lich222.het;render()};
 A.pushCal=v=>{const [e,i]=v.split('|');S.calPush.push({email:e,i:+i});save();render();toast('Đã đề xuất lịch lên Sếp')};
 A.sendReport=()=>{S.reportAt=today();save();render();toast('Đã gửi báo cáo tuần lên Sếp')};
 A.saveRules=()=>{S.rules=val('rules');save();render();toast('Đã lưu thể lệ')};
