@@ -2,9 +2,9 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=225">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=225">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=225">
 <meta name="theme-color" content="#2B080C">
 <title>Hoa Vinh City</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2213,7 +2213,7 @@ function label3(text,bg){const c=document.createElement('canvas');c.width=320;c.
   x.fillStyle=bg?'#fff':'#231A17';x.textAlign='center';x.textBaseline='middle';x.fillText(text,160,37);
   const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(1.55,.35,1);s.renderOrder=5;return s}
 /* v28: đồ hoạ Kinh Thành — mô hình CC0 (Kenney, Quaternius) + nắng, bóng, cỏ, lối đi, khói, chim, mây */
-const G3B='3d/',G3V='29';
+const G3B='3d/',G3V='225';
 const G3M=['tree_oak','tree_fat','tree_autumn','tree_pine','bush','bush_large','flower_red','fence','rock_small','rock_large','stump','log','mushroom_red','pumpkin','barrels','crate','sedan','taxi','van','cat','wolf_cartoon','suv_luxury'];
 const G3COL={leafsGreen:'#63B446',leafsDark:'#3F8F50',leafsFall:'#F2A23C',grass:'#6EBD4B',woodBark:'#8C5A35',woodBarkDark:'#6E4428',woodBirch:'#F2EBDD',wood:'#C98B57',woodDark:'#9C6438',dirt:'#A07651',woodInner:'#E8C99A',colorRed:'#E0484F',_defaultMat:'#F3EBDD'};
 function rnd3(s){s=s%2147483647||1;return ()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}}
@@ -4429,7 +4429,7 @@ let nhacSW=null;function nhacDangKy(){if(nhacSW||!('serviceWorker' in navigator)
 async function nhacXin(){const q=nhacQuyen();if(q!=='default')return q;try{const k=await Notification.requestPermission();nhacDangKy();render();return k}catch(e){return 'khong'}}
 A.nhacBat=async()=>{const q=nhacQuyen();if(q==='denied'){toast('Vào Cài đặt trình duyệt → Quyền trang web → Thông báo → Cho phép trang Hoa Vinh nha');return}const k=await nhacXin();toast(k==='granted'?'Đã bật thông báo 🔔':'Chưa bật được thông báo, app vẫn nhắc khi bạn mở app nha')};
 async function nhacBao(tieuDe,noiDung,tag){toast(tieuDe+(noiDung?' · '+noiDung:''));if(nhacQuyen()!=='granted')return;
- const o={body:noiDung||'',tag:tag||tieuDe,icon:'icon-1024.png',badge:'icon-1024.png',vibrate:[200,100,200]};
+ const o={body:noiDung||'',tag:tag||tieuDe,icon:'icon-1024.png?v=225',badge:'icon-1024.png?v=225',vibrate:[200,100,200]};
  try{const r=await (nhacDangKy()||Promise.resolve(null));const reg=r||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration());if(reg&&reg.showNotification){await reg.showNotification(tieuDe,o);return}}catch(e){}
  try{new Notification(tieuDe,o)}catch(e){}}
 function nhacQuet(){const a=me();if(!a||a.status!=='active'||!hasCtv(a)||!a.g||!Array.isArray(a.g.clients))return;const now=Date.now();let doi=false;
@@ -4543,7 +4543,7 @@ function vh81Body(){return `<div class="vh81">
  <section class="vh81s"><h2 class="vh81tag">12 Đầu việc trọng tâm</h2><div class="vh81dv">${VH81_DV.map(([t,d])=>`<div class="vh81d"><b>${t}</b><small>${d}</small></div>`).join('')}</div></section>
  <section class="vh81s vh81sl"><h2 class="vh81tag">Slogan Hoa Vinh</h2><p>${VH81_SLOGAN.split(' · ').map(x=>`<span>${x}</span>`).join('')}</p></section></div>`}
 function splashHtml(){return `<div class="splash vh81bg vh82"><div class="sp-in vh81in">
- <div class="vh82hd"><div class="vh81logo vh127" aria-hidden="true"><img src="logo-hv.png" alt="" width="256" height="256" decoding="async"></div><div><h1 class="vh81h1">Văn hóa Hoa Vinh</h1><div class="vh81sub">6 giá trị · 3 phương châm · 12 đầu việc</div></div></div>
+ <div class="vh82hd"><div class="vh81logo vh127" aria-hidden="true"><img src="logo-hv.png?v=225" alt="" width="256" height="256" decoding="async"></div><div><h1 class="vh81h1">Văn hóa Hoa Vinh</h1><div class="vh81sub">6 giá trị · 3 phương châm · 12 đầu việc</div></div></div>
  ${vh81Body()}
  <button class="btn gold full sp-go" data-a="enterApp">Bước vào Hoa Vinh City</button></div></div>`}
 A.enterApp=()=>{U.splashDone=true;render()};
@@ -8063,7 +8063,7 @@ function mg170Html(a){try{mgDung()}catch(e){}
   :pu==='on'?`<p class="mg170p">🔔 Điện thoại này đã bật · 7:00 sáng mỗi ngày sẽ báo số đội Mini Game</p><button class="btn ghost full" data-a="push170Thu">📨 Gửi thử thông báo ngay</button>`
   :`<button class="btn gold full" data-a="push170Bat">🔔 Bật thông báo điện thoại mỗi sáng 7:00</button>`;
  return `<div class="splash vh81bg vh82 mg170"><div class="sp-in vh81in">
- <div class="vh82hd"><div class="vh81logo vh127" aria-hidden="true"><img src="logo-hv.png" alt="" width="256" height="256" decoding="async"></div><div><h1 class="vh81h1">Mini Game Hoa Vinh</h1><div class="vh81sub">Báo cáo Trưởng phòng · ${ngay}</div></div></div>
+ <div class="vh82hd"><div class="vh81logo vh127" aria-hidden="true"><img src="logo-hv.png?v=225" alt="" width="256" height="256" decoding="async"></div><div><h1 class="vh81h1">Mini Game Hoa Vinh</h1><div class="vh81sub">Báo cáo Trưởng phòng · ${ngay}</div></div></div>
  <div class="vh81">
  <section class="vh81s"><h2 class="vh81tag">Hôm nay</h2><div class="mg170so"><div><b>${gs.length}</b><small>đội tham gia</small></div><div><b>${nguoi}</b><small>anh em trong đội</small></div><div><b>${conLai}</b><small>chưa có đội</small></div></div>${ky?`<p class="mg170p" style="margin-top:8px">⏳ ${esc(ky)}</p>`:''}</section>
  <section class="vh81s"><h2 class="vh81tag">Các đội đang chơi</h2>${gs.length?gs.map((g,i)=>`<div class="mg170d"><span class="vh81n">0${i+1}</span><i style="background:${esc(g.color||'#8E1B1B')}"></i><div><b>${esc(g.name)}</b><small>⚓ Thuyền trưởng ${esc(g.lead||'')} · ${g.members.length}/6 người${g.diem?' · '+g.diem+' điểm':''}</small></div></div>`).join('')
@@ -8987,7 +8987,7 @@ function n5ChoDuyet(a){let n=0;const c=f=>{try{n+=f()||0}catch(e){}};
 const n5Nut=(L,o)=>L.map(([k,l,c])=>`<button data-a="n5" data-v="${k}" class="${o===k?'on':''} ${c||''}" aria-current="${o===k}">${l}</button>`).join('');
 if(N5){
  const cuHeader=header;
- header=function(a){const logo='<img class="n5logo" src="giao-dien/logo.webp" alt="" width="46" height="46">';const tk=`<button class="n5av" data-a="sheet" data-v="switch" aria-label="Tài khoản">${avatar(a)}</button>`;
+ header=function(a){const logo='<img class="n5logo" src="giao-dien/logo.webp?v=225" alt="" width="46" height="46">';const tk=`<button class="n5av" data-a="sheet" data-v="switch" aria-label="Tài khoản">${avatar(a)}</button>`;
   if(!hasCtv(a))return cuHeader(a);
   const g=n5Nhom(),o=n5O(),ql=a.role==='tl'||a.role==='sep';const nd=ql?n5ChoDuyet(a):0;
   if(g==='home')return `<header class="top gut n5h"><div class="toprow"><div class="who">${logo}<div style="min-width:0"><div class="n5kk">HOA VINH CITY</div><div class="n5ten">${esc(a.name)}</div></div></div><div class="row" style="gap:8px;flex:none">${ql?`<button class="n5duyet" data-a="n5" data-v="ql:duyet">Duyệt${nd?`<i>${nd}</i>`:''}</button>`:''}${tk}</div></div></header>`;
