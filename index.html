@@ -1736,7 +1736,7 @@ TAB.ae=a=>{
   const isSep=a.role==='sep';
   const avg=Math.round(people.reduce((s,p)=>s+p.act,0)/people.length);
   const cal=[];S.accts.forEach(x=>x.g.clients.forEach((c,i)=>cal.push({who:x.name,email:x.email,i,c})));
-  let h=hsCard()+`<div class="card"><h2 class="h2">${isSep?'Thống kê anh em':'Báo cáo tuần'}</h2><div class="stats"><div class="stat"><b>${people.length}</b><span>Anh em</span></div><div class="stat"><b>${avg}%</b><span>Hoạt động TB</span></div><div class="stat"><b>${people.reduce((s,p)=>s+p.vu,0)}</b><span>Vụ chốt</span></div><div class="stat"><b>${people.filter(p=>p.role==='ctv').length}</b><span>CTV</span></div><div class="stat"><b>${people.filter(p=>p.role==='cg').length}</b><span>CG - ĐC</span></div><div class="stat"><b>${people.filter(p=>p.role==='hv').length}</b><span>Học viên</span></div></div>
+  let h=hsCard()+da235Card()+`<div class="card"><h2 class="h2">${isSep?'Thống kê anh em':'Báo cáo tuần'}</h2><div class="stats"><div class="stat"><b>${people.length}</b><span>Anh em</span></div><div class="stat"><b>${avg}%</b><span>Hoạt động TB</span></div><div class="stat"><b>${people.reduce((s,p)=>s+p.vu,0)}</b><span>Vụ chốt</span></div><div class="stat"><b>${people.filter(p=>p.role==='ctv').length}</b><span>CTV</span></div><div class="stat"><b>${people.filter(p=>p.role==='cg').length}</b><span>CG - ĐC</span></div><div class="stat"><b>${people.filter(p=>p.role==='hv').length}</b><span>Học viên</span></div></div>
   ${!isSep?`<button class="btn ghost full" style="margin-top:10px" data-a="sendReport">Gửi báo cáo tuần lên Sếp</button>`:''}</div>`;
   if(isSep){
     h+=`<div class="card"><h2 class="h2">Số nhà CG - ĐC ký về</h2>${people.filter(p=>p.role==='cg').map(p=>`<div class="li"><div class="grow"><b>${esc(p.name)}</b></div><span class="big num" style="font-size:22px">${p.signed||0}</span><span class="sub">căn</span></div>`).join('')}</div>`;
@@ -9419,6 +9419,43 @@ setInterval(xet,500);document.addEventListener('visibilitychange',xet);document.
 const cham=()=>{try{const a=me();if(!a||a.status==='pending'||!S.music||!S.music.on||(MUS.playing&&MUS.im))return;if(!MUS.playing||(!MUS.src&&MUS.ctx))MUS.start();else if(!MUS.im&&MUS.ctx&&MUS.ctx.state!=='running'){const q=MUS.ctx.resume();if(q&&q.catch)q.catch(()=>{})}}catch(e){console.warn('nhac',e)}};
 document.addEventListener('click',cham,true);document.addEventListener('touchend',cham,{capture:true,passive:true})}
 /* ===== /v230 ===== */
+/* ===== v235 (Di 26/12): Tần suất dùng app. CHỈ Sếp và tài khoản Trợ lý Di xem; máy chủ chặn thật ở hàm xem_dung_app(), chỗ này chỉ ẩn nút.
+   Máy chủ tự tính: nghỉ hơn 10 phút rồi quay lại là 1 lần mở mới; hai nhịp cách nhau tối đa 150 giây thì cộng vào thời gian dùng. */
+const DA235_DI='8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406';
+function da235Duoc(){const a=me();return !!a&&a.status!=='pending'&&(a.role==='sep'||(a.role==='tl'&&String(a.id)===DA235_DI))}
+{let cuoi=0;const nhip=(cach)=>{try{if(!sb||!LIVE.me||LIVE.me.trang_thai!=='hoat_dong'||!S.me||Date.now()-cuoi<cach)return;cuoi=Date.now();sb.rpc('ghi_dung_app').then(()=>{},()=>{})}catch(e){}};
+ setInterval(()=>{if(document.visibilityState==='visible')nhip(55e3)},5000);
+ document.addEventListener('visibilitychange',()=>nhip(document.visibilityState==='hidden'?5e3:55e3))}
+async function da235Tai(ep){if(!da235Duoc())return;const id=me().id,c=LIVE.da235;if(c&&c.id===id&&(c.tai||(!ep&&Date.now()-c.luc<12e4)))return;
+ LIVE.da235={id,luc:Date.now(),tai:true,kq:c&&c.id===id?c.kq:null};let kq=null;
+ try{const r=await sb.rpc('xem_dung_app');if(!r.error)kq=r.data}catch(e){}
+ const giu=LIVE.da235;if(!giu||giu.id!==id)return;LIVE.da235={id,luc:Date.now(),tai:false,loi:!kq,kq:kq||giu.kq};
+ const n=document.querySelectorAll('[data-da235]');n.forEach(x=>{x.outerHTML=x.dataset.da235==='the'?da235Card():da235Ds()})}
+const da235Ngay=(nay,n)=>new Date(Date.parse(nay+'T00:00:00Z')-n*864e5).toISOString().slice(0,10);
+const da235Gio=g=>{const p=Math.round(g/60);return p<1?'dưới 1 phút':p<60?p+' phút':Math.floor(p/60)+' giờ'+(p%60?' '+p%60+' phút':'')};
+const da235Gan=(t,nay)=>{if(!t)return 'Chưa thấy vào app';const d=new Date(t),v=new Date(d.getTime()+7*36e5).toISOString(),n=Math.round((Date.parse(nay)-Date.parse(v.slice(0,10)))/864e5);return 'Gần nhất '+(n<=0?'hôm nay '+v.slice(11,16):n===1?'hôm qua '+v.slice(11,16):n+' ngày trước ('+fmtD(v.slice(0,10)).slice(0,5)+')')};
+const DA235_N={deu:['Dùng đều','ok'],it:['Thỉnh thoảng','warn'],vang:['Vắng 7 ngày','bad']};
+function da235Tinh(){const k=LIVE.da235&&LIVE.da235.kq;if(!k||!da235Duoc())return null;const D=Array.from({length:30},(_,i)=>da235Ngay(k.nay,i));
+ const ds=(k.nguoi||[]).map(x=>{const g=x.ngay||{},w=D.slice(0,7);const n7=w.filter(d=>g[d]).length,n30=D.filter(d=>g[d]).length;let lan=0,giay=0;w.forEach(d=>{if(g[d]){lan+=g[d][0];giay+=g[d][1]}});
+  return {...x,g,n7,n30,lan,giay,nhom:n7>=5?'deu':n7?'it':'vang',nay:!!g[k.nay]}}).sort((a,b)=>b.n7-a.n7||b.n30-a.n30||b.giay-a.giay||String(b.cuoi||'').localeCompare(String(a.cuoi||'')));
+ return {nay:k.nay,D,ds,dem:n=>ds.filter(x=>x.nhom===n).length}}
+const da235Cho=()=>LIVE.da235&&LIVE.da235.loi?'<p class="sub" role="status">Chưa tải được. <button class="link" style="min-height:44px" data-a="da235Lai">Thử lại</button></p>':'<p class="sub" role="status">Đang tải…</p>';
+function da235Card(){if(!da235Duoc())return '';setTimeout(()=>da235Tai(),0);const t=da235Tinh();
+ return `<div class="card hl" data-da235="the"><div class="between"><div><div class="kicker" style="color:var(--gold2)">🔒 Chỉ Sếp và Trợ lý Di</div><h2 class="h2" style="margin:2px 0 0">Tần suất dùng app</h2></div><button class="btn gold sm" data-a="sheet" data-v="dungapp">Mở</button></div>
+ ${t?`<div class="stats" style="margin-top:10px"><div class="stat"><b style="color:var(--green)">${t.ds.filter(x=>x.nay).length}</b><span>Vào hôm nay</span></div><div class="stat"><b>${t.ds.filter(x=>x.n7).length}</b><span>Vào trong 7 ngày</span></div><div class="stat"><b>${t.dem('vang')}</b><span>Vắng 7 ngày</span></div></div>`:da235Cho()}</div>`}
+function da235Ds(){const t=da235Tinh();if(!t)return `<div data-da235="ds">${da235Cho()}</div>`;const f=U.da235f||'all',q=ae156Bo(U.da235q||'');
+ const L=t.ds.filter(x=>(f==='all'||x.nhom===f)&&(!q||ae156Bo(x.ten+' '+(ROLES[R2A[x.vai]]||'')).includes(q)));if(f==='vang')L.sort((a,b)=>String(a.cuoi||'').localeCompare(String(b.cuoi||'')));
+ return `<div data-da235="ds"><div class="loc235">${[['all','Tất cả',t.ds.length],...Object.keys(DA235_N).map(k=>[k,DA235_N[k][0],t.dem(k)])].map(([k,l,n])=>`<button class="${f===k?'on':''}" aria-pressed="${f===k}" data-a="da235f" data-v="${k}">${l} <b>${n}</b></button>`).join('')}</div>
+ ${L.map(x=>{const n=DA235_N[x.nhom];return `<div class="ng235"><div class="between"><b class="ten">${esc(x.ten||'Chưa có tên')}</b><span class="pill ${n[1]}">${n[0]}</span></div><div class="sub">${esc(ROLES[R2A[x.vai]]||'')} · ${da235Gan(x.cuoi,t.nay)}</div>
+ <div class="o235" role="img" aria-label="Vào app ${t.D.slice(0,14).filter(d=>x.g[d]).length} trên 14 ngày gần đây">${t.D.slice(0,14).reverse().map(d=>`<i class="${x.g[d]?'co':''}${d===t.nay?' nay':''}"></i>`).join('')}</div>
+ <div class="sub">Tuần qua vào <b>${x.n7}/7</b> ngày · 30 ngày qua <b>${x.n30}/30</b></div>${x.lan?`<div class="sub">Tuần qua mở <b>${x.lan}</b> lần, dùng khoảng <b>${da235Gio(x.giay)}</b></div>`:''}</div>`}).join('')||'<p class="sub" style="padding:14px 0">Không có ai trong mục này.</p>'}</div>`}
+SH.dungapp=()=>{if(!da235Duoc())return {t:'Tần suất dùng app',h:'<p class="sub">Chỉ Sếp và Trợ lý Di xem được mục này.</p>'};setTimeout(()=>da235Tai(),0);
+ return {t:'Tần suất dùng app',h:`<div class="da235"><p class="sub" style="margin:0 0 10px">Mỗi ô là một ngày, 14 ngày gần đây, ô cuối là hôm nay. Ô sáng là có vào app.</p><input class="in" type="search" enterkeyhint="search" data-da235q value="${esc(U.da235q||'')}" placeholder="Tìm tên, vai trò" aria-label="Tìm tên, vai trò" autocomplete="off">${da235Ds()}<p class="sub" style="margin-top:12px">Số lần mở và thời gian dùng bắt đầu đếm từ 26/12/2026. Các ngày trước đó lấy từ nhật ký đăng nhập nên có thể thiếu vài ngày.</p></div>`}};
+const da235Ve=()=>{const x=document.querySelector('[data-da235="ds"]');if(x)x.outerHTML=da235Ds()};
+A.da235f=k=>{U.da235f=k;da235Ve()};A.da235Lai=()=>{if(LIVE.da235)LIVE.da235.loi=false;document.querySelectorAll('[data-da235] [role=status]').forEach(x=>{x.textContent='Đang tải…'});da235Tai(true)};
+document.addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.matches('[data-da235q]')){U.da235q=e.target.value;da235Ve()}});
+{const st=document.createElement('style');st.textContent='.loc235{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.loc235 button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.loc235 button.on{background:var(--gold);color:var(--red2);font-weight:800;border-color:transparent}.ng235{padding:12px 0;border-top:1px solid var(--line)}.loc235+.ng235{border-top:0}.ng235 .ten{min-width:0;overflow-wrap:anywhere;font-size:15.5px}.ng235 .pill{flex:none}.o235{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:8px 0 6px}.o235 i{height:16px;border-radius:4px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.o235 i.co{background:var(--gold);box-shadow:none}.o235 i.nay{outline:1.5px solid currentColor;outline-offset:1px}';document.head.appendChild(st)}
+/* ===== /v235 ===== */
 if(G27&&MAU27.dang!=='do')MAU27.dat(MAU27.dang);/* v233: các style vừa thêm lúc chạy cũng theo màu */
 render();
 })();
