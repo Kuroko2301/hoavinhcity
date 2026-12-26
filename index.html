@@ -3402,9 +3402,9 @@ const MXH_SVG={"fb": "<svg class=\"mxlg\" viewBox=\"0 0 24 24\"><circle cx=\"12\
 MXH_SVG.gr="<svg class=\"mxlg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"#1877F2\"/><circle cx=\"9\" cy=\"9.6\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"15.6\" cy=\"10.2\" r=\"2.1\" fill=\"#fff\"/><path fill=\"#fff\" d=\"M4.2 17.6c.4-2.6 2.4-4.2 4.8-4.2s4.4 1.6 4.8 4.2zM14 17.6c-.2-1.4-.8-2.6-1.6-3.4.9-.6 2-.9 3.2-.9 2 0 3.6 1.4 4 4.3z\"/></svg>";MXH_SVG.ms="<svg class=\"mxlg\" viewBox=\"0 0 24 24\"><defs><linearGradient id=\"mxMs\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#0099FF\"/><stop offset=\".6\" stop-color=\"#A033FF\"/><stop offset=\"1\" stop-color=\"#FF5280\"/></linearGradient></defs><path fill=\"url(#mxMs)\" d=\"M12 1.5C6.1 1.5 1.5 5.8 1.5 11.6c0 3 1.2 5.6 3.3 7.4v3.5l3.2-1.8c1.2.3 2.6.5 4 .5 5.9 0 10.5-4.3 10.5-10.1S17.9 1.5 12 1.5z\"/><path fill=\"#fff\" d=\"M5.7 14.6l3.3-5.2 3.1 2.3 3.3-2.4 2.9 0-3.3 5.2-3.1-2.3-3.3 2.4z\"/></svg>";
 const CH=[
  {k:'cong',n:'Cổng trại',ic:'🏕️',auto:1,chung:1},{k:'fbpage',n:'Trang FB chung',ic:MXH_SVG.fb,auto:1,chung:1},{k:'tiktok',n:'TikTok của bạn',ic:MXH_SVG.tt,auto:1},
- {k:'youtube',n:'YouTube phòng',ic:MXH_SVG.yt,auto:1,chung:1},{k:'zalooa',n:'Zalo OA phòng',ic:MXH_SVG.zl,auto:1,chung:1},{k:'insta',n:'Instagram',ic:MXH_SVG.ig,auto:1},
+ {k:'youtube',n:'YouTube phòng',ic:MXH_SVG.yt,auto:1,chung:1},{k:'zalooa',n:'Zalo OA phòng',ic:MXH_SVG.zl,auto:1,chung:1},{k:'insta',n:'Instagram',ic:MXH_SVG.ig,auto:1},{k:'threads',n:'Threads',ic:MXH_SVG.th,auto:1},
  {k:'fbme',n:'FB cá nhân',ic:MXH_SVG.fb,auto:0},{k:'fbgroup',n:'Nhóm Facebook',ic:MXH_SVG.gr,auto:0},{k:'zalome',n:'Zalo cá nhân',ic:MXH_SVG.zl,auto:0},{k:'mess',n:'Messenger',ic:MXH_SVG.ms,auto:0}];
-const chOf=k=>CH.find(c=>c.k===k);
+const chOf=k=>CH.find(c=>c.k===k)||{k,n:String(k),ic:'🔗',auto:1};/* v236: kênh lạ không làm hỏng cả bảng */
 /* ===== v30: Kết nối mạng xã hội (demo giả lập; bản thật nối Supabase: mxh-ket-noi, mxh-dang-bai) ===== */
 let mxhThat=false;
 const MXH=[{nt:'facebook_page',ic:'📘',n:'Trang Facebook của bạn',chung:0,dang:'chữ, ảnh, video (Trang/Fanpage bạn quản trị)'},
@@ -9456,6 +9456,8 @@ A.da235f=k=>{U.da235f=k;da235Ve()};A.da235Lai=()=>{if(LIVE.da235)LIVE.da235.loi=
 document.addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.matches('[data-da235q]')){U.da235q=e.target.value;da235Ve()}});
 {const st=document.createElement('style');st.textContent='.loc235{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.loc235 button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.loc235 button.on{background:var(--gold);color:var(--red2);font-weight:800;border-color:transparent}.ng235{padding:12px 0;border-top:1px solid var(--line)}.loc235+.ng235{border-top:0}.ng235 .ten{min-width:0;overflow-wrap:anywhere;font-size:15.5px}.ng235 .pill{flex:none}.o235{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:8px 0 6px}.o235 i{height:16px;border-radius:4px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.o235 i.co{background:var(--gold);box-shadow:none}.o235 i.nay{outline:1.5px solid currentColor;outline-offset:1px}';document.head.appendChild(st)}
 /* ===== /v235 ===== */
+/* v236 (Di 26/12): một bảng bị lỗi thì chỉ đóng bảng đó và báo, không để hỏng menu dưới. Lỗi vẫn ghi vào hộp đen. */
+{const o=renderSheet;renderSheet=function(){try{return o.apply(this,arguments)}catch(e){setTimeout(()=>{throw e},0);U.sheet=null;try{o()}catch(x){$('#sheetwrap').innerHTML=''}setTimeout(()=>toast('Mục này đang bị lỗi, app đã ghi lại để sửa nha'),0)}}}
 if(G27&&MAU27.dang!=='do')MAU27.dat(MAU27.dang);/* v233: các style vừa thêm lúc chạy cũng theo màu */
 render();
 })();
