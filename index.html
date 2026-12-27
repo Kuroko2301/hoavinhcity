@@ -444,13 +444,13 @@ a.bd71a{text-decoration:none;display:inline-flex;align-items:center;color:var(--
   --green:#7FC48A;--green-bg:#1F3123;--warn:#F0B85A;--warn-bg:#3A2B12;--bad:#F08A80;--bad-bg:#3D1C19;
   --soft:#2C221E;--wall:#5A4634;--roof:#B8312F;--win:#4D6B7A;--gold2:#E2B04A;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{height:100%}
+html{height:100%}body{min-height:100%}/* v237: ĐỪNG đặt height:100% cho body, Safari sẽ cắt trang ở mép body, cuộn xuống thấy trống */
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--red)}
 button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-#app{max-width:460px;margin:0 auto;min-height:100%;background:var(--paper);position:relative;display:flex;flex-direction:column}
+#app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--paper);position:relative;display:flex;flex-direction:column}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{background:var(--red);color:#fff;padding-block:12px 10px;border-bottom:4px solid var(--gold);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
