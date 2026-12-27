@@ -4239,7 +4239,7 @@ if(!S.music)S.music={on:false,vol:.35};
 
 /* ===== v25: Nhạc nền (Web Audio, tự tạo, không bản quyền) ===== */
 /* ===== v37: Nhạc nền 6 thể loại, app tự soạn và tự tổng hợp (không bản quyền) ===== */
-const MUSG=[['tailoc','💰','Tần số hút tiền','Chuông 888 Hz êm dịu, đón tài lộc'],['chill','☕','Chill','Lo-fi êm ru, thư giãn'],['kpop','💖','K-Pop','Tươi vui, bắt tai'],['jazz','🎷','Jazz','Swing sang chảnh'],['edm','⚡','EDM','Bùng nổ năng lượng'],['rnb','🌙','R&B','Mượt mà, cuốn hút'],['rock','🎸','Rock','Mạnh mẽ, máu lửa']];
+const MUSG=[['tailoc','💰','Tần số hút tiền','Sôi động, chuông 888 Hz đón tài lộc'],['tailocem','🔔','Hút tiền êm dịu','Chuông 888 Hz nhẹ nhàng, thư giãn'],['chill','☕','Chill','Lo-fi êm ru, thư giãn'],['kpop','💖','K-Pop','Tươi vui, bắt tai'],['jazz','🎷','Jazz','Swing sang chảnh'],['edm','⚡','EDM','Bùng nổ năng lượng'],['rnb','🌙','R&B','Mượt mà, cuốn hút'],['rock','🎸','Rock','Mạnh mẽ, máu lửa']];
 const MUS_TB=(()=>{const L=2048,saw=new Float32Array(L),sq=new Float32Array(L);for(let i=0;i<L;i++){const p=i/L*2*Math.PI;let a=0,b=0;for(let h=1;h<=16;h++){a+=Math.sin(h*p)/h;if(h%2)b+=Math.sin(h*p)/h}saw[i]=a*.55;sq[i]=b*.8}return {saw,sq,L}})();
 const MUS_DEF={
  chill:{bpm:78,swing:.6,echo:[.75,.28,.22],make(M){const C=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],B=[41,40,38,36];
@@ -4281,7 +4281,7 @@ const MUS_DEF={
    M.kick(b0,1);M.kick(b0+2,1);M.kick(b0+2.5,.8);M.snare(b0+1,.85);M.snare(b0+3,.85);for(let k=0;k<8;k++)M.hat(b0+k/2,k%2?.06:.1);if(bar===3||bar===7){M.snare(b0+3.5,.6);M.snare(b0+3.75,.7)}}
   lead.forEach(([b,d,n])=>M.tone(b,d*.95,n,.06,{w:'sq',dist:2,lp:.3,vib:.008,a:.01,r:.12}));M.crash(0,.35);M.crash(16,.35)}}
 };
-MUS_DEF.tailoc={tep:'giao-dien/nhac-888.mp3?v=1',dau:.5,cuoi:64.5};/*v230*/
+MUS_DEF.tailoc={tep:'giao-dien/nhac-888-soi-dong.mp3?v=1',dau:.5,cuoi:64.5};MUS_DEF.tailocem={tep:'giao-dien/nhac-888.mp3?v=1',dau:.5,cuoi:64.5};/*v230, v238 (Di 27/12): bản sôi động là mặc định*/
 /* v230 (Di 25/12): nhạc nền cả app; mỗi máy chuyển sang bài này một lần, sau đó giữ đúng lựa chọn của anh em */
 if(!S.music.m230){S.music={on:true,vol:.25,genre:'tailoc',m230:1};save()}
 const MUS_PCM={};
@@ -4355,7 +4355,7 @@ SH.nhac=()=>{const m=S.music||{on:false,vol:.35};const cur=MUS.genre();return {t
   <div class="musg">${MUSG.map(([k,ic,ten,mo])=>`<button class="musc${cur===k?' on':''}" data-a="musGenre" data-v="${k}" aria-pressed="${cur===k&&m.on?'true':'false'}"><span class="musi">${ic}</span><b>${esc(ten)}</b><small>${esc(mo)}</small>${cur===k&&m.on?'<em>▶ Đang phát</em>':''}</button>`).join('')}</div>
   <div class="card between" style="margin-top:12px"><div><b>${m.on?'Đang bật · '+esc((MUSG.find(x=>x[0]===cur)||[])[2]||''):'Đang tắt'}</b><div class="sub">Bấm một thể loại ở trên là phát luôn</div></div><button class="btn ${m.on?'ghost':'gold'}" data-a="musToggle">${m.on?'Tắt nhạc':'Bật nhạc'}</button></div>
   <label class="f" for="musv" style="margin-top:12px">Âm lượng<input type="range" id="musv" min="0" max="100" value="${Math.round((m.vol!=null?m.vol:.35)*100)}" oninput="(window.__A&&window.__A.musVol)&&window.__A.musVol()" style="width:100%"></label>
-  <p class="sub">Nhạc tự im khi bạn ghi âm, xem video hoặc rời app. Riêng bài Tần số hút tiền: iPhone đang gạt im lặng thì nhạc cũng im.</p>`}};
+  <p class="sub">Nhạc tự im khi bạn ghi âm, xem video hoặc rời app. Riêng hai bài hút tiền: iPhone đang gạt im lặng thì nhạc cũng im.</p>`}};
 
 (function migHT(){S.accts.forEach(a=>{a.g.targets=a.g.targets||[]});const sv=(nm,arr)=>{const a=S.accts.find(x=>x.name===nm);if(a&&!(a.g.surveys||[]).length)a.g.surveys=arr};sv('Anh Phát',[{addr:'72/9 Nguyễn Sơn, Tân Phú',alley:'5m',dir:'Tây Bắc',so:true,note:'Hẻm thông, gần chợ Tân Hương',d:dAgo(2),shared:true}]);sv('Trợ lý Thủy',[{addr:'Hẻm xe hơi Trương Vĩnh Ký, Tân Phú',alley:'xe hơi',dir:'Đông',so:true,note:'Nhà mới, nở hậu',d:dAgo(4),shared:true}]);
  if(!S.hoiTruong){S.hoiTruong={chot:[{addr:'Hẻm 6m Lê Trọng Tấn, Tân Phú',gia:'5,3',by:'Anh Phát',d:dAgo(3)},{addr:'Mặt tiền Trường Chinh, Tân Bình',gia:'12,8',by:'Trợ lý Thủy',d:dAgo(6)}],
