@@ -1031,7 +1031,14 @@ body{overflow-x:clip;max-width:100%;position:relative}
 .sheet{overflow-x:hidden;overscroll-behavior:contain}
 img,video,canvas,svg,iframe,table{max-width:100%}
 input,select,textarea{font-size:max(16px,1em)}
-.ae156tim{padding:2px 0 8px}.ae156tim .in{width:100%;box-sizing:border-box}
+/* v240 (Di 28/12): 3 danh sách quản lý đóng sẵn, bấm mới sổ xuống */
+.gon240>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}.gon240>summary::-webkit-details-marker{display:none}
+.gon240>summary .grow{flex:1;min-width:0}.gon240>summary .h2{margin:0}.gon240>summary .sub{display:block;margin-top:4px}.gon240>summary .nt182n{margin:0 4px 0 0}.gon240[open]>summary{margin-bottom:8px}
+.mt240{flex:0 0 auto;width:10px;height:10px;margin:0 5px;border:solid var(--gold2);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+.gon240[open]>summary .mt240,.nut240[aria-expanded=true] .mt240{transform:translateY(3px) rotate(225deg)}
+.nut240{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:4px;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.nut240 .sub{flex:1}.nut240 b{font-size:13.5px;color:var(--gold2)}
+.ae156tim .in:not(:placeholder-shown)~.nut240{pointer-events:none}.ae156tim .in:not(:placeholder-shown)~.nut240 :is(b,i){display:none}
+.ae156tim{padding:2px 0 0}.ae156tim .in{width:100%;box-sizing:border-box}
 
 input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}
 </style>
@@ -1740,10 +1747,10 @@ function lich222(cal){
   const toi=cal.filter(x=>x.c.date&&x.c.date>=nay).sort((x,y)=>(x.c.date+(x.c.time||'')).localeCompare(y.c.date+(y.c.time||'')));
   const nhom=new Map();cal.filter(x=>!toi.includes(x)).forEach(x=>{if(!nhom.has(x.email))nhom.set(x.email,{who:x.who,ds:[]});nhom.get(x.email).ds.push(x)});
   const ng=[...nhom].sort((x,y)=>y[1].ds.length-x[1].ds.length);
-  return `<div class="card l222"><div class="between"><h2 class="h2">Lịch của anh em</h2>${cal.length?`<span class="pill">${cal.length} khách</span>`:''}</div>
+  return `<details class="card l222 gon240" data-k="lich222"><summary><span class="grow"><h2 class="h2">Lịch của anh em</h2>${toi.length?`<span class="sub">${toi.length} lịch hẹn sắp tới</span>`:''}</span>${cal.length?`<span class="pill">${cal.length} khách</span>`:''}<i class="mt240" aria-hidden="true"></i></summary>
   ${toi.length?`<div class="l222h">Lịch hẹn sắp tới</div>${toi.map(x=>dong(x,true)).join('')}`:''}
   ${ng.length?`${toi.length?'<div class="l222h">Khách của anh em</div>':'<p class="sub" style="margin:2px 0 6px">Bấm tên để xem khách đang dẫn.</p>'}${(U2.het?ng:ng.slice(0,5)).map(([e,g])=>{const mo=!!U2.mo[e];return `<div class="l222g"><button class="l222p" data-a="lich222mo" data-v="${esc(e)}" aria-expanded="${mo}"><b>${esc(g.who)}</b><span class="num">${g.ds.length} khách</span><i class="${mo?'on':''}">›</i></button>${mo?`<div class="l222k">${g.ds.map(x=>dong(x)).join('')}</div>`:''}</div>`}).join('')}${ng.length>5?`<button class="l222x" data-a="lich222het">${U2.het?'Thu gọn':'Xem tất cả '+ng.length+' anh em'}</button>`:''}`:''}
-  ${cal.length?'':'<p class="sub">Chưa có lịch.</p>'}</div>`;
+  ${cal.length?'':'<p class="sub">Chưa có lịch.</p>'}</details>`;
 }
 TAB.ae=a=>{
   const people=allPeople().filter(p=>p.role!=='sep');
@@ -1759,7 +1766,7 @@ TAB.ae=a=>{
     h+=lich222(cal);
   }
   const roster=allPeople().filter(p=>p.email&&p.email!==a.email);const canRole=isSep||a.role==='tl';
-  h+=`<div class="card"><h2 class="h2">Danh sách anh em</h2><div class="ae156tim"><input class="in" id="ae156q" type="search" enterkeyhint="search" placeholder="🔍 Tìm tên, vai trò (gõ không dấu cũng được)" value="${esc(U.ae156q||'')}" data-ae156q autocomplete="off"><div class="sub" id="ae156dem" style="margin-top:4px;font-size:12px">${(()=>{const n=roster.filter(ae156Khop).length;return ae156Bo(U.ae156q)?'Tìm thấy '+n+'/'+roster.length+' anh em':roster.length+' anh em'})()}</div></div><div class="ae156ds">${roster.sort((x,y)=>y.act-x.act).map(p=>`<div class="li ae156" data-s="${esc(ae156Bo(p.name+' '+(ROLES[p.role]||'')+' '+(p.email||'')))}"${ae156Khop(p)?'':' style="display:none"'}><div class="grow"><div class="between"><b class="${hsGreen(p)?'hs-name hs-g':''}">${esc(p.name)}${hsGreen(p)?' ✓':''}</b><span class="num ${p.act<50?'':'muted'}" style="${p.act<50?'color:var(--bad);font-weight:800':''}">${p.act}%</span></div><div class="sub">${ROLES[p.role]} · ${p.khach} khách · ${p.tin} tin · ${p.vu} vụ</div><div class="bar ${p.act<50?'r':''}" style="margin-top:5px"><i style="width:${p.act}%"></i></div>${canRole?(isDrive(p.drive)?`<a class="link" style="display:inline-block;margin-top:4px;font-size:12px" href="${esc(p.drive)}" target="_blank" rel="noopener">📁 Mở Drive của ${esc(p.name)}</a>`:`<span class="sub" style="display:inline-block;margin-top:4px;font-size:12px">📁 Chưa có link Drive</span>`):''}<div class="nut223">${canRole&&!(a.role==='tl'&&p.role==='sep')?`<button class="btn ghost sm" data-a="sheet" data-v="doivai:${esc(p.email)}">Đổi vai trò</button> `:''}${may223(p)?`<button class="btn ghost sm" data-a="resetMay" data-v="${esc(p.email)}">🔄 Reset đăng nhập</button>`:''}</div>${(()=>{const x=acct(p.email),t=typeof LIVE!=='undefined'&&LIVE.tb&&x&&x.id?LIVE.tb[x.id]:null;return t?`<div class="sub" style="margin-top:4px;font-size:12px">📱 Đang đăng nhập trên ${esc(t.ten_may||'1 thiết bị')}</div>`:''})()}</div></div>`).join('')}</div><div class="sub ae156rong" style="${ae156Bo(U.ae156q)&&!roster.some(ae156Khop)?'':'display:none;'}padding:10px 0">Không tìm thấy anh em nào khớp.</div></div>`;
+  h+=`<div class="card"><h2 class="h2">Danh sách anh em</h2><div class="ae156tim"><input class="in" id="ae156q" type="search" enterkeyhint="search" placeholder="🔍 Tìm tên, vai trò (gõ không dấu cũng được)" value="${esc(U.ae156q||'')}" data-ae156q autocomplete="off"><button type="button" class="nut240" data-a="ae240" aria-expanded="${!!U.ae240}"><span class="sub" id="ae156dem">${(()=>{const n=roster.filter(ae156Khop).length;return ae156Bo(U.ae156q)?'Tìm thấy '+n+'/'+roster.length+' anh em':roster.length+' anh em'})()}</span><b>${U.ae240?'Thu gọn':'Xem danh sách'}</b><i class="mt240" aria-hidden="true"></i></button></div><div class="ae156ds"${U.ae240||ae156Bo(U.ae156q)?'':' hidden'}>${roster.sort((x,y)=>y.act-x.act).map(p=>`<div class="li ae156" data-s="${esc(ae156Bo(p.name+' '+(ROLES[p.role]||'')+' '+(p.email||'')))}"${ae156Khop(p)?'':' style="display:none"'}><div class="grow"><div class="between"><b class="${hsGreen(p)?'hs-name hs-g':''}">${esc(p.name)}${hsGreen(p)?' ✓':''}</b><span class="num ${p.act<50?'':'muted'}" style="${p.act<50?'color:var(--bad);font-weight:800':''}">${p.act}%</span></div><div class="sub">${ROLES[p.role]} · ${p.khach} khách · ${p.tin} tin · ${p.vu} vụ</div><div class="bar ${p.act<50?'r':''}" style="margin-top:5px"><i style="width:${p.act}%"></i></div>${canRole?(isDrive(p.drive)?`<a class="link" style="display:inline-block;margin-top:4px;font-size:12px" href="${esc(p.drive)}" target="_blank" rel="noopener">📁 Mở Drive của ${esc(p.name)}</a>`:`<span class="sub" style="display:inline-block;margin-top:4px;font-size:12px">📁 Chưa có link Drive</span>`):''}<div class="nut223">${canRole&&!(a.role==='tl'&&p.role==='sep')?`<button class="btn ghost sm" data-a="sheet" data-v="doivai:${esc(p.email)}">Đổi vai trò</button> `:''}${may223(p)?`<button class="btn ghost sm" data-a="resetMay" data-v="${esc(p.email)}">🔄 Reset đăng nhập</button>`:''}</div>${(()=>{const x=acct(p.email),t=typeof LIVE!=='undefined'&&LIVE.tb&&x&&x.id?LIVE.tb[x.id]:null;return t?`<div class="sub" style="margin-top:4px;font-size:12px">📱 Đang đăng nhập trên ${esc(t.ten_may||'1 thiết bị')}</div>`:''})()}</div></div>`).join('')}</div><div class="sub ae156rong" style="${ae156Bo(U.ae156q)&&!roster.some(ae156Khop)?'':'display:none;'}padding:10px 0">Không tìm thấy anh em nào khớp.</div></div>`;
   return h;
 };
 TAB.ts=a=>{
@@ -3013,6 +3020,7 @@ A.congrats=v=>{const d=S.dealQueue[+v];d.done=true;S.ticker='Chúc mừng '+d.wh
 A.addDealQ=()=>{const w=val('dqw'),h=val('dqh');if(!w||!h){toast('Nhập ai chốt và căn nào nhé');return}S.dealQueue.push({who:w,home:h,price:'',done:false});save();render()};
 A.propose=()=>{const w=val('pw'),t=val('pt'),z=val('pz');if(!z){toast('Ghi lý do đề xuất nhé');return}S.proposals.push({who:w,type:t,why:z,st:'sent'});save();render();toast('Đã gửi đề xuất lên Sếp')};
 A.propOk=v=>{S.proposals[+v].st='ok';save();render();toast('Đã đồng ý đề xuất')};
+A.ae240=()=>{U.ae240=!U.ae240;render()};
 A.lich222mo=e=>{const m=U.lich222.mo;m[e]=!m[e];render()};
 A.lich222ct=k=>{const m=U.lich222.ct;m[k]=!m[k];render()};
 A.lich222het=()=>{U.lich222.het=!U.lich222.het;render()};
@@ -8379,6 +8387,7 @@ function ae156Bo(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036
 function ae156Khop(p){const q=ae156Bo(U.ae156q).split(' ').filter(Boolean);if(!q.length)return true;const t=ae156Bo(p.name+' '+(ROLES[p.role]||'')+' '+(p.email||''));return q.every(w=>t.includes(w))}
 function ae156Loc(){const q=ae156Bo(U.ae156q).split(' ').filter(Boolean);let n=0,tong=0;
  document.querySelectorAll('.ae156ds .ae156').forEach(c=>{tong++;const ok=!q.length||q.every(w=>(c.dataset.s||'').includes(w));c.style.display=ok?'':'none';if(ok)n++});
+ const h=document.querySelector('.ae156ds');if(h)h.hidden=!U.ae240&&!q.length;
  const d=document.getElementById('ae156dem');if(d)d.textContent=q.length?('Tìm thấy '+n+'/'+tong+' anh em'):(tong+' anh em');
  const r=document.querySelector('.ae156rong');if(r)r.style.display=(q.length&&!n)?'':'none'}
 document.addEventListener('input',e=>{const el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute('data-ae156q'))return;U.ae156q=el.value;clearTimeout(U._ae156T);U._ae156T=setTimeout(()=>requestAnimationFrame(ae156Loc),60)});
@@ -8637,7 +8646,7 @@ A.nt182Duyet=v=>nt182Doi(v,'duyet');A.nt182TuChoi=v=>nt182Doi(v,'tu_choi');A.nt1
 function nt182DsQL(){const ds=nt179Live()?LIVE182.ds:Object.values(S.nt182||{});const key=r=>nt179Live()?r.nguoi_id:r.email;
  if(LIVE182.chua)return '<div class="card nt182" style="margin-top:10px"><b>📝 Đăng ký nhập nhà thuê</b><p class="sub" style="margin:4px 0 0">Cần chạy file SQL dang-ky-nhap-nha-thue.sql để bật phần đăng ký nha.</p></div>';
  const cho=ds.filter(r=>r.trang_thai==='cho'),duyet=ds.filter(r=>r.trang_thai==='duyet');if(!cho.length&&!duyet.length)return '';
- return `<details class="card nt182" style="margin-top:10px"${cho.length?' open':''}><summary><b>📝 Đăng ký nhập nhà thuê</b>${cho.length?` <span class="nt182n">${cho.length} chờ duyệt</span>`:''} <span class="sub">· ${duyet.length} người đã được nhập</span></summary>
+ return `<details class="card nt182 gon240" data-k="nt182ql" style="margin-top:10px"><summary><span class="grow"><b>📝 Đăng ký nhập nhà thuê</b><span class="sub">${cho.length?`<span class="nt182n">${cho.length} chờ duyệt</span> `:''}${duyet.length} người đã được nhập</span></span><i class="mt240" aria-hidden="true"></i></summary>
  ${cho.map(r=>`<div class="nt182r"><div><b>${esc(r.ho_ten||'Anh em')}</b><div class="sub">Đăng ký ${r.tao_luc?new Date(r.tao_luc).toLocaleDateString('vi-VN'):''}</div></div><div class="nt182b"><button class="btn sm" style="background:#1F7A4D;color:#fff" data-a="nt182Duyet" data-v="${esc(key(r))}">✅ Duyệt</button><button class="btn ghost sm" data-a="nt182TuChoi" data-v="${esc(key(r))}">Từ chối</button></div></div>`).join('')}
  ${duyet.length?`<div class="sub" style="margin-top:8px;font-weight:700">Đã được nhập nhà thuê</div>${duyet.map(r=>`<div class="nt182r"><div><b>${esc(r.ho_ten||'Anh em')}</b>${r.duyet_boi?`<div class="sub">Duyệt bởi ${esc(r.duyet_boi)}</div>`:''}</div><button class="btn ghost sm" data-a="nt182Bo" data-v="${esc(key(r))}">Bỏ quyền</button></div>`).join('')}`:''}</details>`}
 function nt182The(a){if(LIVE182.chua)return '';const t=nt182Toi(a);
