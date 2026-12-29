@@ -1757,7 +1757,7 @@ TAB.ae=a=>{
   const isSep=a.role==='sep';
   const avg=Math.round(people.reduce((s,p)=>s+p.act,0)/people.length);
   const cal=[];S.accts.forEach(x=>x.g.clients.forEach((c,i)=>cal.push({who:x.name,email:x.email,i,c})));
-  let h=hsCard()+da235Card()+`<div class="card"><h2 class="h2">${isSep?'Thống kê anh em':'Báo cáo tuần'}</h2><div class="stats"><div class="stat"><b>${people.length}</b><span>Anh em</span></div><div class="stat"><b>${avg}%</b><span>Hoạt động TB</span></div><div class="stat"><b>${people.reduce((s,p)=>s+p.vu,0)}</b><span>Vụ chốt</span></div><div class="stat"><b>${people.filter(p=>p.role==='ctv').length}</b><span>CTV</span></div><div class="stat"><b>${people.filter(p=>p.role==='cg').length}</b><span>CG - ĐC</span></div><div class="stat"><b>${people.filter(p=>p.role==='hv').length}</b><span>Học viên</span></div></div>
+  let h=ch243Card()+hsCard()+da235Card()+`<div class="card"><h2 class="h2">${isSep?'Thống kê anh em':'Báo cáo tuần'}</h2><div class="stats"><div class="stat"><b>${people.length}</b><span>Anh em</span></div><div class="stat"><b>${avg}%</b><span>Hoạt động TB</span></div><div class="stat"><b>${people.reduce((s,p)=>s+p.vu,0)}</b><span>Vụ chốt</span></div><div class="stat"><b>${people.filter(p=>p.role==='ctv').length}</b><span>CTV</span></div><div class="stat"><b>${people.filter(p=>p.role==='cg').length}</b><span>CG - ĐC</span></div><div class="stat"><b>${people.filter(p=>p.role==='hv').length}</b><span>Học viên</span></div></div>
   ${!isSep?`<button class="btn ghost full" style="margin-top:10px" data-a="sendReport">Gửi báo cáo tuần lên Sếp</button>`:''}</div>`;
   if(isSep){
     h+=`<div class="card"><h2 class="h2">Số nhà CG - ĐC ký về</h2>${people.filter(p=>p.role==='cg').map(p=>`<div class="li"><div class="grow"><b>${esc(p.name)}</b></div><span class="big num" style="font-size:22px">${p.signed||0}</span><span class="sub">căn</span></div>`).join('')}</div>`;
@@ -9503,6 +9503,90 @@ const dongKhach242=()=>{document.documentElement.classList.remove('khach242');co
  return o(a)+`<details class="card gon240" data-k="khach242"><summary><span class="grow"><h2 class="h2">Khách edit video</h2><span class="sub">${L.length?L.length+' khách':'Chưa có khách nào'}</span></span><i class="mt240" aria-hidden="true"></i></summary>
  <p class="sub">Khách chỉ vào được Edit video, mỗi ngày 2 video. Chọn vai Khách lúc duyệt người mới hoặc ở nút Đổi vai trò.</p>${L.map(p=>`<div class="li"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${esc(p.email)}</div><div class="nut223"><button class="btn ghost sm" data-a="sheet" data-v="doivai:${esc(p.email)}">Đổi vai trò</button> ${may223(p)?`<button class="btn ghost sm" data-a="resetMay" data-v="${esc(p.email)}">🔄 Reset đăng nhập</button>`:''}</div></div></div>`).join('')}</details>`}}
 /* ===== /v242 ===== */
+/* ===== v243 (anh Vinh + Di 29/12): Chăm anh em. Vấn đề + nhật ký chăm CHỈ vai Sếp đọc được (máy chủ chặn ở xem_cham/ghi_cham);
+   tài khoản Trợ lý Di chỉ sửa tiểu sử, số Zalo, thêm hình giúp Sếp. Máy chủ chưa có hàm thì ô này tự ẩn. */
+const CH243_MOC=[7,14];/* tới 7 ngày: xanh, 8-14: vàng, hơn 14: đỏ */
+const ch243Sep=()=>{const a=me();return !!a&&a.role==='sep'&&a.status!=='pending'};
+const ch243K=()=>{const a=me(),c=LIVE.ch243;return a&&c&&c.id===a.id?c.kq:null};
+async function ch243Tai(ep){if(!da235Duoc()||!sb||!LIVE.me)return;const id=me().id,c=LIVE.ch243;if(c&&c.id===id&&(c.tai||(!ep&&Date.now()-c.luc<12e4)))return;
+ LIVE.ch243={id,luc:Date.now(),tai:true,kq:c&&c.id===id?c.kq:null};let kq=null,loi=null;
+ try{const r=await sb.rpc('xem_cham');if(r.error)loi=r.error;else kq=r.data}catch(e){loi=e}
+ const g=LIVE.ch243;if(!g||g.id!==id)return;LIVE.ch243={id,luc:Date.now(),tai:false,loi:!!loi,chua:!!(loi&&loi.code==='PGRST202'),kq:kq||g.kq};
+ const go=document.activeElement;if(!ep&&c&&c.kq&&go&&go.dataset&&go.dataset.ch243i)return;/* đang gõ thì không vẽ lại */ch243Ve()}
+function ch243Ve(){document.querySelectorAll('[data-ch243]').forEach(x=>{const k=x.dataset.ch243;x.outerHTML=k==='the'?ch243Card():k==='ds'?ch243Ds():ch243Nguoi(k)})}
+const ch243Cach=d=>Math.max(0,Math.round((Date.parse(today())-Date.parse(d))/864e5));
+const ch243Chu=n=>n===0?'hôm nay':n===1?'hôm qua':n+' ngày trước';
+function ch243Lay(a){const k=ch243K();if(!k)return null;const o=(k.ho_so||{})[a.id]||{},r=hsOfAcct(a)||{},nk=k.nk?k.nk.filter(x=>x.n===a.id):null;
+ const sdt=String(o.sdt||r.sdt||'').replace(/\D/g,'').replace(/^84(?=\d{9}$)/,'0'),cuoi=l=>{const x=(nk||[]).find(x=>x.loai===l);return x?ch243Cach(x.ngay):null};
+ const tt=cuoi('tuong_tac'),gd=cuoi('giang_day'),lau=tt===null?gd:gd===null?tt:Math.min(tt,gd);
+ return {a,ten:o.ten||r.ten||'',sdt:/^0\d{9}$/.test(sdt)?sdt:'',vao:o.vao||dmyIso(r.ky)||'',vaoHd:!o.vao&&!!dmyIso(r.ky),anh:o.anh||'',nk,vd:(nk||[]).filter(x=>x.loai==='van_de'),mo:(nk||[]).filter(x=>x.loai==='van_de'&&!x.xong).length,tt,gd,lau,
+  muc:lau===null?'moi':lau<=CH243_MOC[0]?'ok':lau<=CH243_MOC[1]?'warn':'bad'}}
+const ch243Het=()=>S.accts.filter(a=>a.id&&a.status==='active'&&a.role!=='sep'&&a.role!=='kh').map(ch243Lay).filter(Boolean);
+const ch243Can=x=>x.lau===null||x.lau>CH243_MOC[0];
+const ch243Av=(x,c)=>avatar(x.anh?{name:x.a.name,avatar:x.anh}:x.a,c);
+const ch243Pill=x=>x.lau===null?'<span class="pill bad">Chưa chăm lần nào</span>':`<span class="pill ${x.muc}">${x.lau===0?'Vừa chăm hôm nay':x.lau===1?'Chăm hôm qua':x.lau+' ngày chưa chăm'}</span>`;
+const ch243Zalo=(x,c)=>x.sdt?`<a class="btn zl243 ${c||''}" href="https://zalo.me/${x.sdt}" target="_blank" rel="noopener" aria-label="Mở Zalo của ${esc(x.a.name)}">Nhắn Zalo</a>`:`<button class="btn ghost ${c||''}" data-a="ch243Sua" data-v="${x.a.id}">Thêm số Zalo</button>`;
+const ch243Cho=()=>{const c=LIVE.ch243;return c&&c.loi?`<p class="sub" role="status">${c.chua?'Mục này đang chờ mở trên máy chủ.':'Chưa tải được.'} <button class="link" style="min-height:44px" data-a="ch243Lai">Thử lại</button></p>`:'<p class="sub" role="status">Đang tải…</p>'};
+function ch243Card(){if(!da235Duoc())return '';setTimeout(()=>ch243Tai(),0);const c=LIVE.ch243;if(!c||(c.chua&&!c.kq))return '<div data-ch243="the" hidden></div>';
+ const sep=ch243Sep(),k=ch243K(),L=k?ch243Het():[],o=(n,t,m)=>`<div class="stat"><b${m?` style="color:var(--${m})"`:''}>${n}</b><span>${t}</span></div>`;
+ return `<div class="card hl" data-ch243="the"><div class="between"><div><div class="kicker" style="color:var(--gold2)">🔒 ${sep?'Chỉ Sếp xem':'Di thêm hình, tiểu sử giúp Sếp'}</div><h2 class="h2" style="margin:2px 0 0">Chăm anh em</h2></div><button class="btn gold sm" data-a="sheet" data-v="cham243">Mở</button></div>
+ ${k?`<div class="stats" style="margin-top:10px">${sep?o(L.filter(ch243Can).length,'Cần chăm','bad')+o(L.filter(x=>x.mo).length,'Đang có vấn đề')+o(L.filter(x=>!ch243Can(x)).length,'Chăm trong 7 ngày','green'):o(L.length,'Anh em')+o(L.filter(x=>!x.anh&&!x.a.avatar).length,'Chưa có hình','bad')+o(L.filter(x=>!x.sdt).length,'Chưa có số Zalo')}</div>`:ch243Cho()}</div>`}
+const CH243_F=()=>ch243Sep()?[['all','Tất cả',()=>true],['can','Cần chăm',ch243Can],['vd','Có vấn đề',x=>x.mo],['zl','Thiếu số Zalo',x=>!x.sdt]]:[['all','Tất cả',()=>true],['anh','Chưa có hình',x=>!x.anh&&!x.a.avatar],['zl','Thiếu số Zalo',x=>!x.sdt],['vao','Thiếu ngày vào',x=>!x.vao]];
+function ch243Ds(){const k=ch243K();if(!k)return `<div data-ch243="ds">${ch243Cho()}</div>`;const sep=ch243Sep(),T=ch243Het(),F=CH243_F(),f=(F.find(x=>x[0]===U.ch243f)||F[0]),q=noDau(U.ch243q||'');
+ const L=T.filter(x=>f[2](x)&&(!q||noDau(x.a.name+' '+x.ten+' '+(ROLES[x.a.role]||'')+' '+x.sdt).includes(q)));
+ L.sort((x,y)=>sep?(y.lau===null?1e6:y.lau)-(x.lau===null?1e6:x.lau)||y.mo-x.mo||x.a.name.localeCompare(y.a.name,'vi'):x.a.name.localeCompare(y.a.name,'vi'));
+ return `<div data-ch243="ds"><div class="loc235">${F.map(([v,l,d])=>`<button class="${f[0]===v?'on':''}" aria-pressed="${f[0]===v}" data-a="ch243f" data-v="${v}">${l} <b>${T.filter(d).length}</b></button>`).join('')}</div>
+ ${L.map(x=>`<div class="ng243"><button class="mo243" data-a="sheet" data-v="cham243:${x.a.id}">${ch243Av(x)}<span class="grow"><b class="ten">${esc(x.a.name)}</b><span class="sub">${esc(x.ten&&noDau(x.ten)!==noDau(x.a.name)?x.ten:ROLES[x.a.role]||'')}</span><span class="nh243">${sep?ch243Pill(x)+(x.mo?`<span class="pill warn">${x.mo} vấn đề</span>`:''):`<span class="pill ${x.anh||x.a.avatar?'ok':'bad'}">${x.anh||x.a.avatar?'Có hình':'Chưa có hình'}</span>`}</span></span><i class="mt243" aria-hidden="true"></i></button>
+ <div class="nut243">${ch243Zalo(x,'sm')}${sep?`<button class="btn green sm" data-a="ch243Nhanh" data-v="${x.a.id}"${x.tt===0?' disabled':''}>${x.tt===0?'Đã tương tác hôm nay':'Đã tương tác'}</button>`:`<button class="btn gold sm" data-a="ch243Sua" data-v="${x.a.id}">Sửa tiểu sử, hình</button>`}</div></div>`).join('')||'<p class="sub" style="padding:14px 0">Không có ai trong mục này.</p>'}</div>`}
+const CH243_L={van_de:'Vấn đề',tuong_tac:'Tương tác',giang_day:'Giảng dạy'};
+function ch243Nguoi(id){const a=S.accts.find(x=>x.id===id),x=a&&ch243Lay(a);if(!x)return `<div data-ch243="${esc(id)}">${ch243Cho()}</div>`;
+ const sep=ch243Sep(),d=(U.ch243d=U.ch243d&&U.ch243d.id===id?U.ch243d:{id,vd:'',nd:'',loai:'tuong_tac',ngay:today()}),D=(t,v)=>`<div class="ts243"><span class="sub">${t}</span><b>${v}</b></div>`,trong='<span class="muted">Chưa có</span>';
+ const sua=d.hs?`<div class="card stack"><h2 class="h2">Sửa tiểu sử</h2>
+  <div class="row">${ch243Av({...x,anh:d.hs.moi||d.hs.anh},'to243')}<div class="stack grow"><label class="btn ghost sm lb243">${x.anh||a.avatar||d.hs.moi?'Đổi hình':'Thêm hình'}<input type="file" accept="image/*" data-ch243anh hidden></label>${d.hs.moi||d.hs.anh?`<button class="btn ghost sm" data-a="ch243BoAnh" data-v="${id}">Bỏ hình đã thêm</button>`:''}</div></div>
+  <label class="f">Họ và tên<input class="in" data-ch243i="ten" value="${esc(d.hs.ten)}" autocomplete="off"></label>
+  <label class="f">Ngày vào Sổ Đỏ<input class="in" type="date" max="${today()}" data-ch243i="vao" value="${esc(d.hs.vao)}"></label>
+  <label class="f">Số Zalo<input class="in" type="tel" inputmode="tel" data-ch243i="sdt" value="${esc(d.hs.sdt)}" placeholder="0901234567" autocomplete="off"></label>
+  <div class="grid2"><button class="btn ghost" data-a="ch243Huy" data-v="${id}">Huỷ</button><button class="btn gold" data-a="ch243LuuHs" data-v="${id}">Lưu</button></div></div>`:'';
+ return `<div class="stack" data-ch243="${id}">${sua||`<div class="card"><div class="row">${ch243Av(x,'to243')}<div class="grow"><b class="ten" style="font-size:18px">${esc(a.name)}</b><div class="sub">${esc(ROLES[a.role]||'')}</div>${sep?`<div class="nh243">${ch243Pill(x)}</div>`:''}</div></div>
+  <div style="margin-top:10px">${D('Họ và tên',x.ten?esc(x.ten):trong)}${D('Ngày sinh',a.dob?fmtD(a.dob):trong)}${D('Ngày vào Sổ Đỏ',x.vao?fmtD(x.vao)+(x.vaoHd?'<span class="sub"> (ngày ký hợp đồng)</span>':''):trong)}${D('Số Zalo',x.sdt||trong)}</div>
+  <div class="nut243">${ch243Zalo(x)}<button class="btn ghost" data-a="ch243Sua" data-v="${id}">Sửa tiểu sử, hình</button></div></div>`}
+ ${sep?`<div class="card stack"><h2 class="h2">Vấn đề của anh em</h2><textarea class="in" rows="3" maxlength="2000" data-ch243i="vd" placeholder="Anh em này đang vướng gì?" aria-label="Vấn đề của anh em">${esc(d.vd)}</textarea><button class="btn gold full" data-a="ch243Vd" data-v="${id}">Lưu vấn đề</button>
+  ${x.vd.slice().sort((p,q)=>p.xong-q.xong).map(v=>`<div class="vd243${v.xong?' xong':''}"><p>${esc(v.nd)}</p><div class="between"><span class="sub">${fmtD(v.ngay)}${v.xong?' · Đã xong':''}</span><span class="row"><button class="btn ghost sm" data-a="ch243Xong" data-v="${v.id}">${v.xong?'Mở lại':'Đã xong'}</button>${ch243Xoa(v.id)}</span></div></div>`).join('')}</div>
+ <div class="card stack"><h2 class="h2">Chăm anh em</h2><div class="grid2">${[['tuong_tac','Tương tác',x.tt],['giang_day','Giảng dạy',x.gd]].map(([k,t,n])=>`<button class="lc243${d.loai===k?' on':''}" aria-pressed="${d.loai===k}" data-a="ch243Loai" data-v="${k}"><b>${t}</b><span>${n===null?'Chưa có lần nào':'Gần nhất '+ch243Chu(n)}</span></button>`).join('')}</div>
+  <label class="f">Ngày<input class="in" type="date" max="${today()}" data-ch243i="ngay" value="${esc(d.ngay)}"></label>
+  <label class="f">Nội dung (không bắt buộc)<textarea class="in" rows="2" maxlength="2000" data-ch243i="nd" placeholder="Nói chuyện gì, dạy bài gì?">${esc(d.nd)}</textarea></label>
+  <button class="btn green full" data-a="ch243Cham" data-v="${id}">Ghi lần ${d.loai==='giang_day'?'giảng dạy':'tương tác'}</button>
+  ${x.nk.filter(v=>v.loai!=='van_de').slice(0,30).map(v=>`<div class="vd243"><div class="between"><span><b>${CH243_L[v.loai]}</b> <span class="sub">${fmtD(v.ngay)}</span></span>${ch243Xoa(v.id)}</div>${v.nd?`<p>${esc(v.nd)}</p>`:''}</div>`).join('')}</div>`:''}</div>`}
+const ch243Xoa=id=>`<button class="btn ghost sm" data-a="ch243Xoa" data-v="${id}">${U.ch243x===String(id)?'Bấm lần nữa':'Xoá'}</button>`;
+SH.cham243=id=>{if(!da235Duoc())return {t:'Chăm anh em',h:'<p class="sub">Chỉ Sếp xem được mục này.</p>'};setTimeout(()=>ch243Tai(),0);
+ if(id)return {t:'Chăm anh em',h:ch243Nguoi(id)};
+ return {t:'Chăm anh em',h:`<p class="sub" style="margin:0 0 10px">${ch243Sep()?'Ai lâu chưa chăm nằm trên cùng. Bấm vào tên để ghi vấn đề và lần giảng dạy.':'Di thêm hình, ngày vào Sổ Đỏ, số Zalo ở đây. Phần vấn đề và nhật ký chăm chỉ Sếp xem được.'}</p><input class="in" type="search" enterkeyhint="search" data-ch243q value="${esc(U.ch243q||'')}" placeholder="Tìm tên, số điện thoại" aria-label="Tìm tên, số điện thoại" autocomplete="off">${ch243Ds()}`}};
+A.ch243f=k=>{U.ch243f=k;ch243Ve()};A.ch243Lai=()=>ch243Tai(true);
+async function ch243Goi(fn,p,ok){if(LIVE.busy)return false;busy(true);try{const r=await sb.rpc(fn,p);if(r.error)throw r.error;await ch243Tai(true);toast(ok);return true}
+ catch(e){toast(e&&e.code==='P0001'?e.message:errVi(e));return false}finally{busy(false)}}
+A.ch243Nhanh=id=>ch243Goi('ghi_cham',{p_id:id,p_loai:'tuong_tac',p_noi_dung:'',p_ngay:today()},'Đã ghi tương tác hôm nay');
+A.ch243Vd=async id=>{const d=U.ch243d;if(!d||!d.vd.trim()){toast('Sếp nhập vấn đề trước nha');return}const t=d.vd;d.vd='';if(!await ch243Goi('ghi_cham',{p_id:id,p_loai:'van_de',p_noi_dung:t,p_ngay:today()},'Đã lưu vấn đề')){d.vd=t;ch243Ve()}};
+A.ch243Cham=async id=>{const d=U.ch243d;if(!d)return;const t=d.nd;d.nd='';if(await ch243Goi('ghi_cham',{p_id:id,p_loai:d.loai,p_noi_dung:t,p_ngay:d.ngay||today()},d.loai==='giang_day'?'Đã ghi lần giảng dạy':'Đã ghi lần tương tác')){d.ngay=today();ch243Ve()}else{d.nd=t;ch243Ve()}};
+A.ch243Loai=k=>{if(U.ch243d)U.ch243d.loai=k;ch243Ve()};
+A.ch243Xong=v=>{const k=ch243K(),x=k&&k.nk&&k.nk.find(x=>String(x.id)===v);if(x)return ch243Goi('xong_cham',{p_id:x.id,p_xong:!x.xong},x.xong?'Đã mở lại vấn đề':'Đã xong vấn đề này')};
+A.ch243Xoa=v=>{if(U.ch243x!==v){U.ch243x=v;ch243Ve();setTimeout(()=>{if(U.ch243x===v){U.ch243x=null;ch243Ve()}},5000);return}U.ch243x=null;return ch243Goi('xoa_cham',{p_id:+v},'Đã xoá')};
+A.ch243Sua=id=>{const a=S.accts.find(x=>x.id===id),x=a&&ch243Lay(a);if(!x)return;U.ch243d={id,vd:'',nd:'',loai:'tuong_tac',ngay:today(),...(U.ch243d&&U.ch243d.id===id?U.ch243d:{}),hs:{ten:x.ten,vao:x.vao,vaoHd:x.vaoHd,sdt:x.sdt,anh:x.anh,moi:''}};
+ if(U.sheet==='cham243:'+id)ch243Ve();else A.sheet('cham243:'+id);const s=document.querySelector('.sheet');if(s)s.scrollTop=0};
+A.ch243Huy=()=>{if(U.ch243d)U.ch243d.hs=null;ch243Ve()};
+A.ch243BoAnh=()=>{const h=U.ch243d&&U.ch243d.hs;if(h){h.moi='';h.anh=''}ch243Ve()};
+A.ch243LuuHs=async id=>{const h=U.ch243d&&U.ch243d.hs;if(!h||LIVE.busy)return;const so=h.sdt.replace(/\D/g,'').replace(/^84(?=\d{9}$)/,'0');if(so&&!/^0\d{9}$/.test(so)){toast('Số Zalo cần đủ 10 số, bắt đầu bằng 0');return}
+ let anh=h.anh;const k=ch243K(),cu=k&&k.ho_so&&k.ho_so[id]&&k.ho_so[id].anh;
+ if(h.moi){busy(true,'Đang tải hình lên…');try{const p=me().id+'/cham-'+id.slice(0,8)+'-'+Date.now()+'.jpg',r=await sb.storage.from('anh-dai-dien').upload(p,dataUrlBlob(h.moi),{contentType:'image/jpeg'});if(r.error)throw r.error;anh=sb.storage.from('anh-dai-dien').getPublicUrl(p).data.publicUrl}
+  catch(e){busy(false);toast(errVi(e));return}busy(false);h.anh=anh;h.moi=''}
+ /* ngày còn y nguyên ngày ký hợp đồng thì không chép, để hồ sơ đổi thì ở đây đổi theo */
+ const r=hsOfAcct(S.accts.find(x=>x.id===id))||{},vao=h.vaoHd&&h.vao===dmyIso(r.ky)?null:h.vao||null,ten=h.ten.trim()===(r.ten||'')?'':h.ten,sdt=so===String(r.sdt||'').replace(/\D/g,'')?'':so;
+ if(await ch243Goi('sua_cham_ho_so',{p_id:id,p_ten:ten,p_sdt:sdt,p_vao:vao,p_anh:anh||null},'Đã lưu tiểu sử')){if(U.ch243d)U.ch243d.hs=null;ch243Ve();
+  const g='/anh-dai-dien/';if(cu&&cu!==anh&&cu.includes(g+me().id+'/cham-'))sb.storage.from('anh-dai-dien').remove([cu.split(g)[1]]).then(()=>{},()=>{})}};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;if('ch243q' in t.dataset){U.ch243q=t.value;const x=document.querySelector('[data-ch243="ds"]');if(x)x.outerHTML=ch243Ds();return}
+ const k=t.dataset.ch243i,d=U.ch243d;if(!k||!d)return;if(d.hs&&k in d.hs)d.hs[k]=t.value;else d[k]=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!('ch243anh' in t.dataset)||!t.files||!t.files[0])return;const f=t.files[0],d=U.ch243d;t.value='';shrinkBig(f,u=>{if(d&&d.hs){d.hs.moi=u;ch243Ve()}})});
+{const st=document.createElement('style');st.textContent='.ng243{padding:12px 0;border-top:1px solid var(--line)}.loc235+.ng243{border-top:0}.mo243{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.mo243 .av{width:54px;height:54px;font-size:17px}.mo243 .grow{min-width:0}.mo243 .grow>.sub{display:block}[data-ch243] .ten{display:block;overflow-wrap:anywhere;font-size:15.5px}.nh243{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.mt243{flex:none;width:9px;height:9px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);opacity:.5;margin-right:4px}.nut243{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.nut243 .btn{min-height:44px;padding:0 8px}.btn.zl243{display:grid;place-items:center;text-decoration:none;background:#0068FF!important;color:#fff!important}.av.to243{width:84px;height:84px;font-size:26px}.ts243{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.ts243 b{text-align:right;overflow-wrap:anywhere}.ts243 .sub{flex:none}.ts243 b .sub{font-weight:400}.lb243{display:grid;place-items:center;min-height:44px;cursor:pointer}.vd243{border-top:1px solid var(--line);padding-top:10px}.vd243 p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.vd243.xong p{opacity:.6;text-decoration:line-through}.vd243 .btn{min-height:44px}.lc243{min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;padding:8px;cursor:pointer}.lc243 b,.lc243 span{display:block}.lc243 span{font-size:12.5px}.lc243.on{background:var(--gold);color:var(--red2);border-color:transparent}[data-ch243] input[type=date]{appearance:none;-webkit-appearance:none;min-width:0}';document.head.appendChild(st)}
+/* ===== /v243 ===== */
 if(G27&&MAU27.dang!=='do')MAU27.dat(MAU27.dang);/* v233: các style vừa thêm lúc chạy cũng theo màu */
 render();
 })();
