@@ -1349,8 +1349,8 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(-2).map(w=>w[0]).join('').toUpperCase();
 function toast(m,ms){try{if(window.__hvGhi&&/lỗi|thất bại|không (tải|mở|lưu|gửi|đọc|kết nối)|chưa (mở|tải|lưu) được/i.test(String(m)))__hvGhi('thong_bao',m)}catch(e){}const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms||2200)}
 
-const ROLES={sep:'Trưởng phòng',tl:'Trợ lý',cg:'Đầu chủ - Chuyên gia',ctv:'Cộng tác viên',hv:'Học viên'};
-const ROLE_SHORT={sep:'Sếp',tl:'Trợ lý',cg:'CG - ĐC',ctv:'CTV',hv:'Học viên'};
+const ROLES={sep:'Trưởng phòng',tl:'Trợ lý',cg:'Đầu chủ - Chuyên gia',ctv:'Cộng tác viên',hv:'Học viên',kh:'Khách edit video'};
+const ROLE_SHORT={sep:'Sếp',tl:'Trợ lý',cg:'CG - ĐC',ctv:'CTV',hv:'Học viên',kh:'Khách'};
 const GAME_ROLES=['Thợ xây','Kiến trúc sư','Đội trưởng','Người dẫn đường'];
 const MATS=[['bac','Bạc','🥈'],['vang','Vàng','🥇'],['kc','Kim cương','💎'],['gach','Gạch','🧱'],['go','Gỗ','🪵'],['thep','Thép','🔩'],['kinh','Kính','🪟']];
 const TIERS=[[1,'Dưới 3 tỷ'],[2,'3 – 6 tỷ'],[3,'6 – 10 tỷ'],[5,'10 – 20 tỷ'],[9,'Trên 20 tỷ']];
@@ -1530,7 +1530,7 @@ function renderAuth(){
 function renderPending(a){
   $('#app').innerHTML=`<div class="auth-hero gut"><div class="kicker">Đăng ký thành công</div><h1>Chờ Trợ lý duyệt</h1><p>Cảm ơn ${esc(a.name)} đã đăng ký</p></div><main class="gut" style="padding-block:16px 40px"><div class="stack">
   <div class="card stack"><div class="row">${avatar(a)}<div class="grow"><b>${esc(a.name)}</b><div class="sub">${esc(a.email)}${a.dob?' · '+fmtD(a.dob):''}</div></div><span class="pill warn">Đang chờ</span></div>
-  <p class="sub">Trợ lý sẽ xem thông tin và chọn vai trò cho bạn (Cộng tác viên, Đầu chủ - Chuyên gia hoặc Học viên). Khi được duyệt, bạn đăng nhập lại bằng Gmail này là vào được app.</p></div>
+  <p class="sub">Trợ lý sẽ xem thông tin và chọn vai trò cho bạn (Cộng tác viên, Đầu chủ - Chuyên gia, Học viên hoặc Khách edit video). Khi được duyệt, bạn đăng nhập lại bằng Gmail này là vào được app.</p></div>
   <button class="btn gold full" data-a="liveRefresh">Kiểm tra đã được duyệt chưa</button><button class="btn ghost full" data-a="logout">Đăng xuất</button></div></main>`;
 }
 
@@ -1722,7 +1722,7 @@ TAB.duyet=a=>{
   const flags=S.flagQueue.concat(S.accts.filter(x=>x.g.flag&&x.g.flag.status==='wait').map(x=>({who:x.name,email:x.email,type:'flag',text:x.g.flag.text,color:x.g.flag.color})),S.accts.filter(x=>x.g.selfie&&x.g.selfie.status==='wait').map(x=>({who:x.name,email:x.email,type:'selfie',src:x.g.selfie.src})));
   return `<div class="card"><div class="between"><h2 class="h2" style="margin:0">Người dùng mới</h2><span class="pill ${pend.length?'warn':'ok'}">${pend.length} chờ</span></div>
   ${pend.map(p=>`<div class="stack" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="row">${avatar(p)}<div class="grow"><b class="${hsOfAcct(p)?'hs-name':''}" style="${hsOfAcct(p)?'background:var(--green-bg);color:var(--green);margin-left:0':''}">${esc(p.name)}</b> ${hsOfAcct(p)?'<span class="pill ok">Khớp hồ sơ số '+esc(hsOfAcct(p).so)+'</span>':'<span class="pill">Chưa có trong hồ sơ</span>'}<div class="sub">${esc(p.email)}${p.dob?' · sinh '+fmtD(p.dob):''}</div></div></div>
-   <label class="f" for="pr_${esc(p.email)}">Vai trò trong phòng<select class="in" id="pr_${esc(p.email)}"><option value="ctv">Cộng tác viên</option><option value="cg">Đầu chủ - Chuyên gia</option><option value="hv">Học viên</option><option value="tl">Trợ lý</option>${a.role==='sep'?'<option value="sep">Trưởng phòng</option>':''}</select></label>
+   <label class="f" for="pr_${esc(p.email)}">Vai trò trong phòng<select class="in" id="pr_${esc(p.email)}"><option value="ctv">Cộng tác viên</option><option value="cg">Đầu chủ - Chuyên gia</option><option value="hv">Học viên</option><option value="kh">Khách (chỉ Edit video)</option><option value="tl">Trợ lý</option>${a.role==='sep'?'<option value="sep">Trưởng phòng</option>':''}</select></label>
    <label class="f" for="pg_${esc(p.email)}">Vai trò trong game<select class="in" id="pg_${esc(p.email)}">${GAME_ROLES.map(g=>`<option>${g}</option>`).join('')}</select></label>
    <div class="grid2"><button class="btn green" data-a="approve" data-v="${esc(p.email)}">Duyệt</button><button class="btn ghost" data-a="reject" data-v="${esc(p.email)}">Từ chối</button></div></div>`).join('')||'<p class="sub" style="margin-top:6px">Không có ai đang chờ.</p>'}</div>
   ${postAdminCard()}
@@ -2820,10 +2820,10 @@ A.tab=v=>{U.tab=v;U.sheet=null;if(v==='test'&&U.test&&U.test.done){}window.scrol
 A.sheet=v=>{U.sheet=v;U.resetAsk=false;if(v==='qa'){U.qres=undefined;U.qq=''}render()};
 A.closeSheet=()=>{U.sheet=null;render()};
 A.closeBg=(v,el,e)=>{if(e.target===el){U.sheet=null;render()}};
-const ROLE_OPTS=[['ctv','Cộng tác viên'],['cg','Đầu chủ - Chuyên gia'],['tl','Trợ lý'],['sep','Trưởng phòng'],['hv','Học viên']];
+const ROLE_OPTS=[['ctv','Cộng tác viên'],['cg','Đầu chủ - Chuyên gia'],['tl','Trợ lý'],['sep','Trưởng phòng'],['hv','Học viên'],['kh','Khách (chỉ Edit video)']];
 SH.doivai=email=>{const p=acct(email);const m=me();if(!p||!m)return{t:'Đổi vai trò',h:'<p class="sub">Không tìm thấy người này.</p>'};const canSep=m.role==='sep';const opts=ROLE_OPTS.filter(([k])=>k!=='sep'||canSep);return{t:'Đổi vai trò',h:`<div class="row">${avatar(p)}<div class="grow"><b>${esc(p.name)}</b><div class="sub">${esc(p.email)} · đang là ${ROLES[p.role]}</div></div></div><p class="sub" style="margin-top:12px">Chọn vai trò mới:</p><div class="stack" style="margin-top:8px">${opts.map(([k,l])=>`<button class="roleopt ${p.role===k?'on':''}" data-a="doiVai" data-v="${esc(email)}|${k}"><span class="grow"><b>${l}</b></span>${p.role===k?'<span class="pill ok">Đang là</span>':''}</button>`).join('')}</div>${!canSep?'<p class="sub" style="margin-top:10px">Chỉ Trưởng phòng mới đặt được vai Trưởng phòng.</p>':''}${mayCard(p)}`}};
 /* v223: ai được bấm Reset đăng nhập cho ai (máy chủ kiểm lại trong reset_thiet_bi) */
-function may223(p){const m=me();if(!p||!m||p.email===m.email)return false;return m.role==='tl'?ROLES[p.role]!=null:m.role==='sep'&&['ctv','cg','hv'].includes(p.role)}
+function may223(p){const m=me();if(!p||!m||p.email===m.email)return false;return m.role==='tl'?ROLES[p.role]!=null:m.role==='sep'&&['ctv','cg','hv','kh'].includes(p.role)}
 function mayCard(p){if(!LIVE||!LIVE.tb||!p.id)return '';const t=LIVE.tb[p.id];const ok=may223(p);
  return `<div class="card" style="margin-top:14px"><h3 class="h2" style="margin:0;font-size:1.05rem">📱 Thiết bị đăng nhập</h3><p class="sub" style="margin:4px 0 8px">${t?'Đang giữ: <b>'+esc(t.ten_may||'Thiết bị')+'</b> từ '+esc(new Date(t.gan_luc).toLocaleDateString('vi-VN')):'Chưa gắn máy nào, lần đăng nhập tới sẽ gắn máy đó.'}</p>
  ${ok?(t?`<button class="btn gold" data-a="resetMay" data-v="${esc(p.email)}">Reset đăng nhập</button><p class="sub" style="margin-top:6px">Bấm khi bạn ấy đổi máy hoặc quên đăng xuất. Máy nào đăng nhập tiếp theo sẽ giữ tài khoản.</p>`:''):'<p class="sub">Tài khoản này nhờ Trợ lý bấm Reset đăng nhập giúp nha.</p>'}</div>`}
@@ -6569,7 +6569,7 @@ async function gd125Blob(u){const id=gd125Id(u);if(!id)return null;try{const {da
  const r=await fetch(SB_URL+'/functions/v1/luu-drive',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+((session&&session.access_token)||SB_KEY)},body:JSON.stringify({viec:'tai',file_id:id})});
  if(!r.ok||/json/.test(r.headers.get('content-type')||''))return null;return await r.blob()}catch(e){return null}}
 
-const R2A={sep:'sep',tro_ly:'tl',cg_dc:'cg',ctv:'ctv',hoc_vien:'hv'};const A2R={};for(const k in R2A)A2R[R2A[k]]=k;
+const R2A={sep:'sep',tro_ly:'tl',cg_dc:'cg',ctv:'ctv',hoc_vien:'hv',khach:'kh'};const A2R={};for(const k in R2A)A2R[R2A[k]]=k;
 const LIVE={snap:{},vu:{},tNam:{},me:null,hs:null,busy:false,t:null,lockUntil:0,lockEmail:''};
 const _save=save,_logout=A.logout;
 
@@ -6584,7 +6584,7 @@ function errVi(err){const m=String(err&&(err.message||err.error_description||err
  if(/JWT|session|not authenticated/i.test(m))return 'Phiên đăng nhập đã hết, đăng nhập lại giúp mình nhé.';
  return 'Có lỗi: '+m}
 function toAcct(r){return {id:r.id,email:r.gmail,name:r.ho_ten||r.gmail.split('@')[0],brand:r.ho_ten||'',dob:r.ngay_sinh||'',avatar:r.anh||'',
- role:R2A[r.vai_tro]||null,status:r.trang_thai==='hoat_dong'?'active':r.trang_thai==='cho_duyet'?'pending':'off',
+ role:R2A[r.vai_tro]||null,status:r.trang_thai==='hoat_dong'?(r.vai_tro==='khach'?'khach':'active'):r.trang_thai==='cho_duyet'?'pending':'off',
  joined:(r.tao_luc||'').slice(0,10)||today(),drive:r.link_drive||'',g:G(r.game&&typeof r.game==='object'?r.game:{})}}
 function dataUrlBlob(u){const [h,b]=u.split(',');const mime=(h.match(/data:([^;]+)/)||[0,'image/jpeg'])[1];const bin=atob(b);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
 
@@ -6596,6 +6596,7 @@ async function sbLoad(){
  S.accts=data.filter(r=>r.trang_thai==='hoat_dong'||(r.trang_thai==='cho_duyet'&&r.ho_ten)||r.id===user.id).map(toAcct);
  S.members=[];LIVE.snap={};S.accts.forEach(a=>{LIVE.snap[a.id]=JSON.stringify(a.g)});
  S.locks={};LIVE.hs=null;
+ if(mine&&mine.vai_tro==='khach')return mine;/* v242 */
  if(mine&&mine.trang_thai==='hoat_dong'&&(mine.vai_tro==='sep'||mine.vai_tro==='tro_ly')){
   const [lk,hs]=await Promise.all([
    sb.from('khoa_dang_nhap').select('gmail,khoa_den').gt('khoa_den',new Date().toISOString()),
@@ -6819,7 +6820,7 @@ A.liveRefresh=async()=>{if(LIVE.busy)return;busy(true,'Đang tải lại…');
 QL.sep.unshift(['duyet','Duyệt']);
 A.approve=async v=>{const p=acct(v);if(!p||LIVE.busy)return;const role=val('pr_'+v),gr=val('pg_'+v);busy(true,'Đang duyệt…');
  try{const {error}=await sb.rpc('duyet_nguoi_dung',{p_id:p.id,p_vai_tro:A2R[role],p_vai_tro_game:gr});if(error)throw error;
-  p.role=role;p.status='active';p.g.gameRole=gr;p.g.journey.push({d:today(),t:'Được duyệt vào Hoa Vinh',s:ROLES[p.role]+' · '+gr});
+  p.role=role;p.status=role==='kh'?'khach':'active';p.g.gameRole=gr;p.g.journey.push({d:today(),t:'Được duyệt vào Hoa Vinh',s:ROLES[p.role]+' · '+gr});
   if(role==='hv')p.g.hv={tt:false,vh:false,vid:[0,0,0],test:null,meet:null};
   await syncNow();toast('Đã duyệt '+p.name+' làm '+ROLES[role])}
  catch(err){toast(/Trợ lý không|Chỉ Sếp|ít nhất 1 Sếp/.test(err.message||'')?err.message:errVi(err))}finally{busy(false);render()}};
@@ -6834,7 +6835,7 @@ A.unlockFor=async v=>{if(LIVE.busy)return;busy(true);
 A.doiVai=async v=>{const i=v.indexOf('|');const email=v.slice(0,i),role=v.slice(i+1);const p=acct(email);if(!p||LIVE.busy)return;
  if(p.role===role){U.sheet=null;render();return}busy(true,'Đang đổi vai trò…');
  try{const {error}=await sb.rpc('doi_vai_tro',{p_id:p.id,p_vai_tro:A2R[role]});if(error)throw error;
-  p.role=role;if(role==='hv'&&!p.g.hv)p.g.hv={tt:false,vh:false,vid:[0,0,0],test:null,meet:null};
+  p.role=role;p.status=role==='kh'?'khach':'active';if(role==='hv'&&!p.g.hv)p.g.hv={tt:false,vh:false,vid:[0,0,0],test:null,meet:null};
   await syncNow();toast('Đã đổi '+p.name+' thành '+ROLES[role])}
  catch(err){toast(/Chỉ Sếp|Chỉ Trưởng phòng|Trợ lý không|ít nhất 1|không có quyền|không hợp lệ/.test(err.message||'')?err.message:errVi(err))}finally{busy(false);U.sheet=null;render()}};
 
@@ -7704,7 +7705,7 @@ setTimeout(()=>drive94Kiem(),8000);
    • Lãi suất ngân hàng cho cả phòng: cai_dat_phong 'lai_suat_ngan_hang' {ds,ngay,by} (Sếp/Trợ lý sửa, mọi người đọc).
    • Thêm khách từ ảnh tin nhắn: Edge Function doc-nha-tu-anh với loai='nhu_cau_khach' (bản 2026-11-21). ---- */
 async function loadLv99(){try{const {data,error}=await sb.from('cai_dat_phong').select('gia_tri').eq('khoa','lai_suat_ngan_hang').maybeSingle();if(!error&&data&&data.gia_tri&&Array.isArray(data.gia_tri.ds)&&data.gia_tri.ds.length)S.lv99=data.gia_tri}catch(e){}}
-{const _sl99=sbLoad;sbLoad=async function(){const r=await _sl99.apply(this,arguments);if(LIVE.me&&LIVE.me.trang_thai==='hoat_dong'&&LIVE.me.vai_tro!=='hoc_vien')await loadLv99();return r}}
+{const _sl99=sbLoad;sbLoad=async function(){const r=await _sl99.apply(this,arguments);if(LIVE.me&&LIVE.me.trang_thai==='hoat_dong'&&!['hoc_vien','khach'].includes(LIVE.me.vai_tro))await loadLv99();return r}}
 lv99Ghi=async ds=>{if(LIVE.busy)throw new Error('Đang xử lý, chờ chút nha');busy(true,'Đang lưu lãi suất…');
  try{const gt={ds,ngay:fmtD(today()),by:(me()||{}).name||''};const {error}=await sb.from('cai_dat_phong').upsert({khoa:'lai_suat_ngan_hang',gia_tri:gt,cap_nhat_luc:new Date().toISOString()});if(error)throw error;S.lv99=gt;_save()}
  catch(e){throw new Error(errVi(e))}finally{busy(false)}};
@@ -7731,7 +7732,7 @@ async function qn100Goi(body,ms){const hetGio=new Promise((_,rej)=>setTimeout(()
    Người gửi mở app: báo cáo đã duyệt → tưới cây 1 lần duy nhất (a.g.nv102w); Trợ lý/Sếp tự cộng thưởng (gui_thuong chỉ gửi CTV, CG-ĐC). ---- */
 LIVE.nv102={ds:[],luc:0,dang:false};
 nv102Ds=()=>LIVE.nv102.ds;
-async function nv102Nap(ep){const L=LIVE.nv102;if(!LIVE.me||LIVE.me.trang_thai!=='hoat_dong'||LIVE.me.vai_tro==='hoc_vien'||L.dang)return;if(!ep&&Date.now()-L.luc<60000)return;L.dang=true;
+async function nv102Nap(ep){const L=LIVE.nv102;if(!LIVE.me||LIVE.me.trang_thai!=='hoat_dong'||['hoc_vien','khach'].includes(LIVE.me.vai_tro)||L.dang)return;if(!ep&&Date.now()-L.luc<60000)return;L.dang=true;
  try{const {data,error}=await sb.from('nhat_ky').select('id,nguoi_dung_id,ngay,noi_dung,tao_luc').eq('loai','de_xuat_nv').order('tao_luc',{ascending:false}).limit(300);if(error)throw error;
   const ps=[...new Set((data||[]).flatMap(r=>(r.noi_dung&&r.noi_dung.anh)||[]))];const url={};
   for(let i=0;i<ps.length;i+=100){const {data:su}=await sb.storage.from('khao-sat').createSignedUrls(ps.slice(i,i+100),60*60*24);(su||[]).forEach(x=>{if(x.signedUrl)url[x.path]=x.signedUrl})}
@@ -7758,7 +7759,7 @@ nv102Duyet=async(x,ok,ly)=>{if(LIVE.busy)throw new Error('Đang xử lý, chờ 
   const {error}=await sb.from('nhat_ky').update({noi_dung:nd}).eq('id',x.id);if(error)throw error;
   await nv102Nap(true)}
  catch(e){throw new Error(/Chỉ |đã được duyệt/.test(e.message||'')?e.message:errVi(e))}finally{busy(false)}};
-{const _sl102=sbLoad;sbLoad=async function(){const r=await _sl102.apply(this,arguments);if(LIVE.me&&LIVE.me.trang_thai==='hoat_dong'&&LIVE.me.vai_tro!=='hoc_vien')nv102Nap(true);return r}}
+{const _sl102=sbLoad;sbLoad=async function(){const r=await _sl102.apply(this,arguments);if(LIVE.me&&LIVE.me.trang_thai==='hoat_dong'&&!['hoc_vien','khach'].includes(LIVE.me.vai_tro))nv102Nap(true);return r}}
 setInterval(()=>{if(U.sheet==='nv102'||U.tab==='viec')nv102Nap(false)},120000);
 
 /* ---- v103 Trợ lý báo vụ chốt (21/11/2026): chèn vu_chot đã duyệt, nguoi_bao_id = người chốt (để bảng Top tháng/hệ số T năm chỉ tính người chốt) ---- */
@@ -8904,7 +8905,7 @@ let EV200_MO=null,EV200_ID='';
 async function ev200Doc(){if(!sb)return;let a=null;try{a=me()}catch(e){}const id=a&&String(a.id||'');if(!id||id===EV200_ID)return;EV200_ID=id;
  try{const {data,error}=await sb.from('ev_ho_so').select('active').eq('id',id).maybeSingle();if(error)return;const mo=data?!!data.active:null;/* null = chưa có dòng riêng → theo ngày mở v241 */if(mo!==EV200_MO){EV200_MO=mo;try{render()}catch(e){}}}catch(e){}}
 setInterval(ev200Doc,4000);
-const ev198Duoc=()=>{let a=null;try{a=me()}catch(e){}if(!a)return false;if(String(a.id)===EV200_ID&&EV200_MO!==null)return EV200_MO;return EV198_MO.has(String(a.id))||mo241()};
+const ev198Duoc=()=>{let a=null;try{a=me()}catch(e){}if(!a)return false;if(a.role==='kh')return true;/* v242: Khách, máy chủ edit-video kiểm */if(String(a.id)===EV200_ID&&EV200_MO!==null)return EV200_MO;return EV198_MO.has(String(a.id))||mo241()};
 {let cu=null;setInterval(()=>{const m=mo241();if(cu!==null&&m!==cu)try{render()}catch(e){}cu=m},3000)}
 {const o=A.ev197Mo;A.ev197Mo=function(){if(!ev198Duoc()){toast('🔒 Edit video đang khoá với tài khoản này');return}return o.apply(this,arguments)}}
 {const o=qk69;qk69=function(a){const h=o.apply(this,arguments);if(!a||!hasCtv(a)||h.includes('data-a="ev197Mo"'))return h;
@@ -9447,14 +9448,14 @@ setInterval(xet,500);document.addEventListener('visibilitychange',xet);document.
 /* trả loa cho micro trước khi ghi âm, không thì iPhone không cho ghi */
 {const o=A.micGhi;if(o)A.micGhi=function(){if(MUS.playing){im();phien('auto')}const r=o.apply(this,arguments);xet();return r}}
 {const md=navigator.mediaDevices;if(md&&md.getUserMedia){const o=md.getUserMedia.bind(md);try{md.getUserMedia=async c=>{if(!c||!c.audio)return o(c);MUS.xin=(MUS.xin||0)+1;if(MUS.playing){im();phien('auto')}try{const s=await o(c);thu.push(s);return s}finally{MUS.xin--}}}catch(e){}}}
-const cham=()=>{try{const a=me();if(!a||a.status==='pending'||!S.music||!S.music.on||(MUS.playing&&MUS.im))return;if(!MUS.playing||(!MUS.src&&MUS.ctx))MUS.start();else if(!MUS.im&&MUS.ctx&&MUS.ctx.state!=='running'){const q=MUS.ctx.resume();if(q&&q.catch)q.catch(()=>{})}}catch(e){console.warn('nhac',e)}};
+const cham=()=>{try{const a=me();if(!a||a.status==='pending'||a.role==='kh'||!S.music||!S.music.on||(MUS.playing&&MUS.im))return;if(!MUS.playing||(!MUS.src&&MUS.ctx))MUS.start();else if(!MUS.im&&MUS.ctx&&MUS.ctx.state!=='running'){const q=MUS.ctx.resume();if(q&&q.catch)q.catch(()=>{})}}catch(e){console.warn('nhac',e)}};
 document.addEventListener('click',cham,true);document.addEventListener('touchend',cham,{capture:true,passive:true})}
 /* ===== /v230 ===== */
 /* ===== v235 (Di 26/12): Tần suất dùng app. CHỈ Sếp và tài khoản Trợ lý Di xem; máy chủ chặn thật ở hàm xem_dung_app(), chỗ này chỉ ẩn nút.
    Máy chủ tự tính: nghỉ hơn 10 phút rồi quay lại là 1 lần mở mới; hai nhịp cách nhau tối đa 150 giây thì cộng vào thời gian dùng. */
 const DA235_DI='8e13f2c3-23bf-41a1-bb4b-2a77fbe9e406';
 function da235Duoc(){const a=me();return !!a&&a.status!=='pending'&&(a.role==='sep'||(a.role==='tl'&&String(a.id)===DA235_DI))}
-{let cuoi=0;const nhip=(cach)=>{try{if(!sb||!LIVE.me||LIVE.me.trang_thai!=='hoat_dong'||!S.me||Date.now()-cuoi<cach)return;cuoi=Date.now();sb.rpc('ghi_dung_app').then(()=>{},()=>{})}catch(e){}};
+{let cuoi=0;const nhip=(cach)=>{try{if(!sb||!LIVE.me||LIVE.me.trang_thai!=='hoat_dong'||LIVE.me.vai_tro==='khach'||!S.me||Date.now()-cuoi<cach)return;cuoi=Date.now();sb.rpc('ghi_dung_app').then(()=>{},()=>{})}catch(e){}};
  setInterval(()=>{if(document.visibilityState==='visible')nhip(55e3)},5000);
  document.addEventListener('visibilitychange',()=>nhip(document.visibilityState==='hidden'?5e3:55e3))}
 async function da235Tai(ep){if(!da235Duoc())return;const id=me().id,c=LIVE.da235;if(c&&c.id===id&&(c.tai||(!ep&&Date.now()-c.luc<12e4)))return;
@@ -9467,7 +9468,7 @@ const da235Gio=g=>{const p=Math.round(g/60);return p<1?'dưới 1 phút':p<60?p+
 const da235Gan=(t,nay)=>{if(!t)return 'Chưa thấy vào app';const d=new Date(t),v=new Date(d.getTime()+7*36e5).toISOString(),n=Math.round((Date.parse(nay)-Date.parse(v.slice(0,10)))/864e5);return 'Gần nhất '+(n<=0?'hôm nay '+v.slice(11,16):n===1?'hôm qua '+v.slice(11,16):n+' ngày trước ('+fmtD(v.slice(0,10)).slice(0,5)+')')};
 const DA235_N={deu:['Dùng đều','ok'],it:['Thỉnh thoảng','warn'],vang:['Vắng 7 ngày','bad']};
 function da235Tinh(){const k=LIVE.da235&&LIVE.da235.kq;if(!k||!da235Duoc())return null;const D=Array.from({length:30},(_,i)=>da235Ngay(k.nay,i));
- const ds=(k.nguoi||[]).map(x=>{const g=x.ngay||{},w=D.slice(0,7);const n7=w.filter(d=>g[d]).length,n30=D.filter(d=>g[d]).length;let lan=0,giay=0;w.forEach(d=>{if(g[d]){lan+=g[d][0];giay+=g[d][1]}});
+ const ds=(k.nguoi||[]).filter(x=>x.vai!=='khach').map(x=>{const g=x.ngay||{},w=D.slice(0,7);const n7=w.filter(d=>g[d]).length,n30=D.filter(d=>g[d]).length;let lan=0,giay=0;w.forEach(d=>{if(g[d]){lan+=g[d][0];giay+=g[d][1]}});
   return {...x,g,n7,n30,lan,giay,nhom:n7>=5?'deu':n7?'it':'vang',nay:!!g[k.nay]}}).sort((a,b)=>b.n7-a.n7||b.n30-a.n30||b.giay-a.giay||String(b.cuoi||'').localeCompare(String(a.cuoi||'')));
  return {nay:k.nay,D,ds,dem:n=>ds.filter(x=>x.nhom===n).length}}
 const da235Cho=()=>LIVE.da235&&LIVE.da235.loi?'<p class="sub" role="status">Chưa tải được. <button class="link" style="min-height:44px" data-a="da235Lai">Thử lại</button></p>':'<p class="sub" role="status">Đang tải…</p>';
@@ -9489,6 +9490,19 @@ document.addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.ma
 /* ===== /v235 ===== */
 /* v236 (Di 26/12): một bảng bị lỗi thì chỉ đóng bảng đó và báo, không để hỏng menu dưới. Lỗi vẫn ghi vào hộp đen. */
 {const o=renderSheet;renderSheet=function(){try{return o.apply(this,arguments)}catch(e){setTimeout(()=>{throw e},0);U.sheet=null;try{o()}catch(x){$('#sheetwrap').innerHTML=''}setTimeout(()=>toast('Mục này đang bị lỗi, app đã ghi lại để sửa nha'),0)}}}
+/* ===== v242 (Di 29/12): vai trò Khách = người ngoài phòng, đăng nhập là vào thẳng Edit video, không thấy phần nào khác của app.
+   2 video/ngày do máy chủ edit-video đếm. Máy chủ cũng chặn dữ liệu phòng (la_thanh_vien, la_anh_em không gồm khach). */
+const laKhach242=()=>{let a=null;try{a=me()}catch(e){}return !!a&&a.role==='kh'&&a.status==='khach'};
+const dongKhach242=()=>{document.documentElement.classList.remove('khach242');const w=document.getElementById('ev197');if(w)w.remove();document.documentElement.classList.remove('ev197mo')};
+{const o=render;render=function(){if(!laKhach242()){if(document.documentElement.classList.contains('khach242'))dongKhach242();return o.apply(this,arguments)}
+ const a=me();document.documentElement.classList.add('khach242');U.sheet=null;$('#sheetwrap').innerHTML='';$('#app').innerHTML='<main class="gut" style="padding-block:40px"><p class="sub" style="text-align:center">Đang mở Edit video…</p></main>';
+ const cu=document.getElementById('ev197');if(cu&&cu.dataset.em!==(a.email||''))cu.remove();A.ev197Mo();
+ const w=document.getElementById('ev197'),b=w&&w.querySelector('.ev197back');if(b&&!b.dataset.kh){b.dataset.kh='1';b.textContent='Đăng xuất';b.setAttribute('aria-label','Đăng xuất');
+  b.onclick=()=>{if(b.dataset.hoi){b.disabled=true;A.logout();return}b.dataset.hoi='1';b.textContent='Bấm lần nữa';setTimeout(()=>{delete b.dataset.hoi;b.textContent='Đăng xuất'},3000)}}}}
+{const o=TAB.ae;TAB.ae=a=>{const L=S.accts.filter(x=>x.status==='khach');
+ return o(a)+`<details class="card gon240" data-k="khach242"><summary><span class="grow"><h2 class="h2">Khách edit video</h2><span class="sub">${L.length?L.length+' khách':'Chưa có khách nào'}</span></span><i class="mt240" aria-hidden="true"></i></summary>
+ <p class="sub">Khách chỉ vào được Edit video, mỗi ngày 2 video. Chọn vai Khách lúc duyệt người mới hoặc ở nút Đổi vai trò.</p>${L.map(p=>`<div class="li"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${esc(p.email)}</div><div class="nut223"><button class="btn ghost sm" data-a="sheet" data-v="doivai:${esc(p.email)}">Đổi vai trò</button> ${may223(p)?`<button class="btn ghost sm" data-a="resetMay" data-v="${esc(p.email)}">🔄 Reset đăng nhập</button>`:''}</div></div></div>`).join('')}</details>`}}
+/* ===== /v242 ===== */
 if(G27&&MAU27.dang!=='do')MAU27.dat(MAU27.dang);/* v233: các style vừa thêm lúc chạy cũng theo màu */
 render();
 })();
