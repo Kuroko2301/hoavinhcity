@@ -1,0 +1,5 @@
+{
+ "name":"Hoa Vinh City","short_name":"Hoa Vinh City","lang":"vi","display":"standalone",
+ "background_color":"#6E0A1C","theme_color":"#6E0A1C",
+ "icons":[{"src":"icon-192.png?v=225","sizes":"192x192","type":"image/png"},{"src":"icon-1024.png?v=225","sizes":"1024x1024","type":"image/png"}]
+}

@@ -6,6 +6,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=225">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=225">
 <meta name="theme-color" content="#2B080C">
+<link rel="manifest" href="manifest.webmanifest"><!-- cố ý không ghi start_url: iPhone mở app từ biểu tượng bằng đúng link lúc thêm (mang theo ?may=) -->
+<script>/*v245: iPhone thêm app ra màn hình chính là một "ngăn" riêng, app tưởng máy lạ. Link mang theo mã máy cũ trong 60 phút để khỏi phải Reset đăng nhập; vẫn phải nhập mã Gmail*/(function(){var m=/[?&]may=([\w-]{10,60})\.([a-z0-9]{6,12})(?:&|$)/.exec(location.search);if(!m)return;try{var t=Date.now()-parseInt(m[2],36);if(!localStorage.getItem('hoavinh-ma-may')&&t>-3e5&&t<36e5)localStorage.setItem('hoavinh-ma-may',m[1])}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}})()</script>
 <title>Hoa Vinh City</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9589,6 +9591,68 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!('ch243anh' in t.dataset)||!t.files||!t.files[0])return;const f=t.files[0],d=U.ch243d;t.value='';shrinkBig(f,u=>{if(d&&d.hs){d.hs.moi=u;ch243Ve()}})});
 {const st=document.createElement('style');st.textContent='.ng243{padding:12px 0;border-top:1px solid var(--line)}.loc235+.ng243{border-top:0}.mo243{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.mo243 .av{width:54px;height:54px;font-size:17px}.mo243 .grow{min-width:0}.mo243 .grow>.sub{display:block}[data-ch243] .ten{display:block;overflow-wrap:anywhere;font-size:15.5px}.nh243{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.mt243{flex:none;width:9px;height:9px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);opacity:.5;margin-right:4px}.nut243{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.nut243 .btn{min-height:44px;padding:0 8px}.btn.zl243{display:grid;place-items:center;text-decoration:none;background:#0068FF!important;color:#fff!important}.av.to243{width:84px;height:84px;font-size:26px}.ts243{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.ts243 b{text-align:right;overflow-wrap:anywhere}.ts243 .sub{flex:none}.ts243 b .sub{font-weight:400}.lb243{display:grid;place-items:center;min-height:44px;cursor:pointer}.vd243{border-top:1px solid var(--line);padding-top:10px}.vd243 p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.vd243.xong p{opacity:.6;text-decoration:line-through}.vd243 .btn{min-height:44px}.lc243{min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;padding:8px;cursor:pointer}.lc243 b,.lc243 span{display:block}.lc243 span{font-size:12.5px}.lc243.on{background:var(--gold);color:var(--red2);border-color:transparent}[data-ch243] input[type=date]{appearance:none;-webkit-appearance:none;min-width:0}';document.head.appendChild(st)}
 /* ===== /v243 ===== */
+/* ===== v245 (Di 30/12): thông báo lên điện thoại kể cả khi tắt app. Máy chủ quét mỗi phút (tb_quet) rồi gửi (gui-thong-bao).
+   U.push170: 'on' = máy này đã đăng ký · U.tb245Chu = máy chủ đã nhận việc báo, app chỉ hiện dòng chữ để khỏi báo hai lần ===== */
+const TB245=[['giam','Nhà giảm chào','Đúng khu vực và tầm giá bạn chọn, 7h đến 21h30, gom mỗi giờ tối đa một lần'],['khach','Chăm khách','8 giờ sáng, khách 3 ngày chưa liên hệ'],['lich','Lịch hẹn','Dẫn khách, công chứng, ký hợp đồng, thời gian biểu'],['nv','Nhiệm vụ','19 giờ nhắc việc còn thiếu, báo cáo được duyệt, được thưởng'],['khop','Nhà mới khớp khách','9 giờ sáng, nhà mới đăng hợp khách của bạn'],['tb','Thông báo quan trọng','Sếp và Trợ lý gửi cả khối']];
+const tb245Ds=()=>{const g=me()&&me().g;return g&&g.tb245&&Array.isArray(g.tb245.tat)?g.tb245.tat:[]};
+const tb245Bat=k=>k==='giam'?gc98S(me()).on!==false&&!tb245Ds().includes(k):!tb245Ds().includes(k);
+function tb245May(){const u=navigator.userAgent||'';if(/Zalo|FBAN|FBAV|Instagram/i.test(u))return 'zalo';if(mg170PushCo())return 'co';return mg170Ios()?'ios':'khong'}
+const tb245Link=()=>location.origin+location.pathname+'?may='+maMay()+'.'+Date.now().toString(36);
+async function tb245Ghi(sub){const j=sub.toJSON(),d={p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_thiet_bi:navigator.userAgent.slice(0,150)};
+ const {error}=await sb.rpc('dang_ky_thong_bao',d);if(!error){U.tb245Chu=true;return}if(error.code!=='PGRST202')throw error;
+ /* máy chủ chưa mở hàm mới: ghi sổ kiểu cũ, app vẫn tự báo lúc đang mở */U.tb245Chu=false;
+ const r=await sb.from('push_dang_ky').upsert({endpoint:d.p_endpoint,nguoi_id:LIVE.me.id,p256dh:d.p_p256dh,auth:d.p_auth,thiet_bi:d.p_thiet_bi});if(r.error)throw r.error}
+async function tb245Dk(){await (nhacDangKy()||Promise.resolve());const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:mg170B64(VAPID170)});await tb245Ghi(sub);U.push170='on'}
+/* mở app: máy đã cho phép thì tự đăng ký lại, đổi người đăng nhập thì máy theo người mới */
+async function tb245Dam(){const a=me();if(!sb||!LIVE.me||!a||a.status!=='active'||a.role==='kh'||U.tb245Da===LIVE.me.id||tb245May()!=='co')return;U.tb245Da=LIVE.me.id;U.push170Kiem=1;
+ let v='off';if(Notification.permission==='granted')try{await tb245Dk();v='on'}catch(e){console.warn('tb245',e)}
+ if(U.push170!==v||v==='on'){U.push170=v;const e=document.activeElement;if(!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)))render()}}
+setInterval(()=>{try{tb245Dam()}catch(e){}},3000);
+A.tb245Bat=async()=>{if(tb245May()!=='co'||Notification.permission==='denied'){A.sheet('tb245');return}if(LIVE.busy)return;
+ /* hỏi quyền ngay trong cú chạm, iPhone mới chịu hiện bảng hỏi */
+ let k;try{k=Notification.permission==='granted'?'granted':await Notification.requestPermission()}catch(e){k='denied'}
+ if(k!=='granted'){toast('Chưa cho phép thông báo nên chưa bật được nha');render();return}
+ busy(true,'Đang bật thông báo…');try{await tb245Dk();U.tb245Da=LIVE.me&&LIVE.me.id;toast('Đã bật thông báo trên điện thoại này 🔔');U.sheet='tb245'}
+ catch(e){console.warn('tb245',e);toast('Chưa bật được: '+errVi(e))}finally{busy(false);render()}};
+A.push170Bat=A.nhacBat=A.tb245Bat;
+nhacXin=async function(){const q=nhacQuyen();if(q!=='default')return q;await A.tb245Bat();return nhacQuyen()};
+nhacNut=function(){return U.push170==='on'?'':'<button class="btn ghost full nhacbat" data-a="tb245Bat">🔔 Bật thông báo trên điện thoại</button>'};
+{const o=nhacBao;nhacBao=async function(t,n){if(U.push170==='on'&&U.tb245Chu){toast(t+(n?' · '+n:''));return}return o.apply(this,arguments)}}
+{const o=A.logout;A.logout=async function(){try{const r=await navigator.serviceWorker.getRegistration(),x=r&&await r.pushManager.getSubscription();if(x&&sb)await sb.from('push_dang_ky').delete().eq('endpoint',x.endpoint)}catch(e){}U.tb245Da=null;U.push170=null;U.tb245Chu=false;return o.apply(this,arguments)}}
+A.tb245Thu=async()=>{if(LIVE.busy)return;busy(true,'Đang gửi thử…');try{const {data}=await sb.auth.getSession(),t=data&&data.session&&data.session.access_token;if(!t){toast('Đăng nhập lại giúp mình nha');return}
+ const r=await fetch(SB_URL+'/functions/v1/gui-thong-bao',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:SB_KEY},body:'{"thu":1}'}),j=await r.json();
+ toast(j.gui?'Đã gửi, thông báo hiện ra trong giây lát':j.error||'Chưa gửi được, bấm Bật lại nha');if(!j.gui&&!j.error)U.push170='off'}catch(e){toast('Mạng yếu, chưa gửi thử được')}finally{busy(false);render()}};
+A.tb245Loai=k=>{const a=me(),L=tb245Ds().slice(),bat=tb245Bat(k);if(k==='giam')gc98S(a).on=!bat;a.g.tb245={tat:bat&&k!=='giam'?L.concat(k):L.filter(x=>x!==k)};save();render()};
+A.tb245Sau=()=>{try{localStorage.setItem('hv_tb245',String(Date.now()))}catch(e){}render()};
+A.tb245Chep=()=>{const l=tb245Link();const xong=()=>toast('Đã chép link, mở trình duyệt rồi dán vào nha');try{navigator.clipboard.writeText(l).then(xong,()=>prompt245(l))}catch(e){prompt245(l)}};
+function prompt245(l){const e=document.getElementById('tb245l');if(e){e.hidden=false;e.value=l;e.focus();e.select()}toast('Bấm giữ dòng link để chép nha')}
+const tb245Buoc=L=>`<ol class="b245">${L.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+SH.tb245=()=>{const a=me(),m=tb245May(),on=U.push170==='on',chan=m==='co'&&Notification.permission==='denied';let h='';
+ if(on)h=`<div class="card hl"><b>🔔 Điện thoại này đang nhận thông báo</b><p class="sub" style="margin:4px 0 10px">${U.tb245Chu?'Tắt app vẫn báo.':'Hiện chỉ báo khi app đang mở. Phần báo lúc tắt app đang chờ mở trên máy chủ.'}</p><button class="btn ghost full" data-a="tb245Thu">Gửi thử một thông báo</button></div>`;
+ else if(chan)h=`<div class="card hl"><b>Điện thoại đang chặn thông báo của app</b>${tb245Buoc(mg170Ios()?['Mở <b>Cài đặt</b> của iPhone','Chọn <b>Thông báo</b>, tìm <b>Hoa Vinh City</b>','Bật <b>Cho phép thông báo</b> rồi mở lại app']:['Bấm biểu tượng bên trái thanh địa chỉ','Chọn <b>Quyền</b>, rồi <b>Thông báo</b>','Bấm <b>Cho phép</b> rồi tải lại app'])}</div>`;
+ else if(m==='co')h='<div class="card hl"><b>Nhận thông báo trên điện thoại này</b><p class="sub" style="margin:4px 0 10px">Bấm nút dưới rồi chọn Cho phép.</p><button class="btn gold full" data-a="tb245Bat">Bật thông báo</button></div>';
+ else if(m==='zalo')h=`<div class="card hl"><b>Zalo không nhận được thông báo của app</b>${tb245Buoc(['Bấm nút chép link dưới đây',mg170Ios()?'Mở <b>Safari</b>, dán link vào':'Mở <b>Chrome</b>, dán link vào','Đăng nhập bằng Gmail, rồi bấm <b>Bật thông báo</b>'])}<button class="btn gold full" data-a="tb245Chep">Chép link</button><input class="in" id="tb245l" readonly hidden style="margin-top:8px" aria-label="Link app"><p class="sub" style="margin:8px 0 0">Mở link trong 60 phút để khỏi nhờ Trợ lý reset đăng nhập.</p></div>`;
+ else if(m==='ios')h=`<div class="card hl"><b>iPhone cần đưa app ra màn hình chính</b>${tb245Buoc(['Đang ở trang này, bấm nút <b>Chia sẻ</b> của Safari','Chọn <b>Thêm vào MH chính</b>, để bật <b>Mở dưới dạng ứng dụng web</b> nếu có, rồi bấm <b>Thêm</b>','Mở app từ biểu tượng mới, đăng nhập bằng Gmail','Bấm <b>Bật thông báo</b>, chọn <b>Cho phép</b>'])}<p class="sub" style="margin:8px 0 0">Cần iOS 16.4 trở lên. Đã có biểu tượng cũ thì xoá đi rồi thêm lại. Làm trong 60 phút để khỏi nhờ Trợ lý reset đăng nhập.</p></div>`;
+ else h='<div class="card hl"><b>Trình duyệt này không nhận được thông báo</b><p class="sub" style="margin:4px 0 0">Mở app bằng Chrome trên Android hoặc Safari trên iPhone nha.</p></div>';
+ const L=TB245.filter(x=>hasCtv(a)||x[0]==='tb'),p=hasCtv(a)&&pk72Loi(pk72S(a));
+ return {t:'🔔 Thông báo điện thoại',h:h+`<h3 class="h3" style="margin:18px 0 0">Báo những gì</h3>${L.map(([k,t,d])=>`<div class="l245"><div class="grow"><b>${t}</b><div class="sub">${d}</div>${k==='giam'&&p?'<button class="link" style="min-height:44px" data-a="tb245Giam">Chưa đủ khu vực và tầm giá, chọn ngay</button>':''}</div><button class="tg${tb245Bat(k)?' on':''}" role="switch" aria-checked="${tb245Bat(k)}" aria-label="${t}" data-a="tb245Loai" data-v="${k}"></button></div>`).join('')}`}};
+const mo245={giam:()=>{if(G27)U.tab='giam';else{U.tab='viec';U.seg.viec='kho'}},khach:()=>A.khach73(),thue:()=>A.sheet('kt219'),lich:()=>A.sheet('tgb'),baocao:()=>A.sheet('nv102'),duyet:()=>{U.tab='ql';if(me().role==='tl')U.seg.ql='duyet'},nv:()=>{U.tab='home'},tb:()=>{U.tab='home'}};
+A.tb245Giam=()=>{U.sheet=null;mo245.giam();window.scrollTo(0,0);render()};
+/* bấm vào thông báo: qua màn mở đầu là tới đúng chỗ */
+let MO245=(/[?&]mo=(\w+)/.exec(location.search)||[])[1]||'';if(MO245)try{history.replaceState(null,'',location.pathname)}catch(e){}
+{const o=render;render=function(){const a=me();if(MO245&&U.splashDone&&a&&a.status==='active'&&hasCtv(a)){const m=MO245;MO245='';U.sheet=null;U.popDone=true;try{Object.prototype.hasOwnProperty.call(mo245,m)&&mo245[m]()}catch(e){console.warn('mo245',e)}}
+ const r=o.apply(this,arguments);
+ /* đang xem hướng dẫn iPhone thì thanh địa chỉ mang theo mã máy để biểu tượng ngoài màn hình chính nhận ra máy này */
+ try{const can=U.sheet==='tb245'&&tb245May()==='ios',co=/[?&]may=/.test(location.search);if(can&&!co)history.replaceState(null,'',tb245Link());else if(!can&&co)history.replaceState(null,'',location.pathname)}catch(e){}return r}}
+function tb245Card(a){if(!a||a.role==='kh'||U.push170==='on')return '';const m=tb245May();if(m==='khong'||(m==='co'&&U.tb245Da==null))return '';try{if(Date.now()-(+localStorage.getItem('hv_tb245')||0)<3*864e5)return ''}catch(e){}
+ return `<div class="card the245"><b>🔔 Nhận thông báo trên điện thoại</b><p class="sub">${hasCtv(a)?'Nhà giảm chào, khách đến hẹn chăm, nhiệm vụ, thông báo của Sếp.':'Thông báo quan trọng của Sếp và Trợ lý.'}</p><div class="row"><button class="btn gold grow" data-a="${m==='co'&&Notification.permission!=='denied'?'tb245Bat" data-v="':'sheet" data-v="tb245'}">${m==='co'&&Notification.permission!=='denied'?'Bật thông báo':'Xem cách bật'}</button><button class="btn ghost" data-a="tb245Sau">Để sau</button></div></div>`}
+['home','lt'].forEach(k=>{const o=TAB[k];if(o)TAB[k]=function(a){return tb245Card(a)+o.apply(this,arguments)}});
+{const o=SH.switch;SH.switch=function(){const r=o.apply(this,arguments),a=me();if(r&&r.h&&a&&a.role!=='kh')r.h=r.h.replace('<div class="grid2" style="margin-top:10px"><button class="btn ghost" data-a="liveRefresh">',m=>`<button class="btn ghost full" style="margin-top:10px" data-a="sheet" data-v="tb245">🔔 Thông báo điện thoại</button>`+m);return r}}
+{const o=gc98Row;gc98Row=function(a){let h=o.apply(this,arguments);if(U.push170==='on'&&U.tb245Chu)h=h.replace(/App kiểm tra mỗi \d+ phút khi đang mở, có căn mới là báo lên điện thoại\./,'Có căn mới là báo lên điện thoại, tắt app vẫn báo. Mỗi giờ tối đa một lần, từ 7h đến 21h30.');
+ else if(gc98S(a).on)h=h.replace(/<\/div><button class="tg/,`<button class="link gc98da" style="min-height:44px" data-a="tb245Bat">Bật để tắt app vẫn báo</button></div><button class="tg`);return h}}
+{const st=document.createElement('style');st.textContent='.the245{border:2px solid var(--gold);margin-bottom:12px}.the245 b{font-size:16px}.the245 p{margin:4px 0 12px}.b245{margin:10px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}.b245 li{margin:6px 0}.l245{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.l245:last-child{border:0}.l245 .grow{min-width:0}.l245 .tg{flex:none;width:52px;height:30px;border-radius:999px;border:0;background:#9a8f88;position:relative;cursor:pointer}.l245 .tg::before{content:"";position:absolute;inset:-7px}.l245 .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}.l245 .tg.on{background:#2E8B57}.l245 .tg.on::after{left:25px}';document.head.appendChild(st)}
+/* ===== /v245 ===== */
 if(G27&&MAU27.dang!=='do')MAU27.dat(MAU27.dang);/* v233: các style vừa thêm lúc chạy cũng theo màu */
 render();
 })();
