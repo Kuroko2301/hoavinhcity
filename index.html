@@ -1369,7 +1369,7 @@ function G(o){return Object.assign({gach:6,go:4,thep:2,kinh:1,kc:0,vang:0,bac:0,
 function seed(){
   const d=today();
   const accts=[
-    {email:'sep.hoavinh@gmail.com',name:'Anh Quốc Vinh',brand:'Sếp Hoa Vinh',role:'sep',status:'active',joined:'2024-03-08',drive:'',g:G({gach:40,go:30,thep:18,kinh:12,kc:5,vang:6,bac:9,lv:5,act:92,gameRole:'Đội trưởng',journey:[{d:'2024-03-08',t:'Mở Phòng Hoa Vinh',s:'Ngày đầu tiên, 3 anh em, 1 cái bàn'},{d:'2025-01-20',t:'Đạt 50 vụ chốt',s:'Cả phòng ăn mừng tất niên'},{d:'2026-06-01',t:'Ra mắt app Hoa Vinh City',s:'Bản thử nghiệm đầu tiên'}]})},
+    {email:'sep.hoavinh@gmail.com',name:'Anh Quốc Vinh',brand:'Sếp Hoa Vinh',role:'sep',status:'active',joined:'2024-03-08',drive:'',g:G({gach:40,go:30,thep:18,kinh:12,kc:5,vang:6,bac:9,lv:5,act:92,gameRole:'Đội trưởng',journey:[{d:'2024-03-08',t:'Mở Khối Hoa Vinh',s:'Ngày đầu tiên, 3 anh em, 1 cái bàn'},{d:'2025-01-20',t:'Đạt 50 vụ chốt',s:'Cả phòng ăn mừng tất niên'},{d:'2026-06-01',t:'Ra mắt app Hoa Vinh City',s:'Bản thử nghiệm đầu tiên'}]})},
     {email:'troly.thuy@gmail.com',name:'Trợ lý Thủy',brand:'Phòng Trợ lý Thủy',role:'tl',status:'active',joined:'2024-09-02',drive:'',g:G({gach:22,go:15,thep:8,kinh:6,kc:3.5,vang:2,bac:5,lv:3,act:88,gameRole:'Kiến trúc sư',journey:[{d:'2024-09-02',t:'Về Hoa Vinh làm Trợ lý',s:'Phụ trách duyệt và thi đua'},{d:'2025-08-15',t:'Tổ chức Mini Game đầu tiên',s:'42 anh em tham gia'}]})},
     {email:'troly.di@gmail.com',name:'Trợ lý Di',brand:'Phòng Trợ lý Di',role:'tl',status:'active',joined:'2024-05-20',drive:'',g:G({bac:30,vang:6,kc:2,gach:20,go:14,thep:8,kinh:5,lv:3,act:90,gameRole:'Kiến trúc sư',journey:[{d:'2024-05-20',t:'Về Hoa Vinh làm Trợ lý',s:'Phụ trách Học viện và thi đua'}]})},
     {email:'minhtu.cgdc@gmail.com',name:'Anh Minh Tú',brand:'Minh Tú Home',role:'cg',status:'active',joined:'2025-02-10',drive:'',g:G({gach:18,go:12,thep:7,kinh:4,kc:1,vang:5,bac:20,lv:3,act:81,signed:7,gameRole:'Kiến trúc sư',camp:[{d,addr:'45 Âu Cơ, P.14, Tân Bình',note:'4x18m, 1 trệt 2 lầu, hẻm xe hơi',price:'7,2 tỷ'}],journey:[{d:'2025-02-10',t:'Gia nhập Hoa Vinh',s:'Bắt đầu làm Đầu chủ'},{d:'2025-07-03',t:'Ký căn đầu tiên',s:'Nhà hẻm Lũy Bán Bích'},{d:'2026-03-20',t:'Lên Chuyên gia',s:'7 căn ký về'}]})},
@@ -1909,16 +1909,16 @@ TAB.lt=a=>{
   const st=hvSteps(a),n=st.filter(s=>s[1]).length,done=n===5;
   return noticeCard()+tetCard()+`<div class="card"><div class="between"><h2 class="h2" style="margin:0">Lộ trình Học viên</h2><span class="pill ${done?'ok':''}">${n}/5</span></div><div class="bar" style="margin:10px 0"><i style="width:${n/5*100}%"></i></div>
   ${st.map((s,i)=>`<div class="task"><span class="tick ${s[1]?'on':''}">${s[1]?'✓':i+1}</span><div class="grow" style="font-weight:700">${s[0]}</div>${s[1]?'':`<button class="btn ghost sm" data-a="tab" data-v="${s[2]}">Đi tới</button>`}</div>`).join('')}</div>
-  ${done?`<div class="card hl stack"><div class="kicker" style="color:var(--gold2)">Đã mở khoá</div><h2 class="h2" style="margin:0">Chào mừng vào Phòng Hoa Vinh!</h2><p class="sub">Bạn đã hoàn thành lộ trình. Đặt lịch họp với Trưởng phòng để nhận vai trò chính thức.</p>
+  ${done?`<div class="card hl stack"><div class="kicker" style="color:var(--gold2)">Đã mở khoá</div><h2 class="h2" style="margin:0">Chào mừng vào Khối Hoa Vinh!</h2><p class="sub">Bạn đã hoàn thành lộ trình. Đặt lịch họp với Trưởng phòng để nhận vai trò chính thức.</p>
    ${a.g.hv.meet?`<div class="note ok">Đã đặt lịch: ${fmtD(a.g.hv.meet.date)} lúc ${esc(a.g.hv.meet.time)}. Trưởng phòng đã nhận thông báo.</div>`:`<div class="grid2"><input class="in" id="md" type="date" value="${today()}"><input class="in" id="mtm" type="time" value="09:00"></div><input class="in" id="mn" placeholder="Muốn trao đổi điều gì (không bắt buộc)"><button class="btn gold full" data-a="bookMeet">Đặt lịch họp với Trưởng phòng</button>`}</div>`:
-  `<div class="card lock"><div class="between"><div><b>🔒 Phòng Hoa Vinh</b><div class="sub">Mở khi hoàn thành đủ 5 bước</div></div></div></div>`}
+  `<div class="card lock"><div class="between"><div><b>🔒 Khối Hoa Vinh</b><div class="sub">Mở khi hoàn thành đủ 5 bước</div></div></div></div>`}
   <div class="card lock"><b>🔒 Nhà tôi, Công việc, Thi đua</b><div class="sub">Học viên chỉ vào được Phòng Truyền thống, Học viện và Mục tiêu.</div></div>
   ${journeyCard(a)}
   <button class="link" data-a="hvAll">Bản demo: đánh dấu xong cả lộ trình để xem bước cuối</button>`;
 };
 TAB.tt=a=>{
   const h=a.g.hv;
-  return memoryCard(a)+`<div class="card"><div class="kicker" style="color:var(--gold2)">Phòng Truyền thống</div><h2 class="h2" style="margin-top:4px">Chặng đường Phòng Hoa Vinh</h2><div class="tl">${acct('sep.hoavinh@gmail.com').g.journey.map(e=>`<div class="ev"><span class="sub">${fmtD(e.d)}</span><b>${esc(e.t)}</b><span class="sub">${esc(e.s)}</span></div>`).join('')}</div>
+  return memoryCard(a)+`<div class="card"><div class="kicker" style="color:var(--gold2)">Phòng Truyền thống</div><h2 class="h2" style="margin-top:4px">Chặng đường Khối Hoa Vinh</h2><div class="tl">${acct('sep.hoavinh@gmail.com').g.journey.map(e=>`<div class="ev"><span class="sub">${fmtD(e.d)}</span><b>${esc(e.t)}</b><span class="sub">${esc(e.s)}</span></div>`).join('')}</div>
   <h3 class="h3" style="margin-top:10px">Vinh danh</h3><div class="list">${leaderboard().slice(0,3).map((p,i)=>`<div class="li"><span class="pill gold">${['🥇','🥈','💎'][i]}</span><b class="grow">${esc(p.name)}</b><span class="sub">${p.pts} điểm</span></div>`).join('')}</div>
   <button class="btn ${h.tt?'ghost':''} full" style="margin-top:10px" data-a="hvMark" data-v="tt" ${h.tt?'disabled':''}>${h.tt?'Đã xem Phòng Truyền thống':'Tôi đã xem xong'}</button></div>
   <div class="card vh81card"><div class="kicker" style="color:var(--gold2)">Văn hoá Hoa Vinh</div><h2 class="h2" style="margin-top:4px">6 giá trị · 3 phương châm · 12 đầu việc</h2>
@@ -1938,7 +1938,7 @@ const QBANK=[
  ['Ai duyệt tài khoản người mới và chọn vai trò?',['Trợ lý','Học viên','Cộng tác viên','Khách hàng']],
  ['Muốn treo cờ trước nhà trong game thì cần gì?',['Trưởng phòng hoặc Trợ lý duyệt','Mua bằng vàng','Tự treo, không cần duyệt','Mời 5 người']],
  ['Bánh xe cuộc đời dùng để làm gì?',['Xem các mặt cuộc sống có cân bằng không','Tính hoa hồng','Quay số trúng thưởng','Chọn khách hàng']],
- ['Học viên hoàn thành lộ trình thì được mở gì?',['Phòng Hoa Vinh và đặt lịch họp với Trưởng phòng','Trang Vận hành của Sếp','Quyền duyệt người mới','Không có gì']],
+ ['Học viên hoàn thành lộ trình thì được mở gì?',['Khối Hoa Vinh và đặt lịch họp với Trưởng phòng','Trang Vận hành của Sếp','Quyền duyệt người mới','Không có gì']],
  ['Trợ lý ra đường hỗ trợ anh em được thưởng gì?',['0,5 kim cương','1 vàng','10 gạch','Không được thưởng']],
  ['Mỗi video trong Học viện dài khoảng bao lâu?',['20 phút','5 phút','1 tiếng','2 tiếng']],
  ['Căn nhà Chuyên gia mới ký sẽ được truyền thông thế nào?',['Tự chạy ngang trên chữ chạy của cả phòng','Không ai biết','Chỉ Sếp thấy','Gửi email cho khách']],
@@ -2098,7 +2098,7 @@ function phaoSpots(){const a=me();const out=[],seen=new Set(),used=new Set();
   let h=0;for(const ch of String(key))h=(h*31+ch.charCodeAt(0))>>>0;let k=h%HS3.length,n=0;while(used.has(k)&&n<HS3.length){k=(k+1)%HS3.length;n++}used.add(k);
   const [i,j]=HS3[k];out.push({x:i,z:j,y:1,name:p.name})});return out}
 function phaoCard(){const l=phaoActive();if(!l.length)return'';const a=me();const city=a&&TABS[a.role].some(t=>t[0]==='city');const vc=l.filter(p=>!p.bd),bd=l.filter(p=>p.bd);const B=n=>'<b style="color:#fff">'+esc(n)+'</b>';const names=[...new Set(vc.map(p=>p.name))],bn=[...new Set(bd.map(p=>p.name))];
- return `<div class="card phao"><div class="between"><b>🎆 Kinh thành đang bắn pháo hoa</b><span class="pill gold">${[vc.length?vc.length+' vụ chốt':'',bn.length?'🎂 '+bn.length+' sinh nhật':''].filter(Boolean).join(' · ')}</span></div>${bn.length?`<div class="sub" style="margin-top:4px">🎂 Chúc mừng sinh nhật ${bn.map(B).join(', ')}! Cả phòng Hoa Vinh chúc tuổi mới thật khoẻ, thật vui, chốt thật nhiều căn. Pháo bắn tới hết hôm nay (còn ${phaoLeft(bd[0])}).</div>`:''}${vc.length?`<div class="sub" style="margin-top:4px">Mừng ${names.map(B).join(', ')} chốt giao dịch! Pháo bắn từ Sở chỉ huy (Tổng bộ) và nhà người chốt, còn ${phaoLeft(vc[vc.length-1])}.</div>`:''}${city?'<button class="btn gold full" style="margin-top:10px" data-a="phaoXem">Xem pháo hoa ở Thành phố</button>':''}</div>`}
+ return `<div class="card phao"><div class="between"><b>🎆 Kinh thành đang bắn pháo hoa</b><span class="pill gold">${[vc.length?vc.length+' vụ chốt':'',bn.length?'🎂 '+bn.length+' sinh nhật':''].filter(Boolean).join(' · ')}</span></div>${bn.length?`<div class="sub" style="margin-top:4px">🎂 Chúc mừng sinh nhật ${bn.map(B).join(', ')}! Cả Khối Hoa Vinh chúc tuổi mới thật khoẻ, thật vui, chốt thật nhiều căn. Pháo bắn tới hết hôm nay (còn ${phaoLeft(bd[0])}).</div>`:''}${vc.length?`<div class="sub" style="margin-top:4px">Mừng ${names.map(B).join(', ')} chốt giao dịch! Pháo bắn từ Sở chỉ huy (Tổng bộ) và nhà người chốt, còn ${phaoLeft(vc[vc.length-1])}.</div>`:''}${city?'<button class="btn gold full" style="margin-top:10px" data-a="phaoXem">Xem pháo hoa ở Thành phố</button>':''}</div>`}
 function phaoBar(){const l=phaoActive();const demo='';
  if(!l.length)return demo?`<div class="row" style="justify-content:flex-end;margin-bottom:6px">${demo}</div>`:'';
  return `<div class="card phao" style="margin-bottom:10px"><div class="between"><b>🎆 Pháo hoa ${l.some(p=>p.bd)?'mừng sinh nhật & vụ chốt':'mừng vụ chốt'}</b><button class="btn ghost sm" data-a="phaoToggle">${S.phaoOff?'Bật pháo hoa':'Tắt pháo hoa'}</button></div><div class="sub" style="margin-top:4px">${l.map(p=>(p.bd?'🎂 Sinh nhật ':'')+esc(p.name)+' · còn '+phaoLeft(p)).join('<br>')}</div><div class="sub" style="margin-top:2px">Bắn từ Sở chỉ huy (Tổng bộ) và nhà người được mừng: vụ chốt 9 tiếng, sinh nhật cả ngày.${S.phaoOff?' Đang tắt trên máy này.':''}</div>${demo?'<div style="margin-top:8px">'+demo+'</div>':''}</div>`}
@@ -2757,7 +2757,7 @@ function bellGoals(a){const G_=a.g.goals||[];const open=G_.map((g,gi)=>[g,gi]).f
  ${open.length?open.slice(0,3).map(([g,gi])=>{const d=g.steps.filter(x=>x.done).length,n=g.steps.length;return `<div class="card" style="margin-top:8px"><div class="between"><b>${esc(g.t)}</b>${n?`<span class="pill">${d}/${n}</span>`:''}</div>${n?`<div class="bar" style="margin:8px 0 2px"><i style="width:${d/n*100}%"></i></div>${g.steps.map((x,si)=>`<button class="task" style="width:100%;text-align:left;background:none;border:none;padding-inline:0" data-a="step" data-v="${gi}:${si}"><span class="tick ${x.done?'on':''}">${x.done?'✓':''}</span><div class="grow" style="font-weight:600;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.t)}</div></button>`).join('')}`:''}</div>`}).join('')+(open.length>3?`<p class="sub" style="margin-top:6px">Còn ${open.length-3} mục tiêu khác trong Nhật ký.</p>`:''):''}
  ${open.length&&!U.bellAdd?`<button class="link" style="margin-top:8px" data-a="bellAdd">+ Thêm mục tiêu</button>`:form}
  <p class="sub" style="margin-top:6px">Bấm vào từng bước để đánh dấu đã làm. Hoàn thành cả mục tiêu sẽ được ghi vào Nhìn lại chặng đường.</p>`}
-SH.bday=()=>{const a=me();const got=a.g.bday===today();return {t:'🎂 Chúc mừng sinh nhật',h:`<div class="card tet" style="text-align:center"><div class="big">🎂</div><div class="h2" style="color:#fff;margin:8px 0 4px">Sinh nhật vui vẻ, ${esc(a.name)}!</div><div class="sub">Cả phòng Hoa Vinh chúc bạn tuổi mới thật khoẻ, chốt thật nhiều căn.</div></div>
+SH.bday=()=>{const a=me();const got=a.g.bday===today();return {t:'🎂 Chúc mừng sinh nhật',h:`<div class="card tet" style="text-align:center"><div class="big">🎂</div><div class="h2" style="color:#fff;margin:8px 0 4px">Sinh nhật vui vẻ, ${esc(a.name)}!</div><div class="sub">Cả Khối Hoa Vinh chúc bạn tuổi mới thật khoẻ, chốt thật nhiều căn.</div></div>
  <div class="card" style="margin-top:10px"><b>Quà sinh nhật của cả phòng</b><div class="sub" style="margin-top:4px">20 🥈 Bạc · 5 🥇 Vàng để mua đồ ở Siêu thị</div><button class="btn gold full" style="margin-top:10px" data-a="bdayGet" ${got?'disabled':''}>${got?'Đã nhận quà':'Nhận quà'}</button></div>`}};
 SH.dealreport=()=>({t:'Báo vụ chốt',h:`<p class="sub">Báo vụ chốt để Trợ lý xét duyệt. Duyệt xong bạn nhận Kim cương theo hệ số T.</p>${tierTable()}<div class="stack" style="margin-top:10px"><input class="in" id="drh" placeholder="Căn nào, ví dụ: Nhà 4x16 Tân Sơn Nhì"><input class="in num" id="drp" type="number" step="0.1" placeholder="Giá bán (tỷ)"><button class="btn full" data-a="dealReport">Gửi xét duyệt</button></div>`});
 
@@ -3092,7 +3092,7 @@ A.sendMsg=v=>{const t=val('msg');if(!t){toast('Viết lời nhắn nhé');return
 A.firePost=()=>{const t=val('fx');if(!t){toast('Viết vài dòng nhé');return}S.fire.unshift({name:document.getElementById('fan').checked?null:me().name,text:t,d:today(),hearts:0,rep:[]});save();render();toast('Anh em sẽ tiếp lửa cho bạn')};
 A.fireHeart=v=>{S.fire[+v].hearts++;save();render()};
 A.fireQuick=v=>{const i=v.indexOf('|');S.fire[+v.slice(0,i)].rep.push({n:me().name,t:v.slice(i+1)});save();render();toast('Đã gửi lời động viên')};
-A.bdayGet=()=>{const a=me();a.g.bday=today();const gift={bac:20,vang:5};for(const g in gift)a.g[g]=(a.g[g]||0)+gift[g];journey(a,'Nhận quà sinh nhật','Từ cả phòng Hoa Vinh');save();render();toast('Đã nhận quà sinh nhật!')};
+A.bdayGet=()=>{const a=me();a.g.bday=today();const gift={bac:20,vang:5};for(const g in gift)a.g[g]=(a.g[g]||0)+gift[g];journey(a,'Nhận quà sinh nhật','Từ cả Khối Hoa Vinh');save();render();toast('Đã nhận quà sinh nhật!')};
 A.dealReport=()=>{const a=me();const h=val('drh'),p=parseFloat(val('drp').replace(',','.'));if(!h||!p){toast('Nhập căn và giá bán nhé');return}S.dealQueue.push({who:a.name,email:a.email,home:h,p,done:false});U.sheet=null;save();render();toast('Đã gửi Trợ lý xét duyệt, dự kiến +'+tierT(p)+' 💎')};
 A.dealOk=v=>{const d=S.dealQueue[+v];d.done=true;const n=tierT(d.p);const x=d.email&&acct(d.email);const mm=!x&&S.members.find(q=>q.name===d.who);if(mm){mm.T=(mm.T||0)+n;mm.vuM=(mm.vuM||0)+1}
   if(x){x.g.T=(x.g.T||0)+n;x.g.kc=Math.round(((x.g.kc||0)+n)*10)/10;x.g.log.push({d:today(),o:{kc:n}});x.g.deals.push({d:today(),home:d.home,feel:'Vụ chốt được duyệt, +'+n+' kim cương',ok:1});x.g.journey.push({d:today(),t:'Vụ chốt được duyệt',s:d.home+' · +'+n+' 💎'})}
@@ -4679,8 +4679,8 @@ const VANHOA=[['Chữ tín trước hợp đồng','Nói đúng thông tin nhà,
   if(!S.zoom){const t=today();S.zoom=[{id:'z1',t:'Học viện tuần: Đàm phán giữ cọc',d:t,tm:'20:00',link:'',by:'Trợ lý Di',att:['Anh Huy','Chị Mai']},{id:'z2',t:'Chia sẻ vụ chốt hay của tháng',d:dAgo(-3),tm:'20:00',link:'',by:'Trợ lý Thủy',att:[]},{id:'z0',t:'Pháp lý sổ hồng cơ bản',d:dAgo(5),tm:'20:00',link:'',by:'Trợ lý Di',att:['Anh Huy','Anh Phát','Chị Thu Hương']}]}
   if(!S.kyniem)S.kyniem=[{id:'kn1',by:'Trợ lý Thủy',d:dAgo(2),cap:'Cả phòng ăn mừng vụ chốt Lũy Bán Bích 🎉',type:'img',em:'🎉',hue:20,hearts:12},{id:'kn2',by:'Anh Phát',d:dAgo(6),cap:'Đi khảo sát dưới mưa cùng anh em',type:'img',em:'🌧️',hue:200,hearts:8},{id:'kn3',by:'Trợ lý Di',d:dAgo(9),cap:'Video buổi học Zoom đầu tiên',type:'video',em:'🎬',hue:280,hearts:5,link:''}];
   if(!S.ntt)S.ntt={vd:[
-    {t:'Top chốt nhiều nhất tháng 10/2026',who:'Anh Phát',d:'2026-10-31',em:'🥇',hue:45,media:[]},{t:'Chiến binh hỗ trợ anh em nhiều nhất',who:'Trợ lý Thủy',d:'2026-09-30',em:'🫶',hue:350,media:[]},{t:'Đầu chủ ký nhiều nhà nhất quý 3',who:'Anh Minh Tú',d:'2026-09-30',em:'🏠',hue:140,media:[]},{t:'Đạt mốc 50 vụ chốt',who:'Cả Phòng Hoa Vinh',d:'2025-01-20',em:'🏆',hue:30,media:[]}],
-   tt:[{t:'Khai trương Phòng Hoa Vinh',d:'2024-03-08',em:'🎊',hue:0,media:['🎊','🪷','🧧','📸']},{t:'Tất niên 2025',d:'2026-01-18',em:'🥂',hue:330,media:['🥂','🎤','🍲','🎁','📸']},{t:'Họp đầu năm, đặt mục tiêu 2026',d:'2026-01-03',em:'🎯',hue:210,media:['🎯','📋','🤝']},{t:'Ra mắt app Hoa Vinh City',d:'2026-06-01',em:'📱',hue:260,media:['📱','🎬']}],
+    {t:'Top chốt nhiều nhất tháng 10/2026',who:'Anh Phát',d:'2026-10-31',em:'🥇',hue:45,media:[]},{t:'Chiến binh hỗ trợ anh em nhiều nhất',who:'Trợ lý Thủy',d:'2026-09-30',em:'🫶',hue:350,media:[]},{t:'Đầu chủ ký nhiều nhà nhất quý 3',who:'Anh Minh Tú',d:'2026-09-30',em:'🏠',hue:140,media:[]},{t:'Đạt mốc 50 vụ chốt',who:'Cả Khối Hoa Vinh',d:'2025-01-20',em:'🏆',hue:30,media:[]}],
+   tt:[{t:'Khai trương Khối Hoa Vinh',d:'2024-03-08',em:'🎊',hue:0,media:['🎊','🪷','🧧','📸']},{t:'Tất niên 2025',d:'2026-01-18',em:'🥂',hue:330,media:['🥂','🎤','🍲','🎁','📸']},{t:'Họp đầu năm, đặt mục tiêu 2026',d:'2026-01-03',em:'🎯',hue:210,media:['🎯','📋','🤝']},{t:'Ra mắt app Hoa Vinh City',d:'2026-06-01',em:'📱',hue:260,media:['📱','🎬']}],
    dl:[{t:'Vũng Tàu, biển gọi anh em',d:'2025-06-14',em:'🏖️',hue:190,media:['🏖️','🌅','🦀','🚌','📸']},{t:'Đà Lạt mùa hoa dã quỳ',d:'2025-12-06',em:'🌼',hue:50,media:['🌼','🌲','☕','🔥']},{t:'Phan Thiết team building',d:'2026-07-19',em:'🏝️',hue:170,media:['🏝️','🏐','🍤']}]};
 })();
 /* Mở đầu: Văn hoá Hoa Vinh */
@@ -4744,7 +4744,7 @@ A.knToNtt=v=>{const k=S.kyniem.find(x=>x.id===v);const z=val('kz_'+v)||'tt';S.nt
 const NTT_Z=[['vd','Khu 1','Vinh danh','🏅'],['tt','Khu 2','Ảnh, video tập thể','📷'],['dl','Khu 3','Du lịch cùng nhau','✈️']];
 SH.ntt=()=>{const a=me();const z=U.ntz||'vd',adm=a&&(a.role==='tl'||a.role==='sep');const L=S.ntt[z].slice().sort((x,y)=>y.d.localeCompare(x.d));
  const byYear={};L.forEach(x=>{(byYear[x.d.slice(0,4)]=byYear[x.d.slice(0,4)]||[]).push(x)});
- return {t:'🏛️ Nhà Truyền Thống',h:`<p class="sub" style="margin:0 0 10px">Nơi lưu giữ hình ảnh và video kỷ niệm của Phòng Hoa Vinh.</p><div class="zones">${NTT_Z.map(([k,n,l,e])=>`<button class="${z===k?'on':''}" data-a="ntz" data-v="${k}"><span>${e}</span><em>${n}</em><b>${l}</b></button>`).join('')}</div>
+ return {t:'🏛️ Nhà Truyền Thống',h:`<p class="sub" style="margin:0 0 10px">Nơi lưu giữ hình ảnh và video kỷ niệm của Khối Hoa Vinh.</p><div class="zones">${NTT_Z.map(([k,n,l,e])=>`<button class="${z===k?'on':''}" data-a="ntz" data-v="${k}"><span>${e}</span><em>${n}</em><b>${l}</b></button>`).join('')}</div>
  ${Object.keys(byYear).sort().reverse().map(y=>`<div class="yr">${y}</div>${byYear[y].map((x,i)=>`<div class="nitem ${z==='vd'?'vd':''}">${tile(x,z==='vd'?'medal':'')}<div class="grow"><b>${esc(x.t)}</b>${x.who?`<div class="sub">${esc(x.who)}</div>`:''}<div class="sub">📅 ${fmtD(x.d)}${x.media&&x.media.length?' · '+x.media.length+' ảnh, video':''}</div>${x.media&&x.media.length?`<div class="mstrip">${x.media.map((m,j)=>tile({em:m,hue:(x.hue+j*35)%360,type:m==='🎬'?'video':'img'},'sm')).join('')}</div>`:''}</div></div>`).join('')}`).join('')||'<p class="sub">Chưa có kỷ niệm nào.</p>'}
  ${adm?`<div class="card stack" style="margin-top:12px;gap:8px"><b>Thêm vào ${NTT_Z.find(q=>q[0]===z)[2]}</b><input class="in" id="nt_t" placeholder="Tên kỷ niệm"><div class="grid2"><input class="in" id="nt_w" placeholder="${z==='vd'?'Người được vinh danh':'Ghi chú'}"><input class="in" id="nt_d" type="date" value="${today()}"></div><label class="btn gold full" style="display:grid;place-items:center">📷 Chọn ảnh để lưu<input type="file" accept="image/*" data-ntt="${z}" hidden></label></div>`:''}
  <p class="sub" style="margin-top:10px">Ảnh minh hoạ. Bản thật lưu ảnh, video gốc trên Drive của phòng.</p>`}};
@@ -5433,7 +5433,7 @@ TAB.ptt=a=>{
   return `<div class="card"><div class="ptt83hd"><span>🏛️</span><div><div class="kicker" style="color:var(--gold2)">Phòng truyền thống</div><h2 class="h2" style="margin-top:2px">Nơi lưu giữ văn hoá Hoa Vinh</h2></div></div></div>
   <div class="card vh81card vh82 ptt83"><div class="kicker" style="color:var(--gold2)">Văn hoá Hoa Vinh</div><h2 class="h2" style="margin-top:4px">6 giá trị · 3 phương châm · 12 đầu việc</h2>${vh81Body()}</div>
   ${memoryCard(a)}
-  ${jr.length?`<div class="card"><div class="kicker" style="color:var(--gold2)">Chặng đường</div><h2 class="h2" style="margin-top:4px">Chặng đường Phòng Hoa Vinh</h2><div class="tl">${jr.map(e=>`<div class="ev"><span class="sub">${fmtD(e.d)}</span><b>${esc(e.t)}</b><span class="sub">${esc(e.s)}</span></div>`).join('')}</div></div>`:''}`;
+  ${jr.length?`<div class="card"><div class="kicker" style="color:var(--gold2)">Chặng đường</div><h2 class="h2" style="margin-top:4px">Chặng đường Khối Hoa Vinh</h2><div class="tl">${jr.map(e=>`<div class="ev"><span class="sub">${fmtD(e.d)}</span><b>${esc(e.t)}</b><span class="sub">${esc(e.s)}</span></div>`).join('')}</div></div>`:''}`;
 };
 
 /* v84: Kỷ niệm vụ chốt có hình ảnh */
@@ -5639,7 +5639,7 @@ A.ch88Xoa=v=>{if(U.x88!==v){U.x88=v;render();setTimeout(()=>{if(U.x88===v){U.x88
 function ctv88Part(a){const L=(a.g.ctv88||[]).slice().reverse();const lk=t=>/^https?:\/\//i.test(t)?`<a href="${esc(t)}" target="_blank" rel="noopener">${/facebook|fb\./i.test(t)?'Facebook':'Mở link'} ↗</a>`:'Zalo: '+esc(t);
  return `<div class="card stack nh88"><h2 class="h2" style="margin:0">🙋 Cộng tác viên</h2><p class="sub" style="margin:0">Lưu các cộng tác viên làm cùng bạn.</p>
   <label class="f" for="cv88t">Tên<input class="in" id="cv88t" placeholder="VD: Anh Tuấn"></label>
-  <label class="f" for="cv88k">Khối / Phòng<input class="in" id="cv88k" placeholder="VD: Khối Kim Cương · Phòng Hoa Vinh"></label>
+  <label class="f" for="cv88k">Khối / Phòng<input class="in" id="cv88k" placeholder="VD: Khối Hoa Vinh"></label>
   <label class="f" for="cv88l">Link Facebook hoặc Tên Zalo<input class="in" id="cv88l" placeholder="https://facebook.com/… hoặc tên Zalo"></label>
   <button class="btn full" data-a="cv88Luu">Lưu cộng tác viên</button></div>
   <div class="card nh88"><div class="between"><h2 class="h2" style="margin:0">Danh sách cộng tác viên</h2><span class="pill">${L.length} người</span></div>
@@ -6530,6 +6530,8 @@ const tim73_126=tim73;tim73=async function(src,f){await tim73_126(src,f);const r
 */
 const SB_URL='https://tvyitklexxtcbjyzjifp.supabase.co';
 const SB_KEY='sb_publishable_0sg-ypz1pOpBlouvkg-XqA_kB6WHKzv';
+/*v244 (Di 30/12): bài AI luôn ghi "Khối Hoa Vinh" (câu lệnh ở máy chủ còn chữ Phòng/Team)*/
+const khoi244=d=>{try{return d&&typeof d==='object'?JSON.parse(JSON.stringify(d).replace(/(văn )?(phòng|team) hoa vinh/gi,(m,v)=>v?m:'Khối Hoa Vinh').replace(/#(phòng|team)hoavinh/gi,'#KhốiHoaVinh').replace(/#phonghoavinh/gi,'#KhoiHoaVinh')):d}catch(e){return d}};
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'hoavinh-phien-dang-nhap',detectSessionInUrl:false}}):null;
 /* ---- v125 Lưu hình/video anh em lên Google Drive chính của phòng (Di chốt 23/11):
    Supabase chỉ giữ thông tin + hình căn nhà ĐTK. Kho 'khao-sat' (Khảo sát, Khảo sát nhanh, Báo cáo nhiệm vụ, Kho hẻm, Kho nhà, Vụ chốt)
@@ -6689,7 +6691,7 @@ A.dtkAnhFile=async(file,dataUrl)=>{if(LIVE.busy)return;busy(true,'📷 AI đang 
 LIVE.aiReq={};
 async function loadMauBai(){const {data,error}=await sb.from('cai_dat_phong').select('gia_tri').eq('khoa','mau_bai_ai').maybeSingle();if(!error)S.mauBai=data&&data.gia_tri&&Array.isArray(data.gia_tri.bai)?data.gia_tri.bai:[]}
 async function aiViet(h,moi){if(!h||!h.dbId||LIVE.aiReq[h.id])return;LIVE.aiReq[h.id]=1;if(moi)toast('AI đang viết bài mới… ✨');
- try{const {data,error}=await sb.functions.invoke('viet-bai-nha',{body:{id:h.dbId,lam_moi:!!moi}});if(error)throw error;if(!data||!data.bai)throw new Error((data&&data.loi)||'AI chưa trả bài');
+ try{const {data:d244,error}=await sb.functions.invoke('viet-bai-nha',{body:{id:h.dbId,lam_moi:!!moi}});const data=khoi244(d244);if(error)throw error;if(!data||!data.bai)throw new Error((data&&data.loi)||'AI chưa trả bài');
   U.hbai={id:h.id,t:data.bai,ai:true};if(moi)toast('AI đã viết xong ✨')}
  catch(err){console.warn('[Hoa Vinh] AI',err);if(moi){U.hbaiK=(U.hbaiK||0)+1;U.hbai={id:h.id,t:aiBai(h,U.hbaiK)}}else U.hbai={id:h.id,t:hText(h)};toast('AI chưa bật hoặc đang bận, tạm dùng bài viết sẵn')}
  finally{delete LIVE.aiReq[h.id];if(U.sheet==='house:'+h.id)render()}}
@@ -6885,7 +6887,7 @@ SH.kyniem=()=>{const a=me();if(!a||a.role==='hv')return {t:'Kỷ niệm Hoa Vinh
  <div class="kfeed">${S.kyniem.slice().reverse().map(k=>{const inN=knInNtt(k);const mine=k.uid&&LIVE.me&&k.uid===LIVE.me.id;return `<div class="kitem">${k.type==='video'&&k.link?`<a href="${esc(k.link)}" target="_blank" rel="noopener" style="text-decoration:none">${tile(k)}</a>`:tile(k)}<div class="kcap"><b>${esc(k.by)}</b> <span class="sub">${fmtD(k.d)}</span><div>${esc(k.cap)}</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn ghost sm" data-a="knHeart" data-v="${k.id}">❤️ ${k.hearts||0}</button>${adm?(inN?`<span class="pill ok" style="align-self:center">✓ Đã ở Nhà TT · ${KHU_TEN[inN.khu]}</span>`:`<select class="in" id="kz_${k.id}" style="min-height:34px;font-size:12px;padding:4px 8px;flex:1"><option value="tt">Khu 2: Tập thể</option><option value="vd">Khu 1: Vinh danh</option><option value="dl">Khu 3: Du lịch</option></select><button class="btn sm" data-a="knToNtt" data-v="${k.id}">Đưa vào Nhà TT</button>`):''}${adm||mine?`<button class="btn ghost sm" data-a="knDel" data-v="${k.id}">🗑️ Xoá</button>`:''}</div></div></div>`}).join('')||'<p class="sub">Chưa có kỷ niệm nào. Chia sẻ tấm đầu tiên nha!</p>'}</div>`}};
 SH.ntt=()=>{const a=me();const z=U.ntz||'vd',adm=a&&(a.role==='tl'||a.role==='sep');const L=(S.ntt[z]||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
  const byYear={};L.forEach(x=>{const y=String(x.d).slice(0,4);(byYear[y]=byYear[y]||[]).push(x)});
- return {t:'🏛️ Nhà Truyền Thống',h:`<p class="sub" style="margin:0 0 10px">Nơi lưu giữ hình ảnh và video kỷ niệm của Phòng Hoa Vinh.</p><div class="zones">${NTT_Z.map(([k,n,l,e])=>`<button class="${z===k?'on':''}" data-a="ntz" data-v="${k}"><span>${e}</span><em>${n}</em><b>${l}</b></button>`).join('')}</div>
+ return {t:'🏛️ Nhà Truyền Thống',h:`<p class="sub" style="margin:0 0 10px">Nơi lưu giữ hình ảnh và video kỷ niệm của Khối Hoa Vinh.</p><div class="zones">${NTT_Z.map(([k,n,l,e])=>`<button class="${z===k?'on':''}" data-a="ntz" data-v="${k}"><span>${e}</span><em>${n}</em><b>${l}</b></button>`).join('')}</div>
  ${Object.keys(byYear).sort().reverse().map(y=>`<div class="yr">${y}</div>${byYear[y].map(x=>`<div class="nitem ${z==='vd'?'vd':'nbig'}">${x.type==='video'&&x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none">${tile(x,z==='vd'?'medal':'')}</a>`:tile(x,z==='vd'?'medal':'')}<div class="grow"><b>${esc(x.t)}</b><div class="sub">📅 ${fmtD(x.d)}</div>${adm||(x.uid&&LIVE.me&&x.uid===LIVE.me.id)?`<button class="btn ghost sm" style="margin-top:6px" data-a="knDel" data-v="${x.id}">🗑️ Xoá</button>`:''}</div></div>`).join('')}`).join('')||'<p class="sub">Chưa có kỷ niệm nào.</p>'}
  ${adm?`<div class="card stack" style="margin-top:12px;gap:8px"><b>Thêm vào ${NTT_Z.find(q=>q[0]===z)[2]}</b><input class="in" id="nt_t" placeholder="Tên kỷ niệm"><input class="in" id="nt_d" type="date" value="${today()}"><label class="btn gold full" style="display:grid;place-items:center">📷 Chọn ảnh để lưu<input type="file" accept="image/*" data-ntt2="${z}" hidden></label></div>`:''}`}};
 function knBlob(dataUrl){return dataUrlBlob(dataUrl)}
@@ -6988,7 +6990,7 @@ A.dtkLogout=()=>{if(dtkTok()===DTK_TRAM){try{sessionStorage.setItem('hoavinh-dtk
 /* ---- Trợ lý VinViLLa: chat AI qua Edge Function tro-ly-vinvilla (Gemini). Chưa cài → trả lời từ kho Hỏi đáp như demo ---- */
 const _vvLocal=A.vvAnswer;
 A.vvAnswer=async(q,hist)=>{if(!sb)return _vvLocal(q);
- const {data,error}=await sb.functions.invoke('tro-ly-vinvilla',{body:{cau_hoi:q,lich_su:hist||[]}});
+ const {data:d244,error}=await sb.functions.invoke('tro-ly-vinvilla',{body:{cau_hoi:q,lich_su:hist||[]}});const data=khoi244(d244);
  if(data&&data.tra_loi)return data.tra_loi;
  let j=data;try{if(!j&&error&&error.context&&error.context.json)j=await error.context.json()}catch(e){}
  if(error&&error.context&&error.context.status===404)return _vvLocal(q);
@@ -7717,7 +7719,7 @@ docKhach99=async src=>{const hetGio=new Promise((_,rej)=>setTimeout(()=>rej(new 
 /* ---- v100 🎬 Đi quay nhà (21/11/2026): Edge Function quay-nha-hook
    • viec 'tim' {dia_chi} → tìm căn trong kho chung ĐTK (dtk_tin)  • viec 'hook' {id|mo_ta, ghi_chu, lam_moi} → Gemini viết câu hook 3 giây đầu ---- */
 async function qn100Goi(body,ms){const hetGio=new Promise((_,rej)=>setTimeout(()=>rej(new Error('Mạng chậm quá, thử lại nha')),ms||60000));
- const {data,error}=await Promise.race([sb.functions.invoke('quay-nha-hook',{body}),hetGio]);
+ const {data:d244,error}=await Promise.race([sb.functions.invoke('quay-nha-hook',{body}),hetGio]);const data=khoi244(d244);
  if(data&&!data.loi)return data;let j=data;try{if(!j&&error&&error.context&&error.context.json)j=await error.context.json()}catch(e){}
  throw new Error((j&&j.loi)||errVi(error))}
 {const _t=qn100Tim,_h=qn100Hook;
@@ -8175,7 +8177,7 @@ async function tbqtGhi(ds){if(LIVE.busy)return false;busy(true,'Đang gửi thô
  try{const {error}=await sb.from('cai_dat_phong').upsert({khoa:'thong_bao_quan_trong',gia_tri:{ds},cap_nhat_luc:new Date().toISOString()});if(error)throw error;S.tbqt=ds;_save();return true}
  catch(err){toast(errVi(err));return false}finally{busy(false);render()}}
 async function tbqtThem(t){const a=me();t=String(t||'').trim();if(!t){toast('Viết nội dung thông báo trước nha');return false}
- const ds=[{id:Date.now().toString(36),t:t.slice(0,300),by:(a&&a.name)||'Phòng Hoa Vinh',at:Date.now()}].concat(tbqtDs()).slice(0,TBQT_MAX);
+ const ds=[{id:Date.now().toString(36),t:t.slice(0,300),by:(a&&a.name)||'Khối Hoa Vinh',at:Date.now()}].concat(tbqtDs()).slice(0,TBQT_MAX);
  return tbqtGhi(ds)}
 function tbqtCard(){const a=me(),ds=tbqtDs(),ql=tbqtQL(a);
  if(!ds.length&&!ql)return '';
@@ -8723,7 +8725,7 @@ function nt179Mau(x,n){const q=x.quan||'Sài Gòn';const tt=[`🔑 ${q} vừa c�
  return tt+'\n\n📍 Khu vực: '+q+'\n'+nt179Go(x.mo_ta,x)}
 A.nt179AI=async k=>{const u=nt179U();const x=nt179DS().find(y=>nt179K(y)===k);if(!x||u.ai[k])return;u.ct=k;u.ai[k]=1;u.b2[k]=false;render();
  const lan=(u.bai[k]&&u.bai[k].n||0)+1;let bai='',ai=false;
- try{if(!nt179Live())throw new Error('demo');const {data,error}=await sb.functions.invoke('viet-bai-nha-thue',{body:{id:x.id,lam_moi:lan>1}});
+ try{if(!nt179Live())throw new Error('demo');const {data:d244,error}=await sb.functions.invoke('viet-bai-nha-thue',{body:{id:x.id,lam_moi:lan>1}});const data=khoi244(d244);
   if(error||!data||!data.bai)throw error||new Error((data&&data.loi)||'AI chưa trả bài');bai=nt179Go(data.bai,x);if(bai.length<40)throw new Error('Bài AI quá ngắn');ai=true}
  catch(e){console.warn('[v180] AI',e);bai=nt179Mau(x,lan);if(nt179Live())toast('AI đang bận, tạm dùng bài viết sẵn. Bấm Viết lại sau nha',4000)}
  u.bai[k]={t:bai,n:lan,ai};delete u.ai[k];if(ai)toast('AI đã viết xong ✨');render()};
@@ -9267,7 +9269,7 @@ function stBuild(c){const g=st224(),[W,H]=ST_TILE[g.tile];if(c.width!==W)c.width
   x.fillStyle=vang(y,y+5);x.fillRect(M,y,R,4);y+=20*cao;
   f=co(t.kv||' ','700 #px '+BV,R,Math.round(46*cao));y+=f;x.fillStyle='#FFE3A3';x.fillText(t.kv,M,y);
   f=co(t.ts||' ','500 #px '+BV,R,Math.round(40*cao));y+=f*1.4;x.fillStyle='#FFF3DD';x.fillText(t.ts,M,y);return y};
- const chan=(Y)=>{logo(M,Y-104,104);x.textAlign='left';x.fillStyle='#FFE3A3';co(t.lh||' ','700 #px '+BV,W-M*2-140,40);x.fillText(t.lh,M+128,Y-60);x.fillStyle='#F5D9C3';x.font='500 32px '+BV;x.fillText('Phòng Hoa Vinh',M+128,Y-16)};
+ const chan=(Y)=>{logo(M,Y-104,104);x.textAlign='left';x.fillStyle='#FFE3A3';co(t.lh||' ','700 #px '+BV,W-M*2-140,40);x.fillText(t.lh,M+128,Y-60);x.fillStyle='#F5D9C3';x.font='500 32px '+BV;x.fillText('Khối Hoa Vinh',M+128,Y-16)};
  const goc=(m,l)=>{x.strokeStyle='#F6C45A';x.lineWidth=5;[[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([a,b,u,v])=>{x.beginPath();x.moveTo(a+l*u,b);x.lineTo(a,b);x.lineTo(a,b+l*v);x.stroke()})};
  if(g.khung==='do'){const pan=g.tile==='11'?560:g.tile==='916'?760:640;hinh(0,0,W,H-pan);const q=x.createLinearGradient(0,H-pan,W,H);q.addColorStop(0,'#860F24');q.addColorStop(.6,'#560716');q.addColorStop(1,'#33030B');x.fillStyle=q;x.fillRect(0,H-pan,W,pan);x.fillStyle=vang(H-pan,H-pan+12);x.fillRect(0,H-pan,W,12);nhan(M,H-pan-35);chu(H-pan+52,pan-215);chan(H-44);goc(26,64)}
  else if(g.khung==='tran'){hinh(0,0,W,H);const q=x.createLinearGradient(0,H*.36,0,H);q.addColorStop(0,'rgba(60,4,14,0)');q.addColorStop(.45,'rgba(66,4,15,.86)');q.addColorStop(1,'rgba(45,2,9,.98)');x.fillStyle=q;x.fillRect(0,H*.36,W,H*.64);nhan(M,M);const h=g.tile==='11'?360:440;chu(H-h-170,h);chan(H-44)}
@@ -9380,7 +9382,7 @@ const buoi27=()=>{const h=new Date().getHours();return h<11?'Chào buổi sáng'
 const splashCu27=splashHtml;splashHtml=function(){try{return moDau27()}catch(e){console.warn('[v229]',e);return splashCu27()}};
 const moDau27=function(){const a=me(),v=viec27(),d=(()=>{try{return vdDs()[0]}catch(e){return null}})(),moi=U.xem27||doc27('mo','')!==ngay27(),k=U.canh27||0;if(!U.da27)setTimeout(()=>{U.da27=1},1700);
  return `<div class="mo27 ${U.da27?'':'dau'}"><div class="thanh" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<=k?'da':''}"></i>`).join('')}</div><div class="bang" tabindex="0" aria-label="Màn mở đầu, vuốt ngang để xem">
- <section class="ca27"><div><p class="chao">${buoi27()}${a?', '+esc(a.name):''}</p><h1>Phòng Hoa Vinh</h1></div><img class="tp" src="giao-dien/thanh-pho.webp" alt="Thành phố Hoa Vinh"><p class="sl"><span>Chung mục tiêu</span><span>Chung tư duy</span><span>Chung kỷ luật</span><span>Chung khát vọng</span></p><p class="loi">${esc(chuc())}</p></section>
+ <section class="ca27"><div><p class="chao">${buoi27()}${a?', '+esc(a.name):''}</p><h1>Khối Hoa Vinh</h1></div><img class="tp" src="giao-dien/thanh-pho.webp" alt="Thành phố Hoa Vinh"><p class="sl"><span>Chung mục tiêu</span><span>Chung tư duy</span><span>Chung kỷ luật</span><span>Chung khát vọng</span></p><p class="loi">${esc(chuc())}</p></section>
  <section class="cb27"><h2>Văn hoá Hoa Vinh</h2><div class="so"><em>3</em><div><h3>Phương châm</h3><p>${VH81_PC.map(x=>x[0]).join('<br>')}</p></div></div><div class="so"><em>6</em><div><h3>Giá trị cốt lõi</h3><div class="d">${VH81_GT.map(x=>`<span>${x[0]}</span>`).join('')}</div></div></div><div class="so"><em>9</em><div><h3>Đầu việc trọng tâm</h3><div class="d">${VH81_DV.map((x,i)=>`<span class="${i===v.i?'nay':''}">${x[0]}</span>`).join('')}</div></div></div></section>
  <section class="cc27"><h2>Vinh danh</h2><div class="vinh"><img src="giao-dien/cup.webp" alt=""><div>${d?`<b>${esc(d.ai)}</b><span>${esc(d.ten)}: ${esc(d.v)}</span>`:'<b>Đang chờ người đầu tiên</b><span>Khảo sát một căn là có tên trên bảng</span>'}</div></div>${suuTap(false)}<div class="hn27"><span class="k">Đầu việc hôm nay</span><b>${v.ten}</b><p>${v.lam}</p></div></section>
  </div><div class="chan"><button class="btn gold" data-a="${moi&&k<2?'canh27':'enterApp'}">${moi&&k<2?'Tiếp tục':'Bước vào Hoa Vinh City'}</button><button class="qua" data-a="${moi&&k<2?'enterApp':'canh27'}">${moi&&k<2?'Vào thẳng app':k<2?'Xem Văn hoá và Vinh danh':'Xem lại từ đầu'}</button></div></div>`};
