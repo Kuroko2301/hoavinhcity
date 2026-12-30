@@ -9603,6 +9603,8 @@ async function tb245Ghi(sub){const j=sub.toJSON(),d={p_endpoint:j.endpoint,p_p25
  /* máy chủ chưa mở hàm mới: ghi sổ kiểu cũ, app vẫn tự báo lúc đang mở */U.tb245Chu=false;
  const r=await sb.from('push_dang_ky').upsert({endpoint:d.p_endpoint,nguoi_id:LIVE.me.id,p256dh:d.p_p256dh,auth:d.p_auth,thiet_bi:d.p_thiet_bi});if(r.error)throw r.error}
 async function tb245Dk(){await (nhacDangKy()||Promise.resolve());const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ /* máy còn giữ mã cũ mà sổ máy chủ không còn (Google/Apple báo mã hết hạn nên robot đã xoá): xin mã mới, không ghi lại mã chết */
+ if(sub){const r=await sb.from('push_dang_ky').select('endpoint').eq('endpoint',sub.endpoint);if(!r.error&&Array.isArray(r.data)&&!r.data.length){await sub.unsubscribe();sub=null}}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:mg170B64(VAPID170)});await tb245Ghi(sub);U.push170='on'}
 /* mở app: máy đã cho phép thì tự đăng ký lại, đổi người đăng nhập thì máy theo người mới */
 async function tb245Dam(){const a=me();if(!sb||!LIVE.me||!a||a.status!=='active'||a.role==='kh'||U.tb245Da===LIVE.me.id||tb245May()!=='co')return;U.tb245Da=LIVE.me.id;U.push170Kiem=1;
