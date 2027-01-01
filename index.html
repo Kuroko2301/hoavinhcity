@@ -3549,8 +3549,10 @@ function postAdminCard(){const q=S.bai.filter(p=>p.st==='duyet').length,bad=S.ba
 /* Thưởng tháng */
 function monthEnd(){const n=new Date();return new Date(n.getFullYear(),n.getMonth()+1,0)}
 function daysTo(d){const t0=new Date();t0.setHours(0,0,0,0);return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/864e5)}
-const KY152_TU='2026-11-29',KY152_DEN='2026-12-31';
-function kyTrong152(){const t=today();return t>=KY152_TU&&t<=KY152_DEN}
+let KY152_TU='2026-11-29',KY152_DEN='2026-12-31';
+/* v247: từ 01/2027 giải ký nhà tính theo từng tháng, kỳ đầu vẫn là 29/11 đến 31/12/2026 */
+function kyTrong152(){const t=today();if(t>'2026-12-31'){const n=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate();KY152_TU=t.slice(0,8)+'01';KY152_DEN=t.slice(0,8)+String(n).padStart(2,'0')}return t>=KY152_TU&&t<=KY152_DEN}
+const ky247=x=>x.slice(8)+'/'+x.slice(5,7);
 function kyGiai152(){if(!kyTrong152())return allPeople().filter(p=>p.role==='cg').map(p=>({name:p.name,v:p.signed||0})).sort((x,y)=>y.v-x.v);
  return S.accts.filter(a=>a.status==='active'&&a.role==='cg').map(a=>({name:a.name,v:((a.g&&a.g.signLog)||[]).filter(x=>{const d=String(x.d||'');return d>=KY152_TU&&d<=KY152_DEN}).length})).sort((x,y)=>y.v-x.v)}
 function thuongData(){const tu=moc146(tuKy146('thang'));const lb=leaderboard(tu);const mOk=n=>S.media.filter(m=>m.who===n&&m.st==='ok'&&String(m.d||'')>=tu).length;
@@ -3559,8 +3561,8 @@ function thuongData(){const tu=moc146(tuKy146('thang'));const lb=leaderboard(tu)
  const ky=kyGiai152();
  return [['vu','🥇','Chốt nhiều nhất','vụ',vu],['pts','⭐','Điểm cao nhất','điểm',pts],['ky','🏠','CG - ĐC ký nhà nhiều nhất','căn',ky]]}
 function thuongCard(){const a=me(),n=new Date(),mk=n.getFullYear()+'-'+(n.getMonth()+1),done=S.thuong[mk],me_=monthEnd(),d25=new Date(n.getFullYear(),n.getMonth(),25);
- return `<div class="card prize"><div class="between"><div><div class="kicker" style="color:var(--gold2)">Thưởng tháng ${n.getMonth()+1}</div><h2 class="h2" style="margin:2px 0 0">🏆 2 giải · tổng 2.000.000đ</h2></div></div>
-  <div class="prizes">${thuongData().filter(([k])=>k!=='vu').map(([k,ic,t,u,L])=>{const p=L[0];return `<div class="pz"><span class="pz-ic">${ic}</span><div class="grow"><div class="sub" style="font-weight:800">${t}</div>${k==='ky'&&kyTrong152()?'<div class="sub" style="font-size:12px;opacity:.85;margin:1px 0 2px">📅 Tính đến hết 31/12/2026</div>':''}${p&&p.v>0?`<b>${esc(p.name)}</b> <span class="sub num">${nf(p.v)} ${u}</span>`:'<span class="sub">Chưa có ai</span>'}</div><b class="num" style="color:var(--gold2)">1tr</b></div>`}).join('')}</div>
+ return `<div class="card prize"><div class="between"><div><div class="kicker" style="color:var(--gold2)">Thưởng tháng ${n.getMonth()+1}</div><h2 class="h2" style="margin:2px 0 0">🏆 2 giải · tổng 1.000.000đ</h2></div></div>
+  <div class="prizes">${thuongData().filter(([k])=>k!=='vu').map(([k,ic,t,u,L])=>{const p=L[0];return `<div class="pz"><span class="pz-ic">${ic}</span><div class="grow"><div class="sub" style="font-weight:800">${t}</div>${k==='ky'&&kyTrong152()?`<div class="sub" style="font-size:12px;opacity:.85;margin:1px 0 2px">📅 Tính đến hết ${ky247(KY152_DEN)}/${KY152_DEN.slice(0,4)}</div>`:''}${p&&p.v>0?`<b>${esc(p.name)}</b> <span class="sub num">${nf(p.v)} ${u}</span>`:'<span class="sub">Chưa có ai</span>'}</div><b class="num" style="color:var(--gold2)">500k</b></div>`}).join('')}</div>
   ${a&&a.role==='sep'?(done?`<div class="note ok" style="margin-top:10px">Đã duyệt thưởng tháng này ✓</div>`:`<button class="btn gold full" style="margin-top:10px" data-a="duyetThuong">Duyệt thưởng, chúc mừng cả phòng</button>`):''}</div>`}
 A.duyetThuong=()=>{const n=new Date(),mk=n.getFullYear()+'-'+(n.getMonth()+1);const w=thuongData().filter(([k])=>k!=='vu').map(([k,ic,t,u,L])=>L[0]&&L[0].v>0?t+': '+L[0].name:null).filter(Boolean);S.thuong[mk]={at:today(),w};S.ticker='🏆 Thưởng tháng '+(n.getMonth()+1)+': '+w.join(' · ')+' · '+S.ticker;save();render();confetti();toast('Đã duyệt thưởng, cả phòng nhận lời chúc mừng 🎉')};
 A.saveQc=()=>{S.quangcao={mau:val('qcm'),auto:!!(document.getElementById('qcauto')||{}).checked};save();toast('Đã lưu quảng cáo nhà ngon')};
@@ -8181,7 +8183,7 @@ async function napCoc138(){try{if(typeof dtkTok!=='function'||dtkTok()!==DTK_TRA
 S.tbqt=Array.isArray(S.tbqt)?S.tbqt:[];
 const TBQT_MAX=5;
 function tbqtQL(a){return !!a&&(a.role==='sep'||a.role==='tl')}
-function tbqtDs(){return (S.tbqt||[]).filter(x=>x&&x.t&&!String(x.id||'').startsWith('mg170-'))}
+function tbqtDs(){return (S.tbqt||[]).filter(x=>x&&x.t&&!String(x.id||'').startsWith('mg170-')&&!(x.den&&today()>=x.den))}
 function tbqtGio(ms){try{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}catch(e){return ''}}
 async function loadTbqt(){try{const {data,error}=await sb.from('cai_dat_phong').select('gia_tri').eq('khoa','thong_bao_quan_trong').maybeSingle();if(!error)S.tbqt=data&&data.gia_tri&&Array.isArray(data.gia_tri.ds)?data.gia_tri.ds:[]}catch(e){console.warn('tbqt',e)}}
 {const o=sbLoad;sbLoad=async function(){const r=await o.apply(this,arguments);if(LIVE.me&&LIVE.me.trang_thai==='hoat_dong')await loadTbqt();return r}}
@@ -8195,7 +8197,7 @@ function tbqtCard(){const a=me(),ds=tbqtDs(),ql=tbqtQL(a);
  if(!ds.length&&!ql)return '';
  const moi=ds[0],cu=ds.slice(1,3);
  return `<div class="card tbqt142"><div class="between"><div class="kicker" style="color:var(--gold2)">📢 Thông báo quan trọng</div>${moi&&Date.now()-moi.at<864e5*2?'<span class="pill warn">Mới</span>':''}</div>
- ${moi?`<div class="h3" style="margin-top:6px;line-height:1.45">${esc(moi.t)}</div><div class="sub" style="margin-top:4px">✍️ ${esc(moi.by||'')} · ${tbqtGio(moi.at)}</div>`
+ ${moi?`<div class="h3" style="margin-top:6px;line-height:1.45;white-space:pre-line">${esc(moi.t)}</div><div class="sub" style="margin-top:4px">✍️ ${esc(moi.by||'')} · ${tbqtGio(moi.at)}</div>`
   :'<div class="sub" style="margin-top:6px">Chưa có thông báo nào. Sếp hoặc Trợ lý bấm nút bên dưới để gửi cho cả phòng nha 💌</div>'}
  ${cu.map(x=>`<div class="tbqt142cu">• ${esc(x.t)} <small>${esc(x.by||'')} · ${tbqtGio(x.at)}</small></div>`).join('')}
  ${ql?'<button class="btn gold sm" style="margin-top:10px" data-a="sheet" data-v="tbqt">＋ Đăng thông báo quan trọng</button>':''}</div>`}
@@ -8210,7 +8212,21 @@ A.tbqtXoa=async v=>{if(!tbqtQL(me()))return;if(await tbqtGhi(tbqtDs().filter(x=>
 A.notice=async()=>{const t=val('nt');if(!t){toast('Nhập thông báo nhé');return}const w=val('nw'),p=val('np');if(await tbqtThem(t+(w?' · 🕗 '+w:'')+(p?' · 📍 '+p:'')))toast('Đã ra thông báo cho cả phòng 📢')};
 A.meeting=async()=>{const t=val('mt');if(!t){toast('Nhập nội dung họp nhé');return}const w=val('mw'),p=val('mp');if(await tbqtThem('Triệu tập họp: '+t+(w?' · 🕗 '+w:'')+(p?' · 📍 '+p:'')))toast('Đã gửi thông báo họp cho cả phòng 📢')};
 /* Trang chủ: Thông báo quan trọng đứng thứ hai (ngay sau Văn hoá), Họp định kỳ xuống dưới */
-noticeCard=function(){bdayFw();return bangRonStrip()+phaoCard()+tbqtCard()+hopCard()+vdHomeCard()};
+noticeCard=function(){bdayFw();return bangRonStrip()+phaoCard()+vd247Card()+tbqtCard()+hopCard()+vdHomeCard()};
+/* ---- v247 Vinh danh thi đua tháng: máy chủ chốt kết quả lúc 0:05 ngày 1 (chot_thi_dua_thang, cai_dat_phong 'vinh_danh_thang'),
+   app chúc mừng ngày 1, 2, 3 rồi tự ẩn. ky.tu = ngày bắt đầu tính nếu khác mùng 1; p.hinh = banner trong giao-dien/ nếu có. ---- */
+function vd247Thang(){const d=new Date();if(d.getDate()>3)return '';const q=new Date(d.getFullYear(),d.getMonth()-1,1);return q.getFullYear()+'-'+String(q.getMonth()+1).padStart(2,'0')}
+async function vd247Nap(){const m=vd247Thang();if(!m)return;try{const {data,error}=await sb.from('cai_dat_phong').select('gia_tri').eq('khoa','vinh_danh_thang').maybeSingle();if(!error&&data&&data.gia_tri)S.vd247={m,x:data.gia_tri[m]||null}}catch(e){console.warn('vd247',e)}}
+{const o=sbLoad;sbLoad=async function(){const r=await o.apply(this,arguments);if(LIVE.me&&LIVE.me.trang_thai==='hoat_dong')await vd247Nap();return r}}
+function vd247Ds(){const m=vd247Thang(),g=m&&S.vd247&&S.vd247.m===m&&S.vd247.x;if(!g)return [];const th='tháng '+(+m.slice(5))+'/'+m.slice(0,4);
+ return [['ky','Ký nhà nhiều nhất','căn'],['pts','Điểm cao nhất','điểm']].flatMap(([k,giai,dv])=>(Array.isArray(g[k])?g[k]:[]).map(p=>{const a=(S.accts||[]).find(z=>z.id===p.id);
+  return {giai,ten:p.hien||(a&&a.name)||p.ten||'',v:nf(p.v)+' '+dv,ky:p.ky||th,hinh:/^[\w-]+\.webp$/.test(p.hinh||'')?'giao-dien/'+p.hinh:'',a}}))}
+function vd247Card(){const L=vd247Ds();if(!L.length)return '';const m=vd247Thang();
+ return `<div class="card vd247"><div class="kicker">🏆 Vinh danh thi đua tháng ${+m.slice(5)}</div><div class="vd247l">${L.map((p,i)=>`<div class="o">${p.hinh?`<button class="h" data-a="vd247Xem" data-v="${i}" aria-label="Xem banner ${esc(p.ten)}"><img src="${p.hinh}" alt="Banner chúc mừng ${esc(p.ten)}" width="1080" height="1350"></button>`:`<div class="a">${p.a?avatar(p.a):'🏆'}</div>`}<span>${p.giai}</span><b>${esc(p.ten)}</b><em>${esc(p.v)}</em><small>${esc(p.ky)}</small></div>`).join('')}</div><button class="btn gold full" data-a="mung224" data-v="${esc(L.map(p=>p.ten).join(' và '))}">Chúc mừng</button></div>`}
+A.vd247Xem=v=>{U.vd247=+v||0;A.sheet('vd247')};
+SH.vd247=()=>{const p=vd247Ds()[U.vd247||0];return {t:'Vinh danh thi đua',h:p&&p.hinh?`<img src="${p.hinh}" alt="Banner chúc mừng ${esc(p.ten)}" style="display:block;width:100%;height:auto;border-radius:12px">`:''}};
+if(!A.mung224)A.mung224=v=>{try{confetti()}catch(e){}toast('Chúc mừng '+v+'!')};
+{const st=document.createElement('style');st.textContent='.vd247{border:1.5px solid #F0BE5A!important;background:radial-gradient(circle at 50% 0,#8E1226,#3A040E 75%)!important;color:#FFF3DD}.vd247 .kicker{color:#FFE3A3;text-align:center;font-size:15px}.vd247l{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0 12px}.vd247 .o{flex:1 1 130px;max-width:220px;min-width:0;text-align:center}.vd247 .h{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}.vd247 .h img{display:block;width:100%;height:auto;border-radius:10px}.vd247 .a{display:flex;justify-content:center;align-items:center;height:76px;font-size:40px}.vd247 .a .av{width:72px;height:72px;font-size:24px;border:2px solid #F0BE5A}.vd247 .o>span{display:block;font-size:13px;color:#F5D9C3;margin-top:8px}.vd247 .o b{display:block;font-size:16px;line-height:1.3;color:#FBCB61;overflow-wrap:anywhere}.vd247 .o em{display:block;font-style:normal;font-weight:800;font-size:18px;color:#FFF3DD}.vd247 .o small{display:block;font-size:12.5px;color:#F5D9C3}';document.head.appendChild(st)}
 /*v170 mini game: Báo cáo Mini Game cho Trưởng phòng (kiểu Văn hoá) + thông báo điện thoại 7:00 sáng*/
 const VAPID170='BIsEc6rV0oMWiG7IJnwuQmU6QOEhLn61pm9AAeIXPPLJKpwgxgN_y75yEZF1EBo_LSAXjAn6ShQZV6upLVFoIK8';
 function mg170Ngay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -8263,7 +8279,7 @@ A.push170Thu=async()=>{try{const {data}=await sb.auth.getSession();const t=data&
 
 /* Chữ chạy: thông báo quan trọng chạy trước, rồi tin chúc mừng, căn mới ký, lịch họp */
 tickerHtml=function(){
- const tb=tbqtDs().map(x=>'📢 '+x.t);
+ const tb=vd247Ds().map(p=>'🏆 Chúc mừng '+p.ten+' · '+p.giai+' '+p.ky+': '+p.v).concat(tbqtDs().map(x=>'📢 '+String(x.t).replace(/^📢\s*/,'')));
  const signed=S.accts.filter(a=>a.g.lastSigned).map(a=>'Căn mới ký: '+a.g.lastSigned+' ('+a.name+')');
  const cu=String(S.ticker||'').replace(' · Họp toàn phòng 8h sáng thứ Hai','').split(/\s+·\s+/).map(x=>x.trim()).filter(x=>x&&!/Anh Huy chốt căn Tân Quý|Tuần này thi đua "Dẫn khách nhiều nhất"/.test(x));
  const txt=tb.concat(cu,signed,['📣 '+HOP_CO_DINH]).join('  ·  ');
@@ -8829,11 +8845,11 @@ function ky191Ds(uid){const R=(LIVE.ky191.rows||[]).filter(r=>r.nguoi_id===uid);
   out.push({qid:r.qid,addr:r.addr||'',d:r.d||'',nd,st,tay:r.nguon==='tay'})});return out}
 {const _k=kyGiai152;kyGiai152=function(){if(!kyTrong152()||!LIVE.ky191.rows)return _k.apply(this,arguments);
  return S.accts.filter(a=>a.status==='active'&&a.role==='cg').map(a=>({name:a.name,v:ky191Ds(a.id).filter(x=>x.st==='ok').length})).sort((x,y)=>y.v-x.v)}}
-const KY191_NHAN={ok:['✅','Được tính'],ngoai:['⛔','Đăng ngoài 29/11–31/12'],trung:['🔁','Trùng căn đã tính'],nham:['⚠️','App khớp nhầm căn người khác'],chua:['❓','Chưa thấy căn trên ĐTK']};
+const KY191_NHAN={ok:['✅','Được tính'],ngoai:['⛔','Đăng ngoài kỳ này'],trung:['🔁','Trùng căn đã tính'],nham:['⚠️','App khớp nhầm căn người khác'],chua:['❓','Chưa thấy căn trên ĐTK']};
 function ky191Card(){const a=me();if(!a||!kyTrong152())return '';const ql=laQL69(a);if(!ql&&a.role!=='cg')return '';
  if(!LIVE.ky191.rows){napKy191();return LIVE.ky191.off?'':'<div class="sub" style="font-size:12px;margin-top:6px">⏳ Đang kiểm ngày đăng ĐTK…</div>'}
  const ds=S.accts.filter(x=>x.status==='active'&&x.role==='cg'&&(ql||x.id===a.id));if(!ds.length)return '';const mo=U.ky191mo;
- return `<div style="margin-top:8px"><button class="btn ghost sm full" data-a="ky191Mo">${mo?'Ẩn':'🔎 Xem'} căn được tính giải ký nhà</button>${mo?`<div class="sub" style="font-size:12px;margin:6px 0">Chỉ tính căn có <b>ngày đăng trên ĐTK</b> từ 29/11 đến hết 31/12/2026, mỗi căn 1 lần.</div>`+ds.map(c=>{const L=ky191Ds(c.id);const n=L.filter(x=>x.st==='ok').length;
+ return `<div style="margin-top:8px"><button class="btn ghost sm full" data-a="ky191Mo">${mo?'Ẩn':'🔎 Xem'} căn được tính giải ký nhà</button>${mo?`<div class="sub" style="font-size:12px;margin:6px 0">Chỉ tính căn có <b>ngày đăng trên ĐTK</b> từ ${ky247(KY152_TU)} đến hết ${ky247(KY152_DEN)}/${KY152_DEN.slice(0,4)}, mỗi căn 1 lần.</div>`+ds.map(c=>{const L=ky191Ds(c.id);const n=L.filter(x=>x.st==='ok').length;
   return `<details class="ky191"${ds.length===1?' open':''}><summary><b>${esc(c.name)}</b> · <span class="num">${n} căn</span></summary>${L.map(x=>{const t=KY191_NHAN[x.st];const ngay=x.nd?x.nd.split('-').reverse().join('/'):'';
    return `<div class="ky191r"><span>${t[0]}</span><div class="grow"><div style="font-weight:700">${esc(x.addr)}</div><div class="sub" style="font-size:12px">${t[1]}${ngay?' · đăng ĐTK '+ngay:''}${x.tay?' (nhập tay)':''} · nhập app ${esc(x.d.split('-').reverse().join('/'))}</div>${ql&&(x.st==='chua'||x.st==='nham')?`<div class="row" style="gap:6px;margin-top:4px"><input type="date" id="ky191_${esc(x.qid)}" style="font-size:16px"><button class="btn sm" data-a="ky191Luu" data-v="${esc(c.id)}|${esc(x.qid)}">Lưu ngày đăng</button></div>`:''}</div></div>`}).join('')||'<div class="sub">Chưa nhập căn nào</div>'}</details>`}).join(''):''}</div>`}
 A.ky191Mo=()=>{U.ky191mo=!U.ky191mo;if(U.ky191mo)napKy191(true);render()};
@@ -9218,7 +9234,7 @@ const choDuyet=a=>{let n=0;const c=f=>{try{n+=f()||0}catch(e){}};c(()=>S.accts.f
 let homeCu27='';
 {const o=TAB.home;TAB.home=a=>{if(!hasCtv(a))return o(a);const t=document.createElement('template');t.innerHTML=o(a);const tren=[],viec=[],cong=[],them=[];
  [...t.content.childNodes].forEach(e=>{if(e.nodeType!==1)return;const x=e.textContent||'',c=e.classList,h=e.outerHTML;
-  if(c.contains('bangron')||c.contains('phao'))tren.push(h);
+  if(c.contains('bangron')||c.contains('phao')||c.contains('vd247'))tren.push(h);
   else if(c.contains('tbqt142'))(/Chưa có thông báo nào/.test(x)?them:tren).push(h);
   else if(e.querySelector('.todo')){const b=document.createElement('template');b.innerHTML=h;b.content.querySelectorAll('.todo .btn[data-v="post"]').forEach(b2=>{if(!dk160())return;b2.dataset.a='tab';b2.dataset.v='studio';b2.disabled=false;b2.className='btn ghost sm';b2.textContent='Làm hình';const w=b2.closest('.todo'),q=w.querySelector('b'),s=w.querySelector('.sub');if(q)q.textContent='Làm 1 hình đăng nhà';if(s)s.textContent='Có sẵn khung Hoa Vinh và bài viết'});viec.unshift(b.innerHTML)}
   else if(c.contains('zoomc')&&/Hôm nay/.test(x))viec.push(h);
@@ -9230,11 +9246,12 @@ let homeCu27='';
  homeCu27=`<div class="l224"><button data-a="tab" data-v="studio"><b>Studio</b></button><button data-a="sheet" data-v="survey"><b>Khảo sát</b></button><button data-a="nv224"><b>Báo việc</b>${n?`<i>${n}</i>`:''}</button><button data-a="qn100Mo"><b>Quay nhà</b></button><button data-a="sheet" data-v="hoitruong"><b>Hội trường</b></button><button data-a="tab" data-v="nk"><b>Nhật ký</b></button><button data-a="sheet" data-v="mau233"><b>Đổi màu app</b></button><button data-a="sheet" data-v="quyhoach"><b>Check quy hoạch</b></button>${cong.join('')}</div>`;
  const v=vdDs(),x=v.length?v[(U.vd224||0)%v.length]:null;const M=kho27(),g=ghim27().map(k=>M[k]).filter(Boolean);
  return `<div class="hero233"><button class="hero224" data-a="tab" data-v="city" aria-label="Vào thành phố Hoa Vinh"><img src="giao-dien/thanh-pho.webp" alt=""><span>Vào thành phố</span></button><button class="mau233" data-a="sheet" data-v="mau233">${ic27('mau233')}Đổi màu</button></div>
+ ${tren.join('')}
  <div class="card loi225"><div class="l"><p>${esc(chuc())}</p>${ql?'<button class="link" data-a="sheet" data-v="chuc224">Sửa</button>':''}</div><div class="v"><img src="giao-dien/cup.webp" alt="">${x?`<button class="t" data-a="vd224" aria-label="Xem người được vinh danh kế tiếp"><b>${esc(x.ai)}</b><span>${esc(x.ten)}: ${esc(x.v)}</span></button><button class="btn gold sm" data-a="mung224" data-v="${esc(x.ai)}">Chúc mừng</button>`:'<div class="t"><b>Vinh danh tháng này</b><span>Đang chờ người đầu tiên</span></div>'}</div></div>
  <div class="cua224"><button class="ban" data-a="tab" data-v="nguon"><b>Kho nhà bán</b><img src="giao-dien/nha.webp" alt=""></button><button class="thue" data-a="tab" data-v="thue"><b>Nhà cho thuê</b><img src="giao-dien/khoa.webp" alt=""></button><button data-a="tab" data-v="giam"><b>Nhà giảm chào</b><img src="giao-dien/giam.webp" alt=""></button><button data-a="tab" data-v="toi"><b>Kho cá nhân</b><img src="giao-dien/ruong.webp" alt=""></button></div>
  <div class="card nhanh27"><div class="luoi27">${g.map(x=>o27(x)).join('')}<button class="rong234" data-a="sheet" data-v="quyhoach"><span class="hh">${ic27('quyhoach')}</span><span><b>Check quy hoạch</b><small>Loại đất, lộ giới, ranh thửa</small></span><em aria-hidden="true">›</em></button></div><div class="duoi"><button data-a="sheet" data-v="quick">Tất cả công cụ</button><button data-a="sua27">Đổi nút</button></div></div>
  <button class="ke27" data-a="sheet" data-v="dh27"><span class="hh">${ic27('tim')}</span><span><b>Đang kẹt chỗ nào?</b><span>Có cách làm và tin nhắn mẫu</span></span><span class="mt" aria-hidden="true">›</span></button>
- ${viec.join('')}${tinhThan27()}${tren.join('')}
+ ${viec.join('')}${tinhThan27()}
  <details class="them224" data-k="them224"><summary>Điểm danh, thử thách và mục khác</summary><div>${them.join('')}<button class="btn ghost full" data-a="cc224">Tất cả công cụ</button></div></details>`}}
 {const o=TAB.ptt;TAB.ptt=a=>hasCtv(a)?`<div class="card bst224"><h2 class="h2" style="margin:0">Bộ sưu tập Hoa Vinh</h2>${suuTap(true)}</div>`+o(a):o(a)}
 /* ===== Hoa Vinh Studio: chọn căn, chỉnh hình trong khung Hoa Vinh, sửa bài, gửi đi. Làm ngay trên điện thoại ===== */
