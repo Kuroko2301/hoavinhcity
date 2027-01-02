@@ -3708,9 +3708,13 @@ const DL_GIA=(()=>{const a=[];for(let i=0;i<=200;i++)a.push(i/10);for(let v=25;v
 const DLI0=DL_GIA.indexOf(3),DLI1=DL_GIA.indexOf(20);const DL_PHAM_VI='Kho Hoa Vinh chỉ có căn 3–20 tỷ · không có Quận 4, 5, 7, 8, Nhà Bè, Bình Chánh';
 const noDau143=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();
 const quanBo143=n=>/^(quan|q\.?)\s*0?[4578]$|nha be|binh chanh/.test(noDau143(n));
+/* v250 (Di 02/01/2027): danh sách quận tạm (lúc mạng chậm) cũng mang mã quận thật; lựa chọn cũ lưu sai mã thì tự đổi về đúng, hết cảnh lọc ra 0 căn */
+const MAQ250={'Tân Phú':767,'Tân Bình':766,'Bình Tân':777,'Phú Nhuận':768,'Gò Vấp':764,'Bình Thạnh':765,'Thủ Đức':762,'Bình Chánh':785,'Hóc Môn':784,'Nhà Bè':786,'Củ Chi':783,'Cần Giờ':787,'Quận 1':760,'Quận 3':770,'Quận 6':775,'Quận 10':771,'Quận 11':772,'Quận 12':761};
+function quan250(x){if(!x||+x.id>=70)return x;/* mã quận thật nhỏ nhất là 72 */const m=MAQ250[String(x.name||'').split(' · ')[0].trim()];return m?{id:String(m),name:x.name}:x}
+function dsQuan250(q){if(!q.some(x=>quan250(x)!==x))return q;const co=new Set();return q.map(quan250).filter(x=>!co.has(String(x.id))&&co.add(String(x.id)))}
 function dlTcMau(){return {segment:TIERS.map((t,i)=>({value:i+1,title:t[1],name:['0-3000','3000-6000','6000-10000','10000-20000','20000-50000','50000-100000'][i]||''})),area:[{value:1,title:'Dưới 30m²',name:'0-30'},{value:2,title:'30 – 50m²',name:'30-50'},{value:3,title:'50 – 80m²',name:'50-80'},{value:4,title:'80 – 120m²',name:'80-120'},{value:5,title:'Trên 120m²',name:'120-100000'}],
  attribute:[{value:'1',title:'Hẻm xe hơi'},{value:'2',title:'Mặt tiền'},{value:'3',title:'Dòng tiền'},{value:'4',title:'Nhà nát'}],zone_group:[],label:[{value:'ban_manh',title:'Bán mạnh'}],sort:[],
- tinh:[{id:79,name:'TP Hồ Chí Minh',quan:QUAN_ALL.filter(q=>!quanBo143(q)).map((q,i)=>({id:i+1,name:q,phuong:[]}))}]}}
+ tinh:[{id:79,name:'TP Hồ Chí Minh',quan:QUAN_ALL.filter(q=>!quanBo143(q)).map((q,i)=>({id:MAQ250[q]||i+1,name:q,phuong:[]}))}]}}
 async function dtkApi(viec,b){b=b||{};
  if(viec==='tim')return dtkFetch('/bi-kip-tong/search',b);
  if(viec==='tuy_chon')return dlTcMau();
@@ -5029,8 +5033,8 @@ A.tl72=()=>{U.tl72=(U.tl72||0)+1;render()};
 
 /* 5: Lựa chọn phân khúc - khu vực → AI tự lọc nhà giảm giá */
 const PK72_MAX_Q=3,PK72_MAX_KHOANG=4;
-function pk72Q(){const tc=dlS().tc;const Q=tc?dlQuanAll(tc):[];return (Q.length?Q.map(q=>({id:String(q.id),name:q.name})):QUAN_ALL.map(q=>({id:q,name:q}))).filter(q=>!quanBo143(String(q.name).split(' · ')[0]))}
-function pk72S(a){return a.g.pk72||(a.g.pk72={q:[],tu:null,den:null})}
+function pk72Q(){const tc=dlS().tc;const Q=tc?dlQuanAll(tc):[];return (Q.length?Q.map(q=>({id:String(q.id),name:q.name})):QUAN_ALL.map(q=>({id:String(MAQ250[q]||q),name:q}))).filter(q=>!quanBo143(String(q.name).split(' · ')[0]))}
+function pk72S(a){const p=a.g.pk72||(a.g.pk72={q:[],tu:null,den:null});if(Array.isArray(p.q))p.q=dsQuan250(p.q);return p}
 function pk72Loi(p){if(!p.q.length)return 'Chọn ít nhất 1 khu vực';if(p.tu!=null&&p.den!=null&&(p.tu<3||p.den>20))return 'Kho Hoa Vinh chỉ có căn 3–20 tỷ, chọn giá trong khoảng này nha';if(!(p.tu>=0)||p.tu===null||!(p.den>0))return 'Nhập giá Từ và Đến';if(p.den<=p.tu)return 'Giá Đến phải lớn hơn giá Từ';if(p.den-p.tu>PK72_MAX_KHOANG+1e-9)return 'Khoảng giá tối đa '+PK72_MAX_KHOANG+' tỷ (ví dụ 4 đến 8 tỷ)';return ''}
 const pk72Key=p=>JSON.stringify([p.q.map(x=>x.id).sort(),p.tu,p.den]);
 const tyTxt=v=>v>=1?nf(Math.round(v*100)/100)+' tỷ':Math.round(v*1000)+' triệu';
@@ -6081,7 +6085,7 @@ A.x99Add=v=>{const k=v.lastIndexOf('|');const src=v.slice(0,k),i=+v.slice(k+1);c
 /* ---------- 4. Kèo giá tốt ---------- */
 const KEO99_MIN=0.10;
 /* v129: Kèo giá tốt sửa: đổi tên quận → mã quận ĐTK (trước gửi tên nên trạm không ra căn nào) + ô Giá từ/đến tỷ, nhớ lựa chọn */
-function keoS99(a){const k=a.g.keo99||(a.g.keo99={q:[]});if(!Array.isArray(k.q))k.q=[];return k}
+function keoS99(a){const k=a.g.keo99||(a.g.keo99={q:[]});if(!Array.isArray(k.q))k.q=[];k.q=dsQuan250(k.q);return k}
 function keoId99(x){if(!x)return null;if(!isNaN(+x.id))return {id:String(x.id),name:x.name};const id=qid99(x.name);return id!=null&&!isNaN(+id)?{id:String(id),name:x.name}:{id:String(x.id),name:x.name}}
 function keoQ99(a){const p=pk72S(a);const k=keoS99(a);const Q=(k.q.length?k.q:(p.q||[])).map(keoId99).filter(Boolean);if(k.q.length&&dlS().tc)k.q=Q;return Q}
 function keoGia99(a){const k=keoS99(a);const p=pk72S(a);const tu=k.tu!=null?k.tu:(p.tu!=null?p.tu:null),den=k.den!=null?k.den:(p.den!=null?p.den:null);return {tu,den}}
