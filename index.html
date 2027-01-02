@@ -1696,13 +1696,13 @@ function wheelSvg(v){
 TAB.td=a=>{
   const people=leaderboard();
   return top10()+compBoard()+thuongCard()+tBoard()+`<div class="card"><div class="kicker" style="color:var(--gold2)">Thể lệ thi đua</div><p style="margin:6px 0 0;line-height:1.55">${esc(S.rules)}</p></div>
-  <div class="card"><h2 class="h2">Bảng thi đua tuần</h2><p class="sub" style="margin:-2px 0 6px">Tính từ thứ Hai tuần này: mỗi vụ chốt 30 điểm, mỗi khách 3 điểm, mỗi căn khảo sát 2 điểm, mỗi bài tin 1 điểm.</p><div class="list">${people.map((p,i)=>`<div class="li"><span class="pill ${i<3?'gold':''} num">${i+1}</span><div class="grow"><b>${esc(p.name)}</b>${p.me?' <span class="pill ok">Bạn</span>':''}<div class="sub">${ROLE_SHORT[p.role]} · ${p.vu} vụ chốt · ${p.khach} khách · ${p.khao} khảo sát · ${p.tin} bài tin</div></div><b class="num">${p.pts}<span class="sub" style="font-weight:600"> điểm</span></b></div>`).join('')}</div></div>`+mg87Nut(a);
+  <div class="card"><h2 class="h2">Bảng thi đua tuần</h2><p class="sub" style="margin:-2px 0 6px">Tính từ thứ Hai tuần này: mỗi vụ chốt 30 điểm, mỗi khách 3 điểm, mỗi căn khảo sát 2 điểm, mỗi bài tin 1 điểm. Xong thử thách trong ngày thì điểm việc đó nhân 2.</p><div class="list">${people.map((p,i)=>`<div class="li"><span class="pill ${i<3?'gold':''} num">${i+1}</span><div class="grow"><b>${esc(p.name)}</b>${p.me?' <span class="pill ok">Bạn</span>':''}<div class="sub">${ROLE_SHORT[p.role]} · ${p.vu} vụ chốt · ${p.khach} khách · ${p.khao} khảo sát · ${p.tin} bài tin${p.x2?' · 🔥 +'+p.x2+' thử thách':''}</div></div><b class="num">${p.pts}<span class="sub" style="font-weight:600"> điểm</span></b></div>`).join('')}</div></div>`+mg87Nut(a);
 };
 function leaderboard(tu){
   const m=me();tu=tu||dauTuan86();
   const arr=S.members.map(x=>({name:x.name,role:x.role,khach:x.khach||0,tin:x.tin||0,vu:x.vu||0,khao:x.khao||0}));
   S.accts.filter(a=>a.status==='active'&&(a.role==='ctv'||a.role==='cg')).forEach(a=>arr.push(Object.assign({name:a.name,role:a.role,me:m&&a.email===m.email},so86(a,tu))));
-  arr.forEach(p=>p.pts=p.khach*3+p.tin+p.khao*2+p.vu*30);
+  arr.forEach(p=>p.pts=p.khach*3+p.tin+p.khao*2+p.vu*30+(p.x2||0));
   return arr.sort((x,y)=>y.pts-x.pts);
 }
 /* ===== CG - ĐC: Cổng trại ===== */
@@ -2750,7 +2750,7 @@ SHB.hoitruong=()=>SH.hoitruong();/*v132*/ SHB.hocvien=()=>SH.hocvien();/*v137*/
 SH.bld=k=>{try{return SHB[k]()}catch(e){console.warn('[bld]',k,e);return {t:'Phòng',h:'<p class="sub">Phòng này chưa mở được, Trợ lý Di đang sửa nha.</p>'}}};
 SH.bell=()=>{const a=me();const t0=new Date();t0.setHours(0,0,0,0);const days=Math.round((TET-t0)/864e5);const done=a.g.tasks[today()]||[];
  return {t:'🔔 Chuông 6 giờ sáng',h:`<div class="card tet"><div class="kicker">Chào buổi sáng</div><div class="h2" style="color:#fff;margin:6px 0">${esc(a.name)} ơi, ngày mới tới rồi!</div><div class="sub">Còn ${Math.floor(days/7)} tuần nữa là Tết. “${quote()}”</div></div>
- ${a.role==='hv'?`<p style="margin-top:12px">Bước tiếp theo trong lộ trình: <b>${(hvSteps(a).find(s=>!s[1])||['Bạn đã xong cả lộ trình'])[0]}</b></p>`:''}${bellGoals(a)}
+ ${a.role==='hv'?`<p style="margin-top:12px">Bước tiếp theo trong lộ trình: <b>${(hvSteps(a).find(s=>!s[1])||['Bạn đã xong cả lộ trình'])[0]}</b></p>`:''}${tt249The(a)}${bellGoals(a)}
  <button class="btn gold full" style="margin-top:12px" data-a="closeSheet">Bắt đầu ngày mới</button>`}};
 /* v16: Mục tiêu cá nhân trong Chuông 6 giờ sáng (mọi vai trò) */
 function bellGoals(a){const G_=a.g.goals||[];const open=G_.map((g,gi)=>[g,gi]).filter(([g])=>!g.steps.length||g.steps.some(x=>!x.done));const doneN=G_.length-open.length;
@@ -5505,12 +5505,27 @@ function dauTuan86(){const t=new Date();const k=(t.getDay()+6)%7;t.setDate(t.get
 const MOC146='2026-11-28';
 function moc146(tu){tu=String(tu||'');if(today()<MOC146)return tu;return tu>MOC146?tu:MOC146}
 function tuKy146(per){const t=today(),y=t.slice(0,4),m=+t.slice(5,7);if(per==='tuan')return dauTuan86();if(per==='quy')return y+'-'+String(m-(m-1)%3).padStart(2,'0')+'-01';if(per==='nam')return y+'-01-01';return t.slice(0,7)+'-01'}
+/* v249: thử thách mỗi ngày, xong thì điểm việc đó nhân 2 (Di 02/01/2027). Đổi lịch thì đổi cả SQL thi_dua_thang */
+const TT249_TU='2027-01-02';
+const TT249={0:['kh',1],1:['ks',1],2:['bai',2],3:['kh',1],4:['ks',2],5:['bai',3],6:['ks',2]};/* 0 = Chủ nhật */
+const TT249L={ks:{ic:'📍',d:2,t:n=>'Khảo sát '+n+' căn nhà',dv:'căn',nut:'Khảo sát ngay',v:'survey'},bai:{ic:'📣',d:1,t:n=>'Đăng '+n+' bài',dv:'bài',nut:'Đăng bài ngay',v:'post'},kh:{ic:'🤝',d:3,t:n=>'Thêm '+n+' khách mới',dv:'khách',nut:'Thêm khách ngay',v:'clients'}};
+function tt249Ngay(d){const [k,n]=TT249[new Date(d+'T00:00:00Z').getUTCDay()];return {k,n,goc:n*TT249L[k].d,L:TT249L[k]}}
+function tt249Dem(a){const m={};const c=(d,k,n)=>{d=String(d||'').slice(0,10);if(d<TT249_TU||d>today())return;(m[d]=m[d]||{ks:0,bai:0,kh:0})[k]+=n};const g=a.g;
+ (g.surveys||[]).forEach(x=>c(x.d,'ks',1));(g.log||[]).forEach(x=>c(x.d,'bai',+((x.o||{}).gach)||0));
+ (g.clients||[]).forEach(x=>{const t=x.them&&new Date(x.them);if(t&&!isNaN(t))c(isoD(t),'kh',1)});return m}
+function tt249Thuong(a,tu){const m=tt249Dem(a);let t=0;for(const d in m){if(d<tu)continue;const x=tt249Ngay(d);if(m[d][x.k]>=x.n)t+=x.goc}return t}
+function tt249Nay(a){const x=tt249Ngay(today()),m=tt249Dem(a)[today()];x.co=Math.min(x.n,Math.floor(m?m[x.k]:0));x.xong=x.co>=x.n;return x}
+function tt249The(a){if(!hasCtv(a)||today()<TT249_TU)return '';const x=tt249Nay(a),tinh=a.role==='ctv'||a.role==='cg';
+ return `<div class="between" style="margin:12px 0 4px"><h3 class="h3" style="margin:0">🔥 Thử thách hôm nay</h3><span class="pill ${x.xong?'ok':'gold'}">${x.xong?'Đã xong':'Nhân 2 điểm'}</span></div>
+ <div class="card tt249" style="margin-top:8px"><div class="between"><b style="font-size:16px">${x.L.ic} ${x.L.t(x.n)}</b><span class="num">${x.co}/${x.n} ${x.L.dv}</span></div><div class="bar" style="margin:8px 0"><i style="width:${x.co/x.n*100}%"></i></div>
+ <p class="sub" style="margin:0">${x.xong?`🎉 Giỏi quá! ${x.goc} điểm đã thành <b>${x.goc*2} điểm</b> thi đua. Mai có thử thách mới nha.`:`Làm đủ trong hôm nay, ${x.goc} điểm thành <b>${x.goc*2} điểm</b> thi đua.`}${tinh?'':' Điểm thi đua tính cho CTV và CG-ĐC.'}</p>
+ ${x.xong?'':`<button class="btn gold full" style="margin-top:10px" data-a="sheet" data-v="${x.L.v}">${x.L.nut}</button>`}</div>`}
 function so86(a,tu){tu=moc146(tu);const g=a.g;const sau=d=>String(d||'')>=tu;
  const ds=(g.deals||[]).filter(d=>sau(d.d));const ok=ds.filter(d=>d.ok);const vu=(g.deals||[]).some(d=>d.ok)?ok.length:ds.length;
  const khach=(g.clients||[]).filter(c=>sau(String(c.bd||c.them||c.date||'').slice(0,10))).length;
  const khao=(g.surveys||[]).filter(x=>sau(x.d)).length;
  const tin=Math.round((g.log||[]).filter(x=>sau(x.d)).reduce((t,x)=>t+(+((x.o||{}).gach)||0),0));
- return {vu,khach,khao,tin,pts:vu*30+khach*3+khao*2+tin}}
+ const x2=tt249Thuong(a,tu);return {vu,khach,khao,tin,x2,pts:vu*30+khach*3+khao*2+tin+x2}}
 const MOC86=[[3,1],[9,2],[15,3],[21,4],[28,5],[35,6],[42,7],[50,8],[60,9]];
 function dh86(T){let d=null;for(const [m,i] of MOC86)if(T>=m)d=DH[i-1];return d}
 A.ch86Luu=async v=>{const d=me().g.deals[+v];if(!d)return;const L=(d.anh||[]).map(ch84Url).filter(Boolean);if(!L.length)return;toast('⏳ Đang lưu '+L.length+' hình…');const files=[];
@@ -9687,6 +9702,8 @@ function tb245Card(a){if(!a||a.role==='kh'||U.push170==='on')return '';const m=t
  else if(gc98S(a).on)h=h.replace(/<\/div><button class="tg/,`<button class="link gc98da" style="min-height:44px" data-a="tb245Bat">Bật để tắt app vẫn báo</button></div><button class="tg`);return h}}
 {const st=document.createElement('style');st.textContent='.the245{border:2px solid var(--gold);margin-bottom:12px}.the245 b{font-size:16px}.the245 p{margin:4px 0 12px}.b245{margin:10px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}.b245 li{margin:6px 0}.l245{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.l245:last-child{border:0}.l245 .grow{min-width:0}.l245 .tg{flex:none;width:52px;height:30px;border-radius:999px;border:0;background:#9a8f88;position:relative;cursor:pointer}.l245 .tg::before{content:"";position:absolute;inset:-7px}.l245 .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}.l245 .tg.on{background:#2E8B57}.l245 .tg.on::after{left:25px}';document.head.appendChild(st)}
 /* ===== /v245 ===== */
+/* v249: báo mừng 1 lần khi vừa xong thử thách */
+{const o=render;render=function(){const r=o.apply(this,arguments);try{const a=me();if(a&&a.status==='active'&&hasCtv(a)&&today()>=TT249_TU){const k=a.email+today();if(localStorage.getItem('hv_tt249')!==k){const x=tt249Nay(a);if(x.xong){localStorage.setItem('hv_tt249',k);setTimeout(()=>{toast('🔥 Xong thử thách hôm nay! '+(a.role==='ctv'||a.role==='cg'?x.goc+' điểm nhân 2 thành '+x.goc*2+' điểm':x.L.t(x.n)));confetti()},1800)}}}}catch(e){console.warn('tt249',e)}return r}}
 if(G27&&MAU27.dang!=='do')MAU27.dat(MAU27.dang);/* v233: các style vừa thêm lúc chạy cũng theo màu */
 render();
 })();
